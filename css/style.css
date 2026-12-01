@@ -5088,21 +5088,13 @@ ul { list-style: none; }
 }
 .pcard:hover .pcard__art { transform: rotate(-6deg) scale(1.08) translate(-4px, 4px); }
 
-.pcard__sou { font-size: 14px; color: rgba(255, 255, 255, .7); margin: 0 0 2px; }
 .pcard__name {
     font-family: var(--prof-display);
     font-size: clamp(17px, 13.5cqi, 28px);
     line-height: 1.05;
     letter-spacing: -.01em;
-    margin: 0 0 10px;
-    overflow-wrap: anywhere;
-}
-.pcard__items {
-    font-size: 13px;
-    line-height: 1.4;
-    color: rgba(255, 255, 255, .68);
     margin: 0 0 16px;
-    min-height: 2.8em;
+    overflow-wrap: anywhere;
 }
 .pcard__go {
     display: flex;
@@ -5175,7 +5167,6 @@ ul { list-style: none; }
 }
 @media (max-width: 640px) {
     .pcard { min-height: 230px; border-radius: 18px; }
-    .pcard__items { font-size: 12px; }
 }
 
 .catalog-active-chip {
