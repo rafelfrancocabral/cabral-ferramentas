@@ -4706,31 +4706,12 @@ ul { list-style: none; }
     z-index: 2;
 }
 
-.natal-giant {
-    position: absolute;
-    left: 50%;
-    top: 52%;
-    z-index: 0;
-    white-space: nowrap;
-    font: 400 clamp(5rem, 16vw, 12rem) / .8 'Orbitron', Impact, sans-serif;
-    letter-spacing: -.01em;
-    color: rgba(225, 29, 54, 0);
-    -webkit-text-stroke: 2px rgba(255, 244, 223, .22);
-    transform: translate(calc(-50% + var(--mx) * -26px), calc(-50% + var(--my) * -14px));
-    transition: color .9s, -webkit-text-stroke-color .9s;
-}
-
-.natal-gift.open .natal-giant {
-    color: rgba(225, 29, 54, .5);
-    -webkit-text-stroke-color: rgba(255, 244, 223, 0);
-}
-
 .natal-reveal {
     position: absolute;
     left: 0;
     right: 0;
     top: 1%;
-    z-index: 1;
+    z-index: 3;
     pointer-events: none;
     font: 400 clamp(1.6rem, 4.2vw, 3.2rem) / .98 'Orbitron', Impact, sans-serif;
     text-transform: uppercase;
@@ -4760,6 +4741,79 @@ ul { list-style: none; }
 
 .natal-gift.open .natal-rays { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 @keyframes natal-turn { to { rotate: 360deg; } }
+
+/* Árvore alta ao fundo, atrás da caixa */
+.natal-bg-tree {
+    position: absolute;
+    left: 50%;
+    bottom: 34px;
+    width: 260px;
+    height: 380px;
+    transform: translateX(-50%);
+    transform-origin: bottom center;
+    z-index: 1;
+    filter: drop-shadow(0 20px 30px rgba(0, 0, 0, .55));
+    pointer-events: none;
+}
+
+.natal-bg-tier {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    background: linear-gradient(135deg, #2f9b63 0%, #0d6039 52%, #062f1c 100%);
+}
+
+.natal-bg-tier::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 14px;
+    background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,0));
+}
+
+.natal-bg-tier-1 { top: 8px; width: 86px; height: 112px; }
+.natal-bg-tier-2 { top: 68px; width: 132px; height: 122px; }
+.natal-bg-tier-3 { top: 128px; width: 190px; height: 132px; }
+.natal-bg-tier-4 { top: 188px; width: 250px; height: 142px; }
+
+.natal-bg-trunk {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 30px;
+    height: 46px;
+    border-radius: 6px 6px 0 0;
+    background: linear-gradient(90deg, #5a341b, #2d190c);
+}
+
+.natal-bg-star {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.55rem;
+    color: #ffd76a;
+    text-shadow: 0 0 18px #f5c451, 0 0 38px rgba(245,196,81,.65);
+}
+
+.natal-bg-ball {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    box-shadow: inset -2px -2px 4px rgba(0,0,0,.4), 0 0 12px rgba(255,255,255,.25);
+}
+
+.natal-bg-ball-1 { top: 92px; left: 104px; background: #e11d36; }
+.natal-bg-ball-2 { top: 128px; right: 84px; background: #ffd76a; }
+.natal-bg-ball-3 { top: 176px; left: 70px; background: #4cc9f0; }
+.natal-bg-ball-4 { top: 214px; right: 66px; background: #e11d36; }
+.natal-bg-ball-5 { top: 262px; left: 52px; background: #ffd76a; }
+.natal-bg-ball-6 { top: 286px; right: 52px; background: #4cc9f0; }
 
 .natal-pos { position: absolute; left: 50%; top: 70%; width: 0; height: 0; transform-style: preserve-3d; z-index: 2; }
 .natal-float { transform-style: preserve-3d; animation: natal-bob 4s ease-in-out infinite; }
@@ -4874,6 +4928,7 @@ ul { list-style: none; }
     .hero-natal .hero-buttons,
     .natal-highlights { justify-content: center; }
     .natal-gift { height: 400px; }
+    .natal-bg-tree { height: 360px; bottom: 16px; }
 }
 
 @media (max-width: 768px) {
@@ -4886,6 +4941,7 @@ ul { list-style: none; }
     .hero-natal { padding: 104px 16px 36px; }
     .hero-natal .natal-title-main { font-size: 1.9rem; }
     .natal-gift { height: 340px; }
+    .natal-bg-tree { bottom: 12px; transform: translateX(-50%) scale(.82); }
     .natal-reveal { top: 0; }
     .natal-offer div { font-size: .78rem; padding: .5rem .65rem; gap: .45rem; }
     .natal-offer i { width: 26px; height: 26px; }
