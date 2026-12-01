@@ -4706,22 +4706,6 @@ ul { list-style: none; }
     z-index: 2;
 }
 
-.natal-reveal {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 1%;
-    z-index: 3;
-    pointer-events: none;
-    font: 400 clamp(1.6rem, 4.2vw, 3.2rem) / .98 'Orbitron', Impact, sans-serif;
-    text-transform: uppercase;
-}
-
-.natal-ln { display: block; overflow: hidden; padding-top: .06em; }
-.natal-ln span { display: block; transform: translateY(108%); transition: transform .85s cubic-bezier(.2,.9,.2,1); }
-.natal-ln:last-child span { transition-delay: .1s; color: var(--gold); }
-.natal-gift.open .natal-ln span { transform: none; }
-
 .natal-rays {
     position: absolute;
     left: 50%;
@@ -4942,7 +4926,6 @@ ul { list-style: none; }
     .hero-natal .natal-title-main { font-size: 1.9rem; }
     .natal-gift { height: 340px; }
     .natal-bg-tree { bottom: 12px; transform: translateX(-50%) scale(.82); }
-    .natal-reveal { top: 0; }
     .natal-offer div { font-size: .78rem; padding: .5rem .65rem; gap: .45rem; }
     .natal-offer i { width: 26px; height: 26px; }
     .natal-o1 { --x: -80px; --y: -30px; }
