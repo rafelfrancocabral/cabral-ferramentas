@@ -4671,161 +4671,161 @@ ul { list-style: none; }
 
 .natal-visual { min-width: 320px; }
 
-.natal-scene {
+/* Caixa de presente 3D - efeitos de natalpresente.html */
+.natal-gift {
+    --pine: #0a1f18;
+    --red: #e11d36;
+    --red-d: #8f0a1f;
+    --gold: #f5c451;
+    --gold-d: #c8941f;
+    --ivory: #fff4df;
+    --W: clamp(130px, 14vw, 190px);
+    --Hb: calc(var(--W) * .62);
+    --Hl: calc(var(--W) * .24);
+    --Wl: calc(var(--W) * 1.1);
+    --mx: 0;
+    --my: 0;
     position: relative;
     width: 100%;
-    max-width: 420px;
-    height: 390px;
+    max-width: 520px;
+    height: 440px;
     margin: 0 auto;
-    perspective: 900px;
+    overflow: hidden;
+    isolation: isolate;
+    perspective: 1500px;
+    color: var(--ivory);
+    font-family: 'DM Sans', 'Inter', sans-serif;
 }
 
-.natal-orb {
-    position: absolute;
-    inset: 35px 25px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 28%, rgba(245, 196, 81, 0.24), rgba(14, 86, 52, 0.5) 46%, rgba(2, 18, 12, 0.92) 78%);
-    box-shadow: inset 0 0 70px rgba(245, 196, 81, 0.12), 0 30px 70px rgba(0, 0, 0, 0.55);
-    transform: rotateX(8deg) rotateY(-10deg);
+.natal-gift * { box-sizing: border-box; }
+
+.natal-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
 }
 
-.natal-tree {
-    position: absolute;
-    left: 50%;
-    top: 64px;
-    width: 220px;
-    height: 260px;
-    transform: translateX(-50%) rotateY(-8deg);
-    filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.6));
-}
-
-.natal-tree-tier {
+.natal-giant {
     position: absolute;
     left: 50%;
-    transform: translateX(-50%);
-    clip-path: polygon(50% 0, 100% 100%, 0 100%);
-    background: linear-gradient(135deg, #2eb36e 0%, #0d6139 52%, #073d24 100%);
+    top: 52%;
+    z-index: 0;
+    white-space: nowrap;
+    font: 400 clamp(5rem, 16vw, 12rem) / .8 'Orbitron', Impact, sans-serif;
+    letter-spacing: -.01em;
+    color: rgba(225, 29, 54, 0);
+    -webkit-text-stroke: 2px rgba(255, 244, 223, .22);
+    transform: translate(calc(-50% + var(--mx) * -26px), calc(-50% + var(--my) * -14px));
+    transition: color .9s, -webkit-text-stroke-color .9s;
 }
 
-.natal-tier-1 { top: 42px; width: 150px; height: 115px; }
-.natal-tier-2 { top: 92px; width: 190px; height: 125px; }
-.natal-tier-3 { top: 142px; width: 230px; height: 120px; }
+.natal-gift.open .natal-giant {
+    color: rgba(225, 29, 54, .5);
+    -webkit-text-stroke-color: rgba(255, 244, 223, 0);
+}
 
-.natal-tree-trunk {
+.natal-reveal {
     position: absolute;
-    bottom: 0;
+    left: 0;
+    right: 0;
+    top: 1%;
+    z-index: 1;
+    pointer-events: none;
+    font: 400 clamp(1.6rem, 4.2vw, 3.2rem) / .98 'Orbitron', Impact, sans-serif;
+    text-transform: uppercase;
+}
+
+.natal-ln { display: block; overflow: hidden; padding-top: .06em; }
+.natal-ln span { display: block; transform: translateY(108%); transition: transform .85s cubic-bezier(.2,.9,.2,1); }
+.natal-ln:last-child span { transition-delay: .1s; color: var(--gold); }
+.natal-gift.open .natal-ln span { transform: none; }
+
+.natal-rays {
+    position: absolute;
     left: 50%;
-    transform: translateX(-50%);
-    width: 26px;
-    height: 38px;
-    border-radius: 5px;
-    background: linear-gradient(90deg, #6b3f22, #3a2111);
+    top: 70%;
+    width: min(620px, 130%);
+    aspect-ratio: 1;
+    z-index: 0;
+    opacity: 0;
+    pointer-events: none;
+    background: repeating-conic-gradient(transparent 0 8deg, rgba(255,214,120,.22) 8deg 12deg);
+    -webkit-mask-image: radial-gradient(closest-side, #000 15%, transparent 72%);
+    mask-image: radial-gradient(closest-side, #000 15%, transparent 72%);
+    transform: translate(-50%, -50%) scale(.3);
+    transition: opacity .8s, transform 1s cubic-bezier(.2,.9,.2,1);
+    animation: natal-turn 40s linear infinite;
 }
 
-.natal-tree-star {
-    position: absolute;
-    top: 16px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 1.7rem;
-    color: #ffd76a;
-    text-shadow: 0 0 20px #f5c451, 0 0 40px rgba(245, 196, 81, 0.6);
+.natal-gift.open .natal-rays { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+@keyframes natal-turn { to { rotate: 360deg; } }
+
+.natal-pos { position: absolute; left: 50%; top: 70%; width: 0; height: 0; transform-style: preserve-3d; z-index: 2; }
+.natal-float { transform-style: preserve-3d; animation: natal-bob 4s ease-in-out infinite; }
+@keyframes natal-bob { 50% { translate: 0 -10px; } }
+.natal-tilt {
+    transform-style: preserve-3d;
+    transition: transform .7s cubic-bezier(.3,1.3,.5,1);
+    transform: rotateX(calc(-22deg + var(--my) * -8deg)) rotateY(calc(-32deg + var(--mx) * 16deg));
 }
+.natal-gift.open .natal-tilt { transform: rotateX(calc(-34deg + var(--my) * -6deg)) rotateY(calc(var(--mx) * 14deg)); }
 
-.natal-ball {
-    position: absolute;
-    width: 13px;
-    height: 13px;
-    border-radius: 50%;
-    box-shadow: inset -2px -2px 4px rgba(0, 0, 0, 0.35), 0 0 10px rgba(255, 255, 255, 0.2);
-}
+.natal-p { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2); transform-style: preserve-3d; }
+.natal-base { --w: var(--W); --h: var(--Hb); }
+.natal-lidp { --w: var(--Wl); --h: var(--Hl); }
+.natal-p i { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(135deg, var(--red), var(--red-d)); border: 1px solid rgba(255,255,255,.14); backface-visibility: visible; }
+.natal-p i::before, .natal-p i::after { content: ""; position: absolute; background: linear-gradient(90deg, var(--gold-d), #ffe59a 50%, var(--gold-d)); }
+.natal-p i::before { left: 50%; top: 0; bottom: 0; width: 24%; transform: translateX(-50%); }
+.natal-p i::after { display: none; }
+.natal-fr { transform: translateZ(calc(var(--w) / 2)); }
+.natal-bk { transform: rotateY(180deg) translateZ(calc(var(--w) / 2)); filter: brightness(.55); }
+.natal-rt { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); filter: brightness(.8); }
+.natal-lf { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); filter: brightness(.68); }
+.natal-tp, .natal-bm, .natal-gl { inset: auto !important; left: 0; width: 100%; height: var(--w); top: calc((var(--h) - var(--w)) / 2); }
+.natal-tp { transform: rotateX(90deg) translateZ(calc(var(--h) / 2)); }
+.natal-tp::after { display: block; top: 50%; left: 0; right: 0; height: 24%; width: auto; transform: translateY(-50%); background: linear-gradient(180deg, var(--gold-d), #ffe59a 50%, var(--gold-d)); }
+.natal-bm { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2)); filter: brightness(.4); }
+.natal-gl { transform: rotateX(90deg) translateZ(calc(var(--h) / 2 - 4px)); background: radial-gradient(circle, #fff6c2, var(--gold) 45%, #b4730a) !important; opacity: 0; transition: opacity .5s .15s; }
+.natal-gift.open .natal-gl { opacity: 1; }
+.natal-gl::before, .natal-gl::after { display: none; }
 
-.natal-ball-1 { top: 105px; left: 66px; background: #e63946; }
-.natal-ball-2 { top: 130px; right: 64px; background: #ffd76a; }
-.natal-ball-3 { top: 185px; left: 48px; background: #4cc9f0; }
-.natal-ball-4 { top: 205px; right: 50px; background: #e63946; }
+.natal-lid { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; transform: translateY(calc(var(--Hb) / -2 - var(--Hl) / 2)); transition: transform 1s cubic-bezier(.3,1.5,.5,1); }
+.natal-gift.open .natal-lid { transform: translateY(calc(var(--Hb) / -2 - var(--Hl) / 2 - clamp(100px, 13vw, 150px))) rotateZ(-17deg) rotateX(14deg); }
 
-.natal-tool {
-    position: absolute;
-    width: 58px;
-    height: 58px;
-    border-radius: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.35rem;
-    color: #0b2b1d;
-    background: linear-gradient(135deg, #ffe08a, #d19b17);
-    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45), inset 0 2px 6px rgba(255, 255, 255, 0.4);
-    transform: rotate(-12deg);
-    animation: natal-float 5s ease-in-out infinite;
-}
+.natal-bow { position: absolute; left: 0; top: calc(var(--Hl) / -2); width: 0; height: 0; transform-style: preserve-3d; }
+.natal-pl { position: absolute; left: -60px; top: -50px; width: 120px; height: 54px; }
+.natal-pl + .natal-pl { transform: rotateY(90deg); }
+.natal-pl::before, .natal-pl::after { content: ""; position: absolute; top: 2px; width: 54px; height: 44px; border: 12px solid var(--gold); border-radius: 60% 40% 60% 40%; box-shadow: inset 0 0 8px rgba(0,0,0,.35); }
+.natal-pl::before { left: 0; transform: rotate(-20deg); }
+.natal-pl::after { right: 0; transform: rotate(20deg) scaleX(-1); }
+.natal-bow em { position: absolute; left: -13px; top: -24px; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3b8, var(--gold) 55%, var(--gold-d)); }
 
-.natal-tool-1 { top: 24px; left: 14px; }
-.natal-tool-2 { top: 88px; right: 6px; animation-delay: 0.6s; transform: rotate(14deg); }
-.natal-tool-3 { bottom: 96px; left: 2px; animation-delay: 1.2s; transform: rotate(8deg); }
-.natal-tool-4 { bottom: 58px; right: 14px; animation-delay: 1.8s; transform: rotate(-18deg); }
+.natal-floor { position: absolute; left: 50%; top: 70%; width: min(320px, 60%); height: 44px; margin: calc(var(--W) * .5) 0 0; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(0,0,0,.65), transparent); filter: blur(6px); z-index: 1; }
 
-@keyframes natal-float {
-    0%, 100% { translate: 0 0; }
-    50% { translate: 0 -10px; }
-}
+.natal-hit { position: absolute; left: 50%; top: 62%; width: calc(var(--W) * 1.7); height: calc(var(--W) * 1.9); transform: translate(-50%, -50%); z-index: 5; background: none; border: 0; border-radius: 24px; cursor: pointer; }
+.natal-hit:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
 
-.natal-gift-icon {
-    position: absolute;
-    top: 6px;
-    right: 78px;
-    width: 46px;
-    height: 46px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #ffffff;
-    background: linear-gradient(135deg, #e63946, #8d1d27);
-    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4);
-    transform: rotate(9deg);
-}
+.natal-offer { position: absolute; left: 50%; top: 66%; z-index: 4; opacity: 0; pointer-events: none; transform: translate(-50%, -50%) scale(.2) rotate(0); transition: transform .8s cubic-bezier(.3,1.5,.5,1) calc(.25s + var(--i) * .1s), opacity .4s calc(.25s + var(--i) * .1s); }
+.natal-gift.open .natal-offer { opacity: 1; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)); }
+.natal-offer div { display: flex; align-items: center; gap: .65rem; padding: .7rem 1rem; border-radius: 16px; font-weight: 700; font-size: .9rem; white-space: nowrap; background: rgba(255,244,223,.12); border: 1px solid rgba(255,244,223,.32); backdrop-filter: blur(14px); box-shadow: 0 18px 40px -14px #000; }
+.natal-gift.open .natal-offer div { animation: natal-fl 4.5s ease-in-out infinite; animation-delay: calc(var(--i) * -1.3s); }
+@keyframes natal-fl { 50% { transform: translateY(-10px); } }
+.natal-offer i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; font-style: normal; background: linear-gradient(135deg, var(--red), var(--red-d)); }
+.natal-o1 { --i: 0; --x: -145px; --y: -4px; --r: -6deg; }
+.natal-o2 { --i: 1; --x: 145px; --y: -64px; --r: 5deg; }
+.natal-o3 { --i: 2; --x: 120px; --y: 84px; --r: -4deg; }
 
-.natal-flake {
-    position: absolute;
-    color: rgba(255, 255, 255, 0.75);
-    font-size: 1rem;
-    animation: natal-float 7s ease-in-out infinite;
-}
+.natal-hint { position: absolute; left: 0; right: 0; bottom: 6px; z-index: 3; font-size: 1.1rem; color: rgba(255,244,223,.75); transition: opacity .4s; pointer-events: none; }
+.natal-hint::after { content: ""; display: block; width: 2px; height: 22px; margin: .4rem auto 0; background: linear-gradient(var(--gold), transparent); animation: natal-drip 1.6s infinite; }
+@keyframes natal-drip { 0% { transform: scaleY(0); transform-origin: top; } 60% { transform: scaleY(1); transform-origin: top; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+.natal-gift.open .natal-hint { opacity: 0; }
+.natal-hint .t { display: none; }
+@media (hover: none) { .natal-hint .m { display: none; } .natal-hint .t { display: inline; } }
 
-.natal-flake-1 { top: 40px; left: 46%; }
-.natal-flake-2 { top: 150px; right: 20px; animation-delay: 1.4s; }
-.natal-flake-3 { bottom: 120px; left: 30px; animation-delay: 2.2s; }
+.natal-cf { position: absolute; left: 50%; top: 60%; width: 9px; height: 14px; z-index: 6; pointer-events: none; border-radius: 2px; }
 
-.natal-badge-3d {
-    position: absolute;
-    bottom: 8px;
-    left: 50%;
-    transform: translateX(-50%) rotateY(14deg);
-    background: linear-gradient(135deg, #c62828, #7f1010);
-    border: 1px solid rgba(255, 215, 106, 0.6);
-    border-radius: 14px;
-    padding: 12px 20px;
-    text-align: center;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
-}
-
-.natal-badge-3d span {
-    display: block;
-    font-size: 0.62rem;
-    letter-spacing: 2px;
-    color: #ffd76a;
-    margin-bottom: 4px;
-}
-
-.natal-badge-3d strong {
-    display: block;
-    font-family: 'Orbitron', sans-serif;
-    font-size: 1rem;
-    line-height: 1.2;
-    color: #ffffff;
-}
+.natal-neve { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
 
 /* Navbar - tema Natal */
 .natal-page .navbar {
@@ -4873,6 +4873,7 @@ ul { list-style: none; }
     .hero-natal .natal-sub { margin-left: auto; margin-right: auto; }
     .hero-natal .hero-buttons,
     .natal-highlights { justify-content: center; }
+    .natal-gift { height: 400px; }
 }
 
 @media (max-width: 768px) {
@@ -4884,8 +4885,13 @@ ul { list-style: none; }
 @media (max-width: 560px) {
     .hero-natal { padding: 104px 16px 36px; }
     .hero-natal .natal-title-main { font-size: 1.9rem; }
-    .natal-scene { height: 340px; }
-    .natal-tool { width: 48px; height: 48px; font-size: 1.1rem; }
+    .natal-gift { height: 340px; }
+    .natal-reveal { top: 0; }
+    .natal-offer div { font-size: .78rem; padding: .5rem .65rem; gap: .45rem; }
+    .natal-offer i { width: 26px; height: 26px; }
+    .natal-o1 { --x: -80px; --y: -30px; }
+    .natal-o2 { --x: 80px; --y: -78px; }
+    .natal-o3 { --x: 70px; --y: 58px; }
 }
 
 

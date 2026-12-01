@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero Natal - Caixa de Presente | Cabral Ferramentas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<style>
+.nx{--pine:#0a1f18;--red:#e11d36;--red-d:#8f0a1f;--gold:#f5c451;--gold-d:#c8941f;--ivory:#fff4df;
+  --W:clamp(150px,17vw,210px);--Hb:calc(var(--W)*.62);--Hl:calc(var(--W)*.24);--Wl:calc(var(--W)*1.1);
+  --mx:0;--my:0;position:relative;overflow:hidden;isolation:isolate;min-height:100svh;display:flex;flex-direction:column;align-items:center;
+  padding:clamp(4.5rem,9vw,6rem) 1rem 0;text-align:center;color:var(--ivory);font-family:'DM Sans',system-ui,sans-serif;
+  background:radial-gradient(60% 55% at 50% 62%,#1d5440 0%,transparent 70%),linear-gradient(180deg,#07150f,var(--pine))}
+.nx *{box-sizing:border-box}
+.nx canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+
+/* topo */
+.nx .pill{display:inline-flex;gap:.5rem;align-items:center;padding:.4rem .9rem;border-radius:99px;font-size:.88rem;font-weight:500;background:rgba(255,244,223,.09);border:1px solid rgba(255,244,223,.25);position:relative;z-index:3}
+.nx .pill b{width:8px;height:8px;border-radius:50%;background:var(--gold);animation:ping 2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(245,196,81,.8)}70%,100%{box-shadow:0 0 0 10px transparent}}
+.nx h1{position:relative;z-index:3;margin:.9rem 0 .2rem;font:700 clamp(1.15rem,2.4vw,1.7rem)/1.2 'DM Sans',sans-serif;max-width:30ch;text-wrap:balance}
+.nx .sub{position:relative;z-index:3;margin:0;color:var(--gold);font-weight:500;font-size:1.05rem}
+
+/* palco 3D */
+.nx .stage{position:relative;width:min(1100px,100%);height:clamp(470px,64vh,600px);perspective:1500px;z-index:2}
+.nx .giant{position:absolute;left:50%;top:52%;z-index:0;white-space:nowrap;font:400 clamp(7rem,27vw,23rem)/.8 'Anton',Impact,sans-serif;letter-spacing:-.01em;
+  color:rgba(225,29,54,0);-webkit-text-stroke:2px rgba(255,244,223,.22);transform:translate(calc(-50% + var(--mx)*-26px),calc(-50% + var(--my)*-14px));transition:color .9s,-webkit-text-stroke-color .9s}
+.nx.open .giant{color:rgba(225,29,54,.5);-webkit-text-stroke-color:rgba(255,244,223,.0)}
+.nx .reveal{position:absolute;left:0;right:0;top:1%;z-index:1;pointer-events:none;font:400 clamp(2.5rem,8.2vw,6.6rem)/.98 'Anton',Impact,sans-serif;text-transform:uppercase}
+.nx .ln{display:block;overflow:hidden;padding-top:.06em}
+.nx .ln span{display:block;transform:translateY(108%);transition:transform .85s cubic-bezier(.2,.9,.2,1)}
+.nx .ln:last-child span{transition-delay:.1s;color:var(--gold)}
+.nx.open .ln span{transform:none}
+.nx .rays{position:absolute;left:50%;top:70%;width:min(1000px,150vw);aspect-ratio:1;z-index:0;opacity:0;pointer-events:none;
+  background:repeating-conic-gradient(transparent 0 8deg,rgba(255,214,120,.22) 8deg 12deg);
+  -webkit-mask-image:radial-gradient(closest-side,#000 15%,transparent 72%);mask-image:radial-gradient(closest-side,#000 15%,transparent 72%);
+  transform:translate(-50%,-50%) scale(.3);transition:opacity .8s,transform 1s cubic-bezier(.2,.9,.2,1);animation:turn 40s linear infinite}
+.nx.open .rays{opacity:1;transform:translate(-50%,-50%) scale(1)}
+@keyframes turn{to{rotate:360deg}}
+
+/* caixa */
+.nx .pos{position:absolute;left:50%;top:70%;width:0;height:0;transform-style:preserve-3d;z-index:2}
+.nx .float{transform-style:preserve-3d;animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -10px}}
+.nx .tilt{transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.5,1);
+  transform:rotateX(calc(-22deg + var(--my)*-8deg)) rotateY(calc(-32deg + var(--mx)*16deg))}
+.nx.open .tilt{transform:rotateX(calc(-34deg + var(--my)*-6deg)) rotateY(calc(var(--mx)*14deg))}
+.nx .p{position:absolute;left:0;top:0;width:var(--w);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--w)/-2);transform-style:preserve-3d}
+.nx .base{--w:var(--W);--h:var(--Hb)}
+.nx .lidp{--w:var(--Wl);--h:var(--Hl)}
+.nx .p i{position:absolute;inset:0;overflow:hidden;background:linear-gradient(135deg,var(--red),var(--red-d));border:1px solid rgba(255,255,255,.14);backface-visibility:visible}
+.nx .p i::before,.nx .p i::after{content:"";position:absolute;background:linear-gradient(90deg,var(--gold-d),#ffe59a 50%,var(--gold-d))}
+.nx .p i::before{left:50%;top:0;bottom:0;width:24%;transform:translateX(-50%)}
+.nx .p i::after{display:none}
+.nx .fr{transform:translateZ(calc(var(--w)/2))}
+.nx .bk{transform:rotateY(180deg) translateZ(calc(var(--w)/2));filter:brightness(.55)}
+.nx .rt{transform:rotateY(90deg) translateZ(calc(var(--w)/2));filter:brightness(.8)}
+.nx .lf{transform:rotateY(-90deg) translateZ(calc(var(--w)/2));filter:brightness(.68)}
+.nx .tp,.nx .bm,.nx .gl{inset:auto!important;left:0;width:100%;height:var(--w);top:calc((var(--h) - var(--w))/2)}
+.nx .tp{transform:rotateX(90deg) translateZ(calc(var(--h)/2))}
+.nx .tp::after{display:block;top:50%;left:0;right:0;height:24%;width:auto;transform:translateY(-50%);background:linear-gradient(180deg,var(--gold-d),#ffe59a 50%,var(--gold-d))}
+.nx .bm{transform:rotateX(-90deg) translateZ(calc(var(--h)/2));filter:brightness(.4)}
+.nx .gl{transform:rotateX(90deg) translateZ(calc(var(--h)/2 - 4px));background:radial-gradient(circle,#fff6c2,var(--gold) 45%,#b4730a)!important;opacity:0;transition:opacity .5s .15s}
+.nx.open .gl{opacity:1}
+.nx .gl::before,.nx .gl::after{display:none}
+.nx .lid{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;transform:translateY(calc(var(--Hb)/-2 - var(--Hl)/2));transition:transform 1s cubic-bezier(.3,1.5,.5,1)}
+.nx.open .lid{transform:translateY(calc(var(--Hb)/-2 - var(--Hl)/2 - clamp(100px,13vw,150px))) rotateZ(-17deg) rotateX(14deg)}
+.nx .bow{position:absolute;left:0;top:calc(var(--Hl)/-2);width:0;height:0;transform-style:preserve-3d}
+.nx .bow .pl{position:absolute;left:-60px;top:-50px;width:120px;height:54px}
+.nx .bow .pl+.pl{transform:rotateY(90deg)}
+.nx .bow .pl::before,.nx .bow .pl::after{content:"";position:absolute;top:2px;width:54px;height:44px;border:12px solid var(--gold);border-radius:60% 40% 60% 40%;box-shadow:inset 0 0 8px rgba(0,0,0,.35)}
+.nx .bow .pl::before{left:0;transform:rotate(-20deg)}
+.nx .bow .pl::after{right:0;transform:rotate(20deg) scaleX(-1)}
+.nx .bow em{position:absolute;left:-13px;top:-24px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b8,var(--gold) 55%,var(--gold-d))}
+.nx .floor{position:absolute;left:50%;top:70%;width:min(320px,60%);height:44px;margin:calc(var(--W)*.5) 0 0;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.65),transparent);filter:blur(6px);z-index:1}
+.nx .hit{position:absolute;left:50%;top:62%;width:calc(var(--W)*1.7);height:calc(var(--W)*1.9);transform:translate(-50%,-50%);z-index:5;background:none;border:0;border-radius:24px;cursor:pointer}
+.nx .hit:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+
+/* ofertas que saem da caixa */
+.nx .offer{position:absolute;left:50%;top:66%;z-index:4;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.2) rotate(0);
+  transition:transform .8s cubic-bezier(.3,1.5,.5,1) calc(.25s + var(--i)*.1s),opacity .4s calc(.25s + var(--i)*.1s)}
+.nx.open .offer{opacity:1;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r))}
+.nx .offer div{display:flex;align-items:center;gap:.65rem;padding:.7rem 1rem;border-radius:16px;font-weight:700;font-size:.95rem;white-space:nowrap;
+  background:rgba(255,244,223,.12);border:1px solid rgba(255,244,223,.32);backdrop-filter:blur(14px);box-shadow:0 18px 40px -14px #000}
+.nx.open .offer div{animation:fl 4.5s ease-in-out infinite;animation-delay:calc(var(--i)*-1.3s)}
+@keyframes fl{50%{transform:translateY(-10px)}}
+.nx .offer i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;font-style:normal;background:linear-gradient(135deg,var(--red),var(--red-d))}
+.nx .o1{--i:0;--x:max(-29vw,-390px);--y:-6px;--r:-6deg}
+.nx .o2{--i:1;--x:max(26vw,340px);--y:-70px;--r:5deg}
+.nx .o3{--i:2;--x:max(22vw,300px);--y:90px;--r:-4deg}
+.nx .hint{position:absolute;left:0;right:0;bottom:6px;z-index:3;font-size:.95rem;color:rgba(255,244,223,.75);transition:opacity .4s;pointer-events:none}
+.nx .hint::after{content:"";display:block;width:2px;height:22px;margin:.4rem auto 0;background:linear-gradient(var(--gold),transparent);animation:drip 1.6s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}60%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(0);transform-origin:bottom}}
+.nx.open .hint{opacity:0}
+.nx .hint .t{display:none}
+@media (hover:none){.nx .hint .m{display:none}.nx .hint .t{display:inline}}
+.nx .sign{position:absolute;right:2%;bottom:8%;z-index:3;font:400 clamp(2rem,4vw,3.4rem)/1 'Mrs Saint Delafield',cursive;color:var(--gold);rotate:-8deg;pointer-events:none;opacity:.9}
+.nx .cf{position:absolute;left:50%;top:60%;width:9px;height:14px;z-index:6;pointer-events:none;border-radius:2px}
+
+/* CTA, numeros, letreiro */
+.nx .lead{position:relative;z-index:3;max-width:56ch;margin:.4rem 0 1.4rem;line-height:1.6;color:rgba(255,244,223,.85)}
+.nx .cta{position:relative;z-index:3;display:flex;flex-wrap:wrap;gap:.85rem;justify-content:center}
+.nx .btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;min-height:52px;padding:.9rem 1.7rem;border-radius:14px;font:700 1rem 'DM Sans',sans-serif;text-decoration:none;transition:transform .25s}
+.nx .btn:focus-visible{outline:3px solid var(--ivory);outline-offset:3px}
+.nx .btn.p{color:#0a1f18;background:linear-gradient(180deg,#ffe59a,var(--gold) 55%,var(--gold-d));box-shadow:0 10px 30px -8px rgba(245,196,81,.7);animation:gw 2.8s ease-in-out infinite}
+@keyframes gw{50%{box-shadow:0 14px 44px -4px rgba(245,196,81,1)}}
+.nx .btn.p::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);transition:left .6s}
+.nx .btn.p:hover{transform:translateY(-3px) scale(1.03)}.nx .btn.p:hover::after{left:130%}
+.nx .btn.s{color:var(--ivory);background:rgba(255,244,223,.1);border:1px solid rgba(255,244,223,.3)}
+.nx .btn.s:hover{transform:translateY(-3px)}
+.nx .quick{position:relative;z-index:3;margin:.9rem 0 0;font-size:.9rem;color:rgba(255,244,223,.65)}
+.nx .stats{position:relative;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 2.6rem;margin:1.8rem 0 2rem}
+.nx .stats strong{display:block;font:400 clamp(1.6rem,3vw,2.3rem)/1 'Anton',sans-serif;color:var(--gold)}
+.nx .stats span{font-size:.85rem;opacity:.8}
+.nx .mq{position:relative;z-index:3;width:calc(100% + 2rem);margin-top:auto;overflow:hidden;background:var(--red);border-top:3px dashed rgba(255,244,223,.55);padding:.7rem 0}
+.nx .track{display:flex;width:max-content;animation:mq 28s linear infinite;font:400 1.4rem/1 'Anton',sans-serif;text-transform:uppercase;white-space:nowrap}
+.nx .track span{padding:0 1.4rem}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media (max-width:700px){
+  .nx .o1{--x:-27vw;--y:-30px}.nx .o2{--x:24vw;--y:-90px}.nx .o3{--x:20vw;--y:70px}
+  .nx .offer div{font-size:.78rem;padding:.5rem .65rem;gap:.45rem}.nx .offer i{width:26px;height:26px}
+  .nx .reveal{top:0}
+}
+@media (prefers-reduced-motion:reduce){.nx *,.nx *::before,.nx *::after{animation:none!important}.nx canvas{display:none}}
+</style>
+</head>
+<body style="margin:0;background:#07150f">
+
+<section class="nx" id="home" aria-labelledby="nx-t">
+  <canvas id="nx-neve" aria-hidden="true"></canvas>
+  <span class="pill"><b></b>Especial de Natal • Cabral Ferramentas</span>
+  <h1 id="nx-t">Dezembro é mês de presentear e de economizar</h1>
+  <p class="sub">Natal com preço de presente.</p>
+
+  <div class="stage" id="nx-stage">
+    <div class="giant" aria-hidden="true">NATAL</div>
+    <div class="reveal" aria-live="polite"><span class="ln"><span>Muitas ofertas</span></span><span class="ln"><span>de Natal para você</span></span></div>
+    <div class="rays" aria-hidden="true"></div>
+    <div class="floor" aria-hidden="true"></div>
+
+    <div class="pos" aria-hidden="true"><div class="float"><div class="tilt">
+      <div class="p base"><i class="fr"></i><i class="bk"></i><i class="rt"></i><i class="lf"></i><i class="bm"></i><i class="gl"></i></div>
+      <div class="lid"><div class="p lidp"><i class="fr"></i><i class="bk"></i><i class="rt"></i><i class="lf"></i><i class="tp"></i></div>
+        <div class="bow"><div class="pl"></div><div class="pl"></div><em></em></div></div>
+    </div></div></div>
+
+    <div class="offer o1" aria-hidden="true"><div><i>🎁</i>Ofertas de Dezembro</div></div>
+    <div class="offer o2" aria-hidden="true"><div><i>✨</i>Campanhas Surpresa</div></div>
+    <div class="offer o3" aria-hidden="true"><div><i>🔧</i>+10 mil itens</div></div>
+
+    <button class="hit" id="nx-hit" type="button" aria-expanded="false" aria-label="Abrir o presente e ver as ofertas de Natal"></button>
+    <p class="hint"><span class="m">Passe o mouse no presente</span><span class="t">Toque no presente para abrir</span></p>
+    <span class="sign" aria-hidden="true">Boas Festas</span>
+  </div>
+
+  <p class="lead">Ferramentas, ferragens e ideias para todo tipo de projeto. Aproveite condições especiais de fim de ano, campanhas surpresa e mais de 10 mil itens para escolher.</p>
+  <div class="cta">
+    <a class="btn p" href="#produtos">Ver ofertas de Natal</a>
+    <a class="btn s" href="https://wa.me/5512997144504" target="_blank" rel="noopener">Falar com a gente</a>
+  </div>
+  <p class="quick">Faça um orçamento em menos de 1 minuto.</p>
+  <div class="stats">
+    <div><strong>10 mil+</strong><span>Produtos</span></div><div><strong>500+</strong><span>Marcas</span></div>
+    <div><strong>8+</strong><span>Anos</span></div><div><strong>1 Mil+</strong><span>Clientes</span></div>
+  </div>
+  <div class="mq" aria-hidden="true"><div class="track">
+    <span>Ofertas de Dezembro ✦ Campanhas Surpresa ✦ +10 mil itens ✦ Natal com preço de presente ✦</span>
+    <span>Ofertas de Dezembro ✦ Campanhas Surpresa ✦ +10 mil itens ✦ Natal com preço de presente ✦</span>
+    <span>Ofertas de Dezembro ✦ Campanhas Surpresa ✦ +10 mil itens ✦ Natal com preço de presente ✦</span>
+    <span>Ofertas de Dezembro ✦ Campanhas Surpresa ✦ +10 mil itens ✦ Natal com preço de presente ✦</span>
+  </div></div>
+</section>
+
+<script>
+(function(){
+  var nx=document.querySelector('.nx'),hit=document.getElementById('nx-hit'),stage=document.getElementById('nx-stage'),
+      reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,canHover=matchMedia('(hover:hover)').matches,
+      hov=false,lock=false,was=false;
+
+  function render(){
+    var o=hov||lock;nx.classList.toggle('open',o);hit.setAttribute('aria-expanded',o);
+    if(o&&!was&&!reduce)burst();was=o;
+  }
+  if(canHover){hit.addEventListener('pointerenter',function(){hov=true;render()});
+               hit.addEventListener('pointerleave',function(){hov=false;render()});}
+  hit.addEventListener('click',function(){lock=!lock;render()});   /* clique = travar aberto */
+
+  /* confete saindo da caixa */
+  function burst(){
+    var cor=['#e11d36','#f5c451','#3aa17e','#fff4df'];
+    for(var i=0;i<40;i++){
+      var c=document.createElement('i');c.className='cf';c.style.background=cor[i%4];stage.appendChild(c);
+      var a=(Math.random()-.5)*Math.PI*.9,v=160+Math.random()*260,dx=Math.sin(a)*v*1.3,dy=-Math.cos(a)*v;
+      c.animate([{transform:'translate(0,0) rotate(0)',opacity:1},
+                 {transform:'translate('+dx*.7+'px,'+dy+'px) rotate('+(Math.random()*360)+'deg)',opacity:1,offset:.45},
+                 {transform:'translate('+dx+'px,'+(dy+300)+'px) rotate('+(Math.random()*720)+'deg)',opacity:0}],
+                {duration:1500+Math.random()*700,easing:'cubic-bezier(.2,.7,.4,1)',delay:Math.random()*150}).onfinish=(function(e){return function(){e.remove()}})(c);
+    }
+  }
+
+  /* parallax com o mouse */
+  if(!reduce)nx.addEventListener('pointermove',function(e){
+    var r=nx.getBoundingClientRect();
+    nx.style.setProperty('--mx',((e.clientX-r.left)/r.width*2-1).toFixed(3));
+    nx.style.setProperty('--my',((e.clientY-r.top)/r.height*2-1).toFixed(3));
+  });
+
+  /* neve */
+  var cv=document.getElementById('nx-neve'),cx=cv.getContext('2d'),W,H,fl=[];
+  function size(){var d=Math.min(devicePixelRatio||1,2);W=cv.width=nx.clientWidth*d;H=cv.height=nx.clientHeight*d}
+  size();addEventListener('resize',size);
+  for(var k=0;k<80;k++)fl.push({x:Math.random(),y:Math.random(),r:Math.random()*2.4+.8,v:Math.random()*.5+.25,o:Math.random()*.6+.3,p:Math.random()*6});
+  (function loop(t){
+    if(reduce)return;cx.clearRect(0,0,W,H);
+    fl.forEach(function(f){
+      f.y+=f.v*.0012*(H/700);if(f.y>1.02){f.y=-.02;f.x=Math.random()}
+      cx.beginPath();cx.fillStyle='rgba(255,255,255,'+f.o+')';
+      cx.arc((f.x+Math.sin(t/1800+f.p)*.012)*W,f.y*H,f.r*(W/1200+.6),0,6.283);cx.fill();
+    });requestAnimationFrame(loop);
+  })(0);
+})();
+</script>
+</body>
+</html>

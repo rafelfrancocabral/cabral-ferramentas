@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css?v=36">
+    <link rel="stylesheet" href="css/style.css?v=37">
 </head>
 <body class="bn2-page">
     <!-- Particles Background -->
@@ -140,6 +140,7 @@
     <section class="hero hero-natal" id="hero-natal" style="display:none;">
         <div class="natal-snow natal-snow-a"></div>
         <div class="natal-snow natal-snow-b"></div>
+        <canvas class="natal-neve" id="natal-neve" aria-hidden="true"></canvas>
         <div class="hero-content">
             <div class="natal-kicker"><i class="fas fa-tree"></i> Especial de Natal • Cabral Ferramentas</div>
             <h1 class="natal-title">
@@ -158,30 +159,34 @@
             </div>
         </div>
         <div class="hero-visual natal-visual">
-            <div class="natal-scene">
-                <div class="natal-orb"></div>
-                <div class="natal-tree">
-                    <div class="natal-tree-tier natal-tier-1"></div>
-                    <div class="natal-tree-tier natal-tier-2"></div>
-                    <div class="natal-tree-tier natal-tier-3"></div>
-                    <div class="natal-tree-trunk"></div>
-                    <i class="fas fa-star natal-tree-star"></i>
-                    <span class="natal-ball natal-ball-1"></span>
-                    <span class="natal-ball natal-ball-2"></span>
-                    <span class="natal-ball natal-ball-3"></span>
-                    <span class="natal-ball natal-ball-4"></span>
-                </div>
-                <div class="natal-tool natal-tool-1"><i class="fas fa-hammer"></i></div>
-                <div class="natal-tool natal-tool-2"><i class="fas fa-screwdriver"></i></div>
-                <div class="natal-tool natal-tool-3"><i class="fas fa-wrench"></i></div>
-                <div class="natal-tool natal-tool-4"><i class="fas fa-screwdriver-wrench"></i></div>
-                <div class="natal-gift-icon"><i class="fas fa-gift"></i></div>
-                <i class="fas fa-snowflake natal-flake natal-flake-1"></i>
-                <i class="fas fa-snowflake natal-flake natal-flake-2"></i>
-                <i class="fas fa-snowflake natal-flake natal-flake-3"></i>
-                <div class="natal-badge-3d">
-                    <span>ESPECIAL DE NATAL</span>
-                    <strong>OFERTAS<br>BRILHANTES</strong>
+            <div class="natal-gift" id="natal-gift">
+                <div class="natal-stage" id="natal-stage">
+                    <div class="natal-giant" aria-hidden="true">NATAL</div>
+                    <div class="natal-reveal" aria-hidden="true">
+                        <span class="natal-ln"><span>Ofertas de Dezembro</span></span>
+                        <span class="natal-ln"><span>Campanhas Surpresa</span></span>
+                    </div>
+                    <div class="natal-rays" aria-hidden="true"></div>
+                    <div class="natal-floor" aria-hidden="true"></div>
+
+                    <div class="natal-pos" aria-hidden="true">
+                        <div class="natal-float">
+                            <div class="natal-tilt">
+                                <div class="natal-p natal-base"><i class="natal-fr"></i><i class="natal-bk"></i><i class="natal-rt"></i><i class="natal-lf"></i><i class="natal-bm"></i><i class="natal-gl"></i></div>
+                                <div class="natal-lid">
+                                    <div class="natal-p natal-lidp"><i class="natal-fr"></i><i class="natal-bk"></i><i class="natal-rt"></i><i class="natal-lf"></i><i class="natal-tp"></i></div>
+                                    <div class="natal-bow"><div class="natal-pl"></div><div class="natal-pl"></div><em></em></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="natal-offer natal-o1" aria-hidden="true"><div><i class="fas fa-gift"></i>Ofertas de Dezembro</div></div>
+                    <div class="natal-offer natal-o2" aria-hidden="true"><div><i class="fas fa-star"></i>Campanhas Surpresa</div></div>
+                    <div class="natal-offer natal-o3" aria-hidden="true"><div><i class="fas fa-wrench"></i>+10 mil itens</div></div>
+
+                    <button class="natal-hit" id="natal-hit" type="button" aria-expanded="false" aria-label="Abrir o presente e ver as ofertas de Natal"></button>
+                    <p class="natal-hint" aria-hidden="true"><span class="m"><i class="fas fa-arrow-down"></i></span><span class="t"><i class="fas fa-hand-pointer"></i></span></p>
                 </div>
             </div>
         </div>
@@ -216,6 +221,92 @@
                 document.body.classList.remove('bn2-page', 'natal-page');
             } else {
                 campanha.id = 'home';
+            }
+        })();
+    </script>
+
+    <script>
+        (function () {
+            var gift = document.getElementById('natal-gift');
+            if (!gift) return;
+            var hero = gift.closest('.hero-natal') || document.querySelector('.hero-natal');
+            var hit = document.getElementById('natal-hit');
+            var stage = document.getElementById('natal-stage');
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var canHover = window.matchMedia('(hover: hover)').matches;
+            var hov = false, lock = false, was = false;
+
+            function render() {
+                var open = hov || lock;
+                gift.classList.toggle('open', open);
+                hit.setAttribute('aria-expanded', open);
+                if (open && !was && !reduce) burst();
+                was = open;
+            }
+
+            if (canHover) {
+                hit.addEventListener('pointerenter', function () { hov = true; render(); });
+                hit.addEventListener('pointerleave', function () { hov = false; render(); });
+            }
+            hit.addEventListener('click', function () { lock = !lock; render(); });
+
+            function burst() {
+                var cores = ['#e11d36', '#f5c451', '#3aa17e', '#fff4df'];
+                for (var i = 0; i < 40; i++) {
+                    var c = document.createElement('i');
+                    c.className = 'natal-cf';
+                    c.style.background = cores[i % 4];
+                    stage.appendChild(c);
+                    var a = (Math.random() - .5) * Math.PI * .9;
+                    var v = 160 + Math.random() * 260;
+                    var dx = Math.sin(a) * v * 1.3;
+                    var dy = -Math.cos(a) * v;
+                    c.animate([
+                        { transform: 'translate(0,0) rotate(0)', opacity: 1 },
+                        { transform: 'translate(' + dx * .7 + 'px,' + dy + 'px) rotate(' + (Math.random() * 360) + 'deg)', opacity: 1, offset: .45 },
+                        { transform: 'translate(' + dx + 'px,' + (dy + 300) + 'px) rotate(' + (Math.random() * 720) + 'deg)', opacity: 0 }
+                    ], {
+                        duration: 1500 + Math.random() * 700,
+                        easing: 'cubic-bezier(.2,.7,.4,1)',
+                        delay: Math.random() * 150
+                    }).onfinish = (function (el) { return function () { el.remove(); }; })(c);
+                }
+            }
+
+            if (!reduce) {
+                gift.addEventListener('pointermove', function (e) {
+                    var r = gift.getBoundingClientRect();
+                    gift.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3));
+                    gift.style.setProperty('--my', ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3));
+                });
+            }
+
+            var cv = document.getElementById('natal-neve');
+            if (cv && cv.getContext) {
+                var cx = cv.getContext('2d'), W = 0, H = 0, fl = [];
+                function size() {
+                    var d = Math.min(window.devicePixelRatio || 1, 2);
+                    W = cv.width = (hero.clientWidth || window.innerWidth) * d;
+                    H = cv.height = (hero.clientHeight || window.innerHeight) * d;
+                }
+                size();
+                window.addEventListener('resize', size);
+                for (var k = 0; k < 80; k++) {
+                    fl.push({ x: Math.random(), y: Math.random(), r: Math.random() * 2.4 + .8, v: Math.random() * .5 + .25, o: Math.random() * .6 + .3, p: Math.random() * 6 });
+                }
+                (function loop(t) {
+                    if (reduce) return;
+                    cx.clearRect(0, 0, W, H);
+                    fl.forEach(function (f) {
+                        f.y += f.v * .0012 * (H / 700);
+                        if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); }
+                        cx.beginPath();
+                        cx.fillStyle = 'rgba(255,255,255,' + f.o + ')';
+                        cx.arc((f.x + Math.sin(t / 1800 + f.p) * .012) * W, f.y * H, f.r * (W / 1200 + .6), 0, 6.283);
+                        cx.fill();
+                    });
+                    requestAnimationFrame(loop);
+                })(0);
             }
         })();
     </script>
