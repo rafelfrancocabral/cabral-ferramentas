@@ -5006,54 +5006,177 @@ ul { list-style: none; }
 }
 
 /* ============================================================
-   Atalhos por profissão (Tags)
+   Profissões / Tags — visual do protótipo (procards.html)
    ============================================================ */
-.segmentos-section { padding-top: 24px; }
-
-.segmentos-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-    margin: 0 auto;
+.prof {
+    --brand: #3b94c9;
+    --ink: #14182b;
+    --muted: #5b6078;
+    --prof-display: inherit;
+    padding: clamp(48px, 7vw, 96px) 20px;
+    background: #f3f5f8;
 }
+.prof__inner { max-width: 1280px; margin: 0 auto; }
 
-.seg-card {
+.prof__head { max-width: 640px; margin: 0 0 clamp(24px, 3.5vw, 40px); }
+.prof__title {
+    font-family: var(--prof-display);
+    font-size: clamp(28px, 4vw, 46px);
+    line-height: 1.05;
+    letter-spacing: -.02em;
+    color: var(--ink);
+    margin: 0 0 12px;
+}
+.prof__sub { font-size: clamp(15px, 1.5vw, 18px); color: var(--muted); margin: 0; line-height: 1.5; }
+
+/* 6 colunas no desktop, 3x2 no tablet, 2x3 no celular */
+.prof__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+}
+@media (max-width: 1099px) { .prof__grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 640px) { .prof__grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
+
+/* ---------- Card ---------- */
+.pcard {
+    --bg: #1b2236;
+    --accent: #fff;
+    --cta-ink: #14182b;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    aspect-ratio: 3 / 4.1;
+    min-height: 250px;
+    padding: clamp(14px, 12cqi, 22px);
+    border-radius: 22px;
+    background: var(--bg);
+    color: #fff;
+    text-decoration: none;
+    box-shadow: 0 18px 36px -24px rgba(20, 24, 43, .6);
+    transition: transform .4s cubic-bezier(.2, .8, .2, 1), box-shadow .4s;
+}
+.pcard:hover, .pcard:focus-visible {
+    transform: translateY(-6px);
+    box-shadow: 0 28px 48px -24px rgba(20, 24, 43, .7);
+}
+.pcard:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+
+/* brilho da cor da profissão + textura própria */
+.pcard::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: radial-gradient(90% 60% at 100% 0%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%);
+}
+.pcard__tex { position: absolute; inset: 0; z-index: -2; opacity: .55; }
+
+/* ícone grande, cortado no canto: assinatura de cada profissão */
+.pcard__art {
+    position: absolute;
+    z-index: -1;
+    top: 8%;
+    right: -10%;
+    width: 78%;
+    color: var(--accent);
+    transition: transform .55s cubic-bezier(.2, .8, .2, 1);
+}
+.pcard:hover .pcard__art { transform: rotate(-6deg) scale(1.08) translate(-4px, 4px); }
+
+.pcard__sou { font-size: 14px; color: rgba(255, 255, 255, .7); margin: 0 0 2px; }
+.pcard__name {
+    font-family: var(--prof-display);
+    font-size: clamp(17px, 13.5cqi, 28px);
+    line-height: 1.05;
+    letter-spacing: -.01em;
+    margin: 0 0 10px;
+    overflow-wrap: anywhere;
+}
+.pcard__items {
+    font-size: 13px;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, .68);
+    margin: 0 0 16px;
+    min-height: 2.8em;
+}
+.pcard__go {
     display: flex;
     align-items: center;
-    gap: 16px;
-    padding: 20px 22px;
-    border-radius: 16px;
-    color: var(--text-primary);
-    text-decoration: none;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow-accent);
-    transition: transform .2s, border-color .2s, box-shadow .2s;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, .18);
+    font-size: 14px;
+    font-weight: 700;
 }
-
-.seg-card:hover {
-    transform: translateY(-4px);
-    border-color: var(--accent);
-    box-shadow: 0 14px 34px var(--accent-glow);
-}
-
-.seg-ico {
-    flex: 0 0 54px;
-    height: 54px;
+.pcard__go i {
     display: grid;
     place-items: center;
-    border-radius: 14px;
-    font-size: 1.35rem;
-    color: var(--accent);
-    background: rgba(0, 153, 204, .1);
-    border: 1px solid rgba(0, 153, 204, .25);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--cta-ink);
+    transition: transform .3s;
+}
+.pcard__go svg { width: 18px; height: 18px; }
+.pcard:hover .pcard__go i { transform: translateX(4px); }
+
+/* ---------- Cores e texturas por profissão ---------- */
+.pcard--marceneiro { --bg: #2b1d14; --accent: #e0a35a; --cta-ink: #2b1d14; }
+.pcard--marceneiro .pcard__tex {
+    background:
+        repeating-linear-gradient(98deg, transparent 0 12px, rgba(224, 163, 90, .10) 12px 13px, transparent 13px 27px),
+        repeating-linear-gradient(94deg, transparent 0 41px, rgba(0, 0, 0, .25) 41px 43px);
+}
+.pcard--pintor { --bg: #16213f; --accent: #5cc0f2; --cta-ink: #16213f; }
+.pcard--pintor .pcard__tex {
+    background:
+        linear-gradient(115deg, transparent 0 58%, rgba(255, 92, 92, .22) 58% 68%, transparent 68%),
+        linear-gradient(115deg, transparent 0 68%, rgba(255, 205, 70, .20) 68% 78%, transparent 78%),
+        linear-gradient(115deg, transparent 0 78%, rgba(92, 192, 242, .26) 78%);
+}
+.pcard--eletricista { --bg: #262009; --accent: #ffd23f; --cta-ink: #262009; }
+.pcard--eletricista .pcard__tex {
+    background: repeating-linear-gradient(135deg, transparent 0 18px, rgba(255, 210, 63, .08) 18px 20px);
+}
+.pcard--encanador { --bg: #0e2830; --accent: #4fd1c5; --cta-ink: #0e2830; }
+.pcard--encanador .pcard__tex {
+    background: radial-gradient(circle at 20% 90%, transparent 0 26px, rgba(79, 209, 197, .14) 26px 28px, transparent 28px 50px, rgba(79, 209, 197, .10) 50px 52px, transparent 52px);
+}
+.pcard--pedreiro { --bg: #2d1e1b; --accent: #ef8354; --cta-ink: #2d1e1b; }
+.pcard--pedreiro .pcard__tex {
+    background:
+        repeating-linear-gradient(0deg, transparent 0 30px, rgba(239, 131, 84, .14) 30px 31px),
+        repeating-linear-gradient(90deg, transparent 0 56px, rgba(239, 131, 84, .10) 56px 57px);
+}
+.pcard--serralheiro { --bg: #1d2127; --accent: #c3ccd6; --cta-ink: #1d2127; }
+.pcard--serralheiro .pcard__tex {
+    background: repeating-linear-gradient(60deg, transparent 0 16px, rgba(195, 204, 214, .07) 16px 17px);
 }
 
-.seg-txt { display: flex; flex-direction: column; gap: 4px; flex: 1; }
-.seg-txt b { font-size: 1.15rem; }
-.seg-txt small { color: var(--text-muted); font-size: .85rem; }
-.seg-arrow { color: var(--accent); transition: transform .2s; }
-.seg-card:hover .seg-arrow { transform: translateX(4px); }
+/* entrada única da grade */
+@media (prefers-reduced-motion: no-preference) {
+    .pcard { animation: pcard-in .6s cubic-bezier(.2, .8, .2, 1) both; }
+    .pcard:nth-child(2) { animation-delay: .06s; }
+    .pcard:nth-child(3) { animation-delay: .12s; }
+    .pcard:nth-child(4) { animation-delay: .18s; }
+    .pcard:nth-child(5) { animation-delay: .24s; }
+    .pcard:nth-child(6) { animation-delay: .30s; }
+    @keyframes pcard-in { from { opacity: 0; transform: translateY(22px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+    .pcard, .pcard__art, .pcard__go i { transition: none; }
+}
+@media (max-width: 640px) {
+    .pcard { min-height: 230px; border-radius: 18px; }
+    .pcard__items { font-size: 12px; }
+}
 
 .catalog-active-chip {
     display: inline-flex;
@@ -5066,16 +5189,6 @@ ul { list-style: none; }
     background: rgba(0, 153, 204, .1);
     border: 1px solid rgba(0, 153, 204, .3);
 }
-
 .catalog-active-chip a { color: inherit; font-size: 1.1rem; line-height: 1; text-decoration: none; }
-
-@media (max-width: 980px) {
-    .segmentos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (max-width: 640px) {
-    .segmentos-grid { grid-template-columns: 1fr; }
-    .seg-card { padding: 16px; }
-}
 
 
