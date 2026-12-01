@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cabral Ferramentas – Profissões (6 cards)</title>
+<style>
+/* ============ SEÇÃO PROFISSÕES (cole este bloco no seu CSS) ============ */
+.prof {
+  --brand: #3b94c9;
+  --ink: #14182b;
+  --muted: #5b6078;
+  --prof-display: inherit; /* troque pela fonte do título do seu site */
+  padding: clamp(48px, 7vw, 96px) 20px;
+  background: #f3f5f8;
+}
+.prof__inner { max-width: 1280px; margin: 0 auto; }
+
+.prof__head { max-width: 640px; margin: 0 0 clamp(24px, 3.5vw, 40px); }
+.prof__title {
+  font-family: var(--prof-display);
+  font-size: clamp(28px, 4vw, 46px);
+  line-height: 1.05;
+  letter-spacing: -.02em;
+  color: var(--ink);
+  margin: 0 0 12px;
+}
+.prof__sub { font-size: clamp(15px, 1.5vw, 18px); color: var(--muted); margin: 0; line-height: 1.5; }
+
+/* 6 colunas no desktop, 3x2 no tablet, 2x3 no celular.
+   Funciona também com 5 profissões (preenche a linha). */
+.prof__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+}
+@media (max-width: 1099px) { .prof__grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 640px)  { .prof__grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
+
+/* ---------- Card ---------- */
+.pcard {
+  --bg: #1b2236;
+  --accent: #fff;
+  --cta-ink: #14182b;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  aspect-ratio: 3 / 4.1;
+  min-height: 250px;
+  padding: clamp(14px, 12cqi, 22px);
+  border-radius: 22px;
+  background: var(--bg);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 18px 36px -24px rgba(20,24,43,.6);
+  transition: transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s;
+}
+.pcard:hover, .pcard:focus-visible {
+  transform: translateY(-6px);
+  box-shadow: 0 28px 48px -24px rgba(20,24,43,.7);
+}
+.pcard:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+
+/* brilho da cor da profissão + textura própria */
+.pcard::before {
+  content: ""; position: absolute; inset: 0; z-index: -2;
+  background: radial-gradient(90% 60% at 100% 0%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%);
+}
+.pcard__tex { position: absolute; inset: 0; z-index: -2; opacity: .55; }
+
+/* ícone grande, cortado no canto: assinatura de cada profissão */
+.pcard__art {
+  position: absolute; z-index: -1;
+  top: 8%; right: -10%;
+  width: 78%;
+  color: var(--accent);
+  transition: transform .55s cubic-bezier(.2,.8,.2,1);
+}
+.pcard:hover .pcard__art { transform: rotate(-6deg) scale(1.08) translate(-4px, 4px); }
+
+.pcard__sou { font-size: 14px; color: rgba(255,255,255,.7); margin: 0 0 2px; }
+.pcard__name {
+  font-family: var(--prof-display);
+  font-size: clamp(17px, 13.5cqi, 28px);
+  line-height: 1.05;
+  letter-spacing: -.01em;
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+.pcard__items {
+  font-size: 13px; line-height: 1.4;
+  color: rgba(255,255,255,.68);
+  margin: 0 0 16px;
+  min-height: 2.8em;
+}
+.pcard__go {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,.18);
+  font-size: 14px; font-weight: 700;
+}
+.pcard__go i {
+  display: grid; place-items: center;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--accent); color: var(--cta-ink);
+  transition: transform .3s;
+}
+.pcard__go svg { width: 18px; height: 18px; }
+.pcard:hover .pcard__go i { transform: translateX(4px); }
+
+/* ---------- Cores e texturas por profissão ---------- */
+.pcard--marceneiro { --bg:#2b1d14; --accent:#e0a35a; --cta-ink:#2b1d14; }
+.pcard--marceneiro .pcard__tex {
+  background:
+    repeating-linear-gradient(98deg, transparent 0 12px, rgba(224,163,90,.10) 12px 13px, transparent 13px 27px),
+    repeating-linear-gradient(94deg, transparent 0 41px, rgba(0,0,0,.25) 41px 43px);
+}
+.pcard--pintor { --bg:#16213f; --accent:#5cc0f2; --cta-ink:#16213f; }
+.pcard--pintor .pcard__tex {
+  background:
+    linear-gradient(115deg, transparent 0 58%, rgba(255,92,92,.22) 58% 68%, transparent 68%),
+    linear-gradient(115deg, transparent 0 68%, rgba(255,205,70,.20) 68% 78%, transparent 78%),
+    linear-gradient(115deg, transparent 0 78%, rgba(92,192,242,.26) 78%);
+}
+.pcard--eletricista { --bg:#262009; --accent:#ffd23f; --cta-ink:#262009; }
+.pcard--eletricista .pcard__tex {
+  background: repeating-linear-gradient(135deg, transparent 0 18px, rgba(255,210,63,.08) 18px 20px);
+}
+.pcard--encanador { --bg:#0e2830; --accent:#4fd1c5; --cta-ink:#0e2830; }
+.pcard--encanador .pcard__tex {
+  background: radial-gradient(circle at 20% 90%, transparent 0 26px, rgba(79,209,197,.14) 26px 28px, transparent 28px 50px, rgba(79,209,197,.10) 50px 52px, transparent 52px);
+}
+.pcard--pedreiro { --bg:#2d1e1b; --accent:#ef8354; --cta-ink:#2d1e1b; }
+.pcard--pedreiro .pcard__tex {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 30px, rgba(239,131,84,.14) 30px 31px),
+    repeating-linear-gradient(90deg, transparent 0 56px, rgba(239,131,84,.10) 56px 57px);
+}
+.pcard--serralheiro { --bg:#1d2127; --accent:#c3ccd6; --cta-ink:#1d2127; }
+.pcard--serralheiro .pcard__tex {
+  background: repeating-linear-gradient(60deg, transparent 0 16px, rgba(195,204,214,.07) 16px 17px);
+}
+
+/* entrada única da grade */
+@media (prefers-reduced-motion: no-preference) {
+  .pcard { animation: pcard-in .6s cubic-bezier(.2,.8,.2,1) both; }
+  .pcard:nth-child(2) { animation-delay: .06s; } .pcard:nth-child(3) { animation-delay: .12s; }
+  .pcard:nth-child(4) { animation-delay: .18s; } .pcard:nth-child(5) { animation-delay: .24s; }
+  .pcard:nth-child(6) { animation-delay: .30s; }
+  @keyframes pcard-in { from { opacity: 0; transform: translateY(22px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pcard, .pcard__art, .pcard__go i { transition: none; }
+}
+@media (max-width: 640px) {
+  .pcard { min-height: 230px; border-radius: 18px; }
+  .pcard__items { font-size: 12px; }
+}
+</style>
+</head>
+<body style="margin:0;font-family:Inter,system-ui,sans-serif">
+
+<!-- ============ HTML DA SEÇÃO ============ -->
+<section class="prof" aria-labelledby="prof-title">
+  <div class="prof__inner">
+    <header class="prof__head">
+      <h2 class="prof__title" id="prof-title">Qual é o seu ofício?</h2>
+      <p class="prof__sub">Escolha sua profissão e vá direto aos itens que você usa todo dia.</p>
+    </header>
+
+    <div class="prof__grid">
+
+      <a class="pcard pcard--marceneiro" href="/marceneiro">
+        <div class="pcard__tex" aria-hidden="true"></div>
+        <svg class="pcard__art" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 6h12v34h30v14H12z" fill="currentColor" fill-opacity=".15"/>
+          <path d="M24 16h-5M24 24h-8M24 32h-5M34 40v-5M42 40v-8M50 40v-5"/>
+        </svg>
+        <p class="pcard__sou">Sou</p>
+        <h3 class="pcard__name">Marceneiro</h3>
+        <p class="pcard__items">Serras, formões, brocas e ferragens</p>
+        <span class="pcard__go">Ver itens <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></span>
+      </a>
+
+      <a class="pcard pcard--pintor" href="/pintor">
+        <div class="pcard__tex" aria-hidden="true"></div>
+        <svg class="pcard__art" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <rect x="6" y="8" width="40" height="14" rx="4" fill="currentColor" fill-opacity=".15"/>
+          <path d="M46 15h6a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H34a3 3 0 0 0-3 3v6"/>
+          <rect x="27" y="36" width="8" height="20" rx="3" fill="currentColor" fill-opacity=".15"/>
+        </svg>
+        <p class="pcard__sou">Sou</p>
+        <h3 class="pcard__name">Pintor</h3>
+        <p class="pcard__items">Tintas, rolos, pincéis e acabamento</p>
+        <span class="pcard__go">Ver itens <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></span>
+      </a>
+
+      <a class="pcard pcard--eletricista" href="/eletricista">
+        <div class="pcard__tex" aria-hidden="true"></div>
+        <svg class="pcard__art" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M38 4 14 36h16l-4 24 24-32H34z" fill="currentColor" fill-opacity=".15"/>
+        </svg>
+        <p class="pcard__sou">Sou</p>
+        <h3 class="pcard__name">Eletricista</h3>
+        <p class="pcard__items">Fios, alicates, testadores e disjuntores</p>
+        <span class="pcard__go">Ver itens <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></span>
+      </a>
+
+      <a class="pcard pcard--encanador" href="/encanador">
+        <div class="pcard__tex" aria-hidden="true"></div>
+        <svg class="pcard__art" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 26h24a12 12 0 0 1 12 12v20M4 38h12a4 4 0 0 0 4-4 12 12 0 0 1 12-12" fill="none"/>
+          <path d="M4 22v20M36 58h12M44 6c5 7 8 11 8 15a8 8 0 0 1-16 0c0-4 3-8 8-15z" fill="currentColor" fill-opacity=".15"/>
+        </svg>
+        <p class="pcard__sou">Sou</p>
+        <h3 class="pcard__name">Encanador</h3>
+        <p class="pcard__items">Chaves, tubos, conexões e vedação</p>
+        <span class="pcard__go">Ver itens <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></span>
+      </a>
+
+      <a class="pcard pcard--pedreiro" href="/pedreiro">
+        <div class="pcard__tex" aria-hidden="true"></div>
+        <svg class="pcard__art" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 14h52v14H6zM6 28h52v14H6zM6 42h52v14H6z" fill="currentColor" fill-opacity=".12"/>
+          <path d="M24 14v14M42 28v14M24 42v14M44 14v0"/>
+        </svg>
+        <p class="pcard__sou">Sou</p>
+        <h3 class="pcard__name">Pedreiro</h3>
+        <p class="pcard__items">Colheres, níveis, prumos e desempenadeiras</p>
+        <span class="pcard__go">Ver itens <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></span>
+      </a>
+
+      <a class="pcard pcard--serralheiro" href="/serralheiro">
+        <div class="pcard__tex" aria-hidden="true"></div>
+        <svg class="pcard__art" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="m32 5 20 11.5v23L32 51 12 39.5v-23z" fill="currentColor" fill-opacity=".14"/>
+          <circle cx="32" cy="28" r="8"/>
+          <path d="M50 52l6 6M44 56l4 4M56 46l4 4"/>
+        </svg>
+        <p class="pcard__sou">Sou</p>
+        <h3 class="pcard__name">Serralheiro</h3>
+        <p class="pcard__items">Discos, eletrodos, morsas e máscaras</p>
+        <span class="pcard__go">Ver itens <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></span>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
