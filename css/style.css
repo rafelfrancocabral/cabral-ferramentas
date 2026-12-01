@@ -4555,59 +4555,114 @@ ul { list-style: none; }
     to { transform: translateY(120px); }
 }
 
-.natal-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    background: rgba(245, 196, 81, 0.1);
-    border: 1px solid rgba(245, 196, 81, 0.38);
-    color: #ffd76a;
-    padding: 8px 18px;
-    border-radius: 50px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    margin-bottom: 24px;
-    animation: fadeInUp 0.6s ease-out;
+.natal-tagw {
+    position: relative;
+    display: inline-block;
+    margin: 0 0 26px 14px;
+    transform-origin: 50% -38px;
+    animation: natal-sway 5.5s ease-in-out infinite;
 }
 
-.natal-kicker i { color: #f5c451; }
+.natal-tagw::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -38px;
+    width: 2px;
+    height: 62px;
+    margin-left: -1px;
+    background: repeating-linear-gradient(#f1e6c9 0 4px, #c8202f 4px 8px);
+    z-index: 2;
+}
+
+.natal-tag {
+    position: relative;
+    padding: 30px 26px 16px;
+    text-align: center;
+    color: #2b1d0c;
+    background: linear-gradient(160deg, #e3c694, #d8b784);
+    clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%, 0 16px);
+    filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .5));
+}
+
+.natal-tag::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 15px;
+    width: 13px;
+    height: 13px;
+    margin-left: -6.5px;
+    border-radius: 50%;
+    background: #12382a;
+    box-shadow: inset 0 2px 3px rgba(0, 0, 0, .6), 0 0 0 2px #b8925a;
+}
+
+.natal-tag::after {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1.5px dashed rgba(43, 29, 12, .35);
+    pointer-events: none;
+}
+
+.natal-tag b,
+.natal-tkt b {
+    display: block;
+    font-family: 'Archivo', Impact, sans-serif;
+    font-weight: 800;
+    font-stretch: 80%;
+}
+
+.natal-tag b { font-size: 1.2rem; line-height: 1.1; }
+
+.natal-tag small { font-size: .8rem; font-weight: 500; }
+
+@keyframes natal-sway {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+}
 
 .natal-title {
-    font-family: 'Orbitron', sans-serif;
-    margin-bottom: 20px;
-    animation: fadeInUp 0.6s ease-out 0.1s both;
+    margin: 0 0 20px;
+    font: 900 clamp(3rem, 6.8vw, 5.6rem) / .92 'Archivo', Impact, sans-serif;
+    font-stretch: 68%;
+    letter-spacing: -.005em;
 }
 
-.natal-title-small {
+.natal-ln { display: block; overflow: hidden; padding: .04em .1em .08em 0; }
+
+.natal-ln span {
     display: block;
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 1rem;
-    font-weight: 600;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    color: #a7d8bd;
-    margin-bottom: 10px;
+    color: #f6ecd7;
+    background: linear-gradient(100deg, #f6ecd7 42%, #fff 50%, #f6ecd7 58%) 120% 0 / 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: natal-rise .95s cubic-bezier(.2,.9,.2,1) both, natal-sweep 1.8s 1.1s ease-out both;
 }
 
-.natal-title-main {
-    display: block;
-    font-size: clamp(2rem, 3.9vw, 3.35rem);
-    font-weight: 900;
-    line-height: 1.14;
-    color: #ffffff;
+.natal-ln:nth-child(2) span { animation-delay: .12s, 1.3s; }
+
+@keyframes natal-rise { from { transform: translateY(105%) rotate(2deg); } }
+@keyframes natal-sweep { from { background-position: 120% 0; } to { background-position: -30% 0; } }
+
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+    .natal-ln span { background: none; -webkit-text-fill-color: currentColor; }
 }
 
-.natal-gold {
-    color: #f5c451;
-    text-shadow: 0 0 26px rgba(245, 196, 81, 0.35);
+.natal-lead {
+    margin: 0 0 14px;
+    max-width: 32ch;
+    color: #f6ecd7;
+    font: 600 clamp(1.1rem, 1.9vw, 1.4rem) / 1.3 'Inter', sans-serif;
 }
 
 .natal-sub {
-    color: #cfe4d8;
-    max-width: 580px;
-    font-size: 1.05rem;
+    color: rgba(246, 236, 215, .76);
+    max-width: 50ch;
+    font-size: 1rem;
+    line-height: 1.65;
     margin-bottom: 28px;
     animation: fadeInUp 0.6s ease-out 0.2s both;
 }
@@ -4617,57 +4672,67 @@ ul { list-style: none; }
 .natal-btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 10px;
-    padding: 14px 26px;
-    border-radius: 50px;
-    font-weight: 700;
-    font-size: 0.92rem;
-    transition: var(--transition);
+    min-height: 54px;
+    padding: .9rem 1.7rem;
+    border-radius: 10px;
+    font: 800 1.05rem 'Archivo', sans-serif;
+    text-decoration: none;
+    transition: transform .15s, box-shadow .15s, background .2s;
 }
 
 .natal-btn-primary {
-    background: linear-gradient(135deg, #ffd76a, #f5b301);
-    color: #082417;
-    box-shadow: 0 10px 30px rgba(245, 196, 81, 0.25);
+    color: #0b2118;
+    background: #e9b949;
+    box-shadow: 0 5px 0 #946a10;
 }
 
 .natal-btn-primary:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 14px 38px rgba(245, 196, 81, 0.38);
+    background: #f3c95e;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 0 #946a10;
+}
+
+.natal-btn-primary:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #946a10;
 }
 
 .natal-btn-ghost {
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    color: #ffffff;
+    color: #f6ecd7;
+    border: 1.5px solid rgba(246, 236, 215, .5);
 }
 
 .natal-btn-ghost:hover {
-    border-color: #f5c451;
-    color: #f5c451;
-    transform: translateY(-3px);
+    background: rgba(246, 236, 215, .1);
+    border-color: #f6ecd7;
 }
 
-.natal-highlights {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 28px;
-    animation: fadeInUp 0.6s ease-out 0.4s both;
+.natal-note {
+    margin: 14px 0 0;
+    font-size: .9rem;
+    color: rgba(246, 236, 215, .62);
 }
 
-.natal-highlights span {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.78rem;
-    color: #e8f5ee;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 30px;
-    padding: 7px 14px;
+.natal-tkt {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    width: max-content;
+    max-width: 100%;
+    margin: 26px 0 0;
+    padding: 0;
+    list-style: none;
+    background: rgba(246, 236, 215, .09);
+    -webkit-mask: radial-gradient(circle 11px at 0 50%, #0000 97%, #000) left/51% 100% no-repeat, radial-gradient(circle 11px at 100% 50%, #0000 97%, #000) right/51% 100% no-repeat;
+    mask: radial-gradient(circle 11px at 0 50%, #0000 97%, #000) left/51% 100% no-repeat, radial-gradient(circle 11px at 100% 50%, #0000 97%, #000) right/51% 100% no-repeat;
 }
 
-.natal-highlights i { color: #f5c451; }
+.natal-tkt li { padding: 1rem 1.7rem; border-left: 2px dashed rgba(246, 236, 215, .3); }
+.natal-tkt li:first-child { border: 0; padding-left: 2.1rem; }
+.natal-tkt li:last-child { padding-right: 2.1rem; }
+.natal-tkt b { font-size: 1.6rem; line-height: 1; font-stretch: 72%; }
+.natal-tkt span { font-size: .85rem; color: rgba(246, 236, 215, .72); }
 
 .natal-visual { min-width: 320px; }
 
@@ -4908,9 +4973,10 @@ ul { list-style: none; }
         padding: 120px 24px 48px;
         gap: 42px;
     }
-    .hero-natal .natal-sub { margin-left: auto; margin-right: auto; }
-    .hero-natal .hero-buttons,
-    .natal-highlights { justify-content: center; }
+    .hero-natal .natal-sub,
+    .hero-natal .natal-lead { margin-left: auto; margin-right: auto; }
+    .hero-natal .hero-buttons { justify-content: center; }
+    .natal-tkt { margin-left: auto; margin-right: auto; }
     .natal-gift { height: 400px; }
     .natal-bg-tree { height: 360px; bottom: 16px; }
 }
@@ -4923,7 +4989,13 @@ ul { list-style: none; }
 
 @media (max-width: 560px) {
     .hero-natal { padding: 104px 16px 36px; }
-    .hero-natal .natal-title-main { font-size: 1.9rem; }
+    .natal-title { font-size: 2.4rem; }
+    .natal-tkt li { padding: .8rem .85rem; }
+    .natal-tkt li:first-child { padding-left: 1.4rem; }
+    .natal-tkt li:last-child { padding-right: 1.4rem; }
+    .natal-tkt b { font-size: 1.2rem; }
+    .natal-tkt span { font-size: .75rem; }
+    .natal-btn { flex: 1; }
     .natal-gift { height: 340px; }
     .natal-bg-tree { bottom: 12px; transform: translateX(-50%) scale(.82); }
     .natal-offer div { font-size: .78rem; padding: .5rem .65rem; gap: .45rem; }
