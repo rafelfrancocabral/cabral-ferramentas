@@ -1460,7 +1460,8 @@ async function filterProducts(query) {
         const eyeIcon = isVisivel ? 'fa-eye' : 'fa-eye-slash';
         const eyeClass = isVisivel ? 'vis-btn-on' : 'vis-btn-off';
         const eyeTitle = isVisivel ? 'Visível no site — clique para ocultar' : 'Oculto no site — clique para tornar visível';
-        const kw = p.palavraschave || p.palavrasChave || [];
+        const kw = (p.palavraschave || p.palavrasChave || []).filter(k => !/^tag:/i.test(String(k)));
+        const segTag = getProductTag(p);
         return `
         <tr data-id="${p.id}" ${!isVisivel ? 'style="opacity:0.45;"' : ''}>
             <td class="col-check"><input type="checkbox" class="row-check" data-id="${p.id}" ${_productSelection.has(p.id) ? 'checked' : ''}></td>
@@ -1470,6 +1471,7 @@ async function filterProducts(query) {
             <td>${escapeHtml4(p.unidade)}</td>
             <td>${escapeHtml4(p.marca)}</td>
             <td>${escapeHtml4(p.categoria)}</td>
+            <td>${segTag ? `<span style="display:inline-block;padding:3px 9px;border-radius:50px;font-size:.75rem;font-weight:600;background:rgba(245,196,81,.12);color:var(--accent);border:1px solid rgba(245,196,81,.3);">${escapeHtml4(segTag)}</span>` : '<span style="color:var(--text-muted)">—</span>'}</td>
             <td>R$ ${p.preco.toFixed(2).replace('.', ',')}</td>
             <td><span class="stock-badge ${estoqueClass}">${p.estoque}</span></td>
             <td>${kw.length > 0 ? kw.join(', ') : '<span style="color:var(--text-muted)">—</span>'}</td>
@@ -1521,6 +1523,33 @@ document.getElementById('btnProductsNext')?.addEventListener('click', () => chan
 function getCurrentSearchQuery() {
     const el = document.getElementById('productSearch');
     return el ? el.value.toLowerCase().trim() : '';
+}
+
+// Tags de segmento (teste) — gravadas em palavraschave como "tag:Nome"
+const SEGMENT_TAGS = ['Marceneiro', 'Pintor'];
+const SEGMENT_TAG_CATS = {
+    Marceneiro: ['Ferramentas Manuais', 'Brocas', 'Discos & Serras', 'Ferragens', 'Lixas'],
+    Pintor: ['Pintura']
+};
+
+function normTagCat(s) {
+    return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
+function getProductTag(p) {
+    if (!p) return '';
+    const kws = p.palavraschave || p.palavrasChave || [];
+    const found = kws.find(k => /^tag:/i.test(String(k)));
+    if (found) return String(found).slice(4).trim();
+    const cat = normTagCat(p.categoria);
+    if (SEGMENT_TAG_CATS.Pintor.some(c => normTagCat(c) === cat)) return 'Pintor';
+    if (SEGMENT_TAG_CATS.Marceneiro.some(c => normTagCat(c) === cat)) return 'Marceneiro';
+    return '';
+}
+
+function keywordsWithTag(kws, tag) {
+    const limpos = (kws || []).filter(k => !/^tag:/i.test(String(k)));
+    return tag ? [...limpos, 'tag:' + tag] : limpos;
 }
 
 function renderProducts() {
@@ -1761,6 +1790,7 @@ document.getElementById('btnNewProduct').addEventListener('click', () => {
     productSubmitText.textContent = 'Salvar';
     productIdInput.value = '';
     productForm.reset();
+    document.getElementById('prodTag').value = '';
     updateSubcategorySelects();
     document.getElementById('prodDescricao').innerHTML = '';
     document.getElementById('promoPriceGroup').style.display = 'none';
@@ -2258,7 +2288,8 @@ window.editProduct = async function(id) {
 
     // New fields
     document.getElementById('prodDescricao').innerHTML = product.descricao || '';
-    pendingTags = [...(product.palavraschave || product.palavrasChave || [])];
+    pendingTags = (product.palavraschave || product.palavrasChave || []).filter(k => !/^tag:/i.test(String(k)));
+    document.getElementById('prodTag').value = getProductTag(product);
     renderTags();
     const imgs = product.imagens || [];
     const urlImgs = imgs.filter(i => !i.startsWith('data:'));
@@ -2354,7 +2385,7 @@ productForm.addEventListener('submit', async (e) => {
             preco: preco,
             estoque: estoque,
             descricao: document.getElementById('prodDescricao').innerHTML.trim(),
-            palavraschave: [...pendingTags],
+            palavraschave: keywordsWithTag(pendingTags, document.getElementById('prodTag').value),
             imagens: uploadedImages.map(u => u.main || u),
             video: document.getElementById('prodVideo').value.trim(),
             visivel: true,

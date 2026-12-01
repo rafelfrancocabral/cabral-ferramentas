@@ -769,6 +769,33 @@ function getCatalogCategories() {
     return _catalogCategories;
 }
 
+// ===== Tags/segmentos (teste) =====
+// A tag fica em palavraschave como "tag:Nome". A regra por categoria abaixo
+// é apenas para o teste inicial: toda a linha "Pintura" aparece como Pintor.
+const SEGMENT_TAGS = ['Marceneiro', 'Pintor'];
+const SEGMENT_TAG_CATS = {
+    Marceneiro: ['Ferramentas Manuais', 'Brocas', 'Discos & Serras', 'Ferragens', 'Lixas'],
+    Pintor: ['Pintura']
+};
+
+async function fetchTagProducts(tag) {
+    const fields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional';
+    const byKeyword = await db
+        .from(SUPABASE_PRODUCTS_TABLE)
+        .select(fields)
+        .eq('visivel', true)
+        .contains('palavraschave', JSON.stringify(['tag:' + tag]));
+
+    const cats = SEGMENT_TAG_CATS[tag] || [];
+    const byCategory = cats.length
+        ? await db.from(SUPABASE_PRODUCTS_TABLE).select(fields).eq('visivel', true).in('categoria', cats)
+        : { data: [] };
+
+    const map = new Map();
+    [...(byKeyword.data || []), ...(byCategory.data || [])].forEach(p => map.set(p.id, p));
+    return [...map.values()];
+}
+
 async function fetchCategoryCounts() {
     const PAGE_SIZE = 1000;
     let from = 0;
@@ -878,7 +905,7 @@ function shuffleArray(arr) {
     return a;
 }
 
-async function renderCatalog(filter = 'all') {
+async function renderCatalog(filter = 'all', tag = null) {
     const products = getCatalogProducts();
     const allCategories = getCatalogCategories();
     const dropdownList = document.getElementById('catalogDropdownList');
@@ -896,6 +923,13 @@ async function renderCatalog(filter = 'all') {
 
     _searchResultsActive = false;
 
+    const activeChip = document.getElementById('catalogActiveFilters');
+    if (activeChip) {
+        activeChip.innerHTML = tag
+            ? `<span class="catalog-active-chip"><i class="fas fa-tag"></i> ${escapeHtml(tag)} <a href="index.html#produtos" title="Remover filtro">&times;</a></span>`
+            : '';
+    }
+
     const catCounts = _categoryCounts;
     const totalProducts = Object.values(catCounts).reduce((s, c) => s + c, 0);
     const cats = allCategories.map(c => c.nome).sort((a, b) => a.localeCompare(b, 'pt-BR'));
@@ -906,7 +940,9 @@ async function renderCatalog(filter = 'all') {
         dropdownList.innerHTML += `<div class="catalog-dropdown-item${filter === cat ? ' active' : ''}" data-cat="${escapeHtml(cat)}"><i class="fas fa-tag"></i> ${escapeHtml(cat)}<span class="cat-count">${count}</span></div>`;
     });
 
-    if (filter === 'all') {
+    if (tag) {
+        dropdownLabel.textContent = 'Tag: ' + tag;
+    } else if (filter === 'all') {
         dropdownLabel.textContent = 'Todas as Categorias';
     } else {
         dropdownLabel.textContent = filter;
@@ -938,7 +974,9 @@ async function renderCatalog(filter = 'all') {
     }
 
     let filtered;
-    if (filter === 'all') {
+    if (tag) {
+        filtered = await fetchTagProducts(tag);
+    } else if (filter === 'all') {
         filtered = [...products];
     } else {
         filtered = await fetchCategoryProducts(filter);
@@ -948,8 +986,10 @@ async function renderCatalog(filter = 'all') {
         secDestaques.style.display = 'none';
         secPromos.style.display = 'none';
         secAll.style.display = '';
-        secAll.querySelector('.catalog-subtitle').innerHTML = `<i class="fas fa-tag"></i> ${filter === 'all' ? 'Produtos' : filter}`;
-        allGrid.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-muted);grid-column:1/-1;"><i class="fas fa-box-open" style="font-size:2rem;opacity:0.3;display:block;margin-bottom:8px;"></i>Nenhum produto encontrado${filter !== 'all' ? ' nesta categoria' : ''}</div>`;
+        secAll.querySelector('.catalog-subtitle').innerHTML = tag
+            ? `<i class="fas fa-tag"></i> ${escapeHtml(tag)}`
+            : `<i class="fas fa-tag"></i> ${filter === 'all' ? 'Produtos' : filter}`;
+        allGrid.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-muted);grid-column:1/-1;"><i class="fas fa-box-open" style="font-size:2rem;opacity:0.3;display:block;margin-bottom:8px;"></i>Nenhum produto encontrado${tag ? ' com esta tag' : filter !== 'all' ? ' nesta categoria' : ''}</div>`;
         return;
     }
 
@@ -966,10 +1006,12 @@ async function renderCatalog(filter = 'all') {
     secDestaques.style.display = 'none';
     secPromos.style.display = 'none';
     secAll.style.display = '';
-    secAll.querySelector('.catalog-subtitle').innerHTML = filter === 'all' ? '<i class="fas fa-boxes-stacked"></i> Produtos' : `<i class="fas fa-tag"></i> ${filter}`;
+    secAll.querySelector('.catalog-subtitle').innerHTML = tag
+        ? `<i class="fas fa-tag"></i> Produtos para ${escapeHtml(tag)}`
+        : (filter === 'all' ? '<i class="fas fa-boxes-stacked"></i> Produtos' : `<i class="fas fa-tag"></i> ${filter}`);
     renderProductGrid(filtered, document.getElementById('gridAll'));
     const loader = document.getElementById('catalogLoadMore');
-    if (loader) loader.style.display = (filter === 'all' && !_catalogAllLoaded) ? '' : 'none';
+    if (loader) loader.style.display = (filter === 'all' && !tag && !_catalogAllLoaded) ? '' : 'none';
 }
 
 (function initCatalogDropdown() {
@@ -1624,7 +1666,8 @@ async function loadCouponsAsync() {
 
 (async function initCatalog() {
     await Promise.all([fetchCatalogProducts(true), fetchCatalogCategories(), fetchCategoryCounts(), loadCouponsAsync()]);
-    renderCatalog();
+    const urlTag = new URLSearchParams(location.search).get('tag');
+    renderCatalog('all', SEGMENT_TAGS.includes(urlTag) ? urlTag : null);
     renderFooterCategories();
     updateCartBadge();
     renderCartSidebar();

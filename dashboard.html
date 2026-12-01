@@ -392,6 +392,7 @@
                             <th>Unidade</th>
                             <th>Marca</th>
                             <th>Categoria</th>
+                            <th>Tag</th>
                             <th class="th-sortable" id="thSortPreco" title="Ordenar por preço"><span>Preço</span><span class="sort-indicator"></span></th>
                             <th>Estoque</th>
                             <th>Palavras Chave</th>
@@ -472,6 +473,15 @@
                                 <select id="prodSubcategoria">
                                     <option value="">Nenhuma</option>
                                 </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Tag (segmento)</label>
+                                <select id="prodTag">
+                                    <option value="">Sem tag</option>
+                                    <option value="Marceneiro">Marceneiro</option>
+                                    <option value="Pintor">Pintor</option>
+                                </select>
+                                <small style="color:var(--text-muted);font-size:.75rem;">Teste: aparece nos atalhos por profissão do site.</small>
                             </div>
                             <div class="form-group">
                                 <label>Preço (R$)</label>
@@ -1524,6 +1534,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="js/supabase-config.js?v=6"></script>
     <script src="js/r2-config.js"></script>
-    <script src="js/dashboard.js?v=82"></script>
+    <script src="js/dashboard.js?v=83"></script>
 </body>
 </html>
