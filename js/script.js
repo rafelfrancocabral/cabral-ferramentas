@@ -774,7 +774,7 @@ function getCatalogCategories() {
 // é apenas para o teste inicial: toda a linha "Pintura" aparece como Pintor.
 const SEGMENT_TAGS = ['Marceneiro', 'Pintor', 'Eletricista', 'Encanador', 'Pedreiro', 'Serralheiro'];
 const SEGMENT_TAG_CATS = {
-    Marceneiro: ['Ferramentas Manuais', 'Brocas', 'Discos & Serras', 'Ferragens', 'Lixas'],
+    Marceneiro: ['Ferramentas Manuais', 'Brocas', 'Discos & Serras', 'Ferragens', 'Lixas', 'Verniz', 'Serras & Discos'],
     Pintor: ['Pintura'],
     Eletricista: ['Elétrica', 'Conectores e Plugs', 'Conectores & Plugs', 'Ferramentas Elétricas', 'Fitas Adesivas'],
     Encanador: ['Hidráulica', 'Torneiras', 'Mangueiras', 'Bombas Submersas', 'Bombas'],
@@ -782,21 +782,67 @@ const SEGMENT_TAG_CATS = {
     Serralheiro: ['Solda', 'Ferragens', 'Discos & Serras', 'Lixas', 'Parafusos', 'Brocas']
 };
 
+// Regras extras por nome: cada item é uma lista de trechos que precisam
+// aparecer juntos no nome. Ex.: ['massa', 'madeira'] = massa para madeira.
+const SEGMENT_TAG_NAMES = {
+    Marceneiro: [
+        ['chipboard'],
+        ['massa', 'madeira'],
+        ['verniz'],
+        ['serra']
+    ]
+};
+
+// Regras extras por marca.
+const SEGMENT_TAG_BRANDS = {
+    Marceneiro: ['sayerlack']
+};
+
+const TAG_QUERY_PAGE = 1000;
+
+// O Supabase devolve no máximo 1000 linhas por consulta. Para "todos"
+// realmente significar todos, busca página por página.
+async function fetchAllTagRows(buildQuery) {
+    const rows = [];
+    let from = 0;
+    while (true) {
+        const { data, error } = await buildQuery().range(from, from + TAG_QUERY_PAGE - 1);
+        if (error || !data || data.length === 0) break;
+        rows.push(...data);
+        if (data.length < TAG_QUERY_PAGE) break;
+        from += TAG_QUERY_PAGE;
+    }
+    return rows;
+}
+
 async function fetchTagProducts(tag) {
     const fields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional';
-    const byKeyword = await db
-        .from(SUPABASE_PRODUCTS_TABLE)
-        .select(fields)
-        .eq('visivel', true)
-        .contains('palavraschave', JSON.stringify(['tag:' + tag]));
+    const base = () => db.from(SUPABASE_PRODUCTS_TABLE).select(fields).eq('visivel', true);
+
+    const byKeyword = await fetchAllTagRows(() =>
+        base().contains('palavraschave', JSON.stringify(['tag:' + tag]))
+    );
 
     const cats = SEGMENT_TAG_CATS[tag] || [];
     const byCategory = cats.length
-        ? await db.from(SUPABASE_PRODUCTS_TABLE).select(fields).eq('visivel', true).in('categoria', cats)
-        : { data: [] };
+        ? await fetchAllTagRows(() => base().in('categoria', cats))
+        : [];
+
+    const nameRules = SEGMENT_TAG_NAMES[tag] || [];
+    const nameFilter = nameRules
+        .map(words => 'nome.ilike.' + words.map(w => '%' + w + '%').join(''))
+        .join(',');
+    const byName = nameFilter
+        ? await fetchAllTagRows(() => base().or(nameFilter))
+        : [];
+
+    const brands = SEGMENT_TAG_BRANDS[tag] || [];
+    const byBrand = brands.length
+        ? await fetchAllTagRows(() => base().in('marca', brands))
+        : [];
 
     const map = new Map();
-    [...(byKeyword.data || []), ...(byCategory.data || [])].forEach(p => map.set(p.id, p));
+    [...byKeyword, ...byCategory, ...byName, ...byBrand].forEach(p => map.set(p.id, p));
     return [...map.values()];
 }
 

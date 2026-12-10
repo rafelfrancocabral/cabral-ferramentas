@@ -1528,12 +1528,28 @@ function getCurrentSearchQuery() {
 // Tags de segmento (teste) — gravadas em palavraschave como "tag:Nome"
 const SEGMENT_TAGS = ['Marceneiro', 'Pintor', 'Eletricista', 'Encanador', 'Pedreiro', 'Serralheiro'];
 const SEGMENT_TAG_CATS = {
-    Marceneiro: ['Ferramentas Manuais', 'Brocas', 'Discos & Serras', 'Ferragens', 'Lixas'],
+    Marceneiro: ['Ferramentas Manuais', 'Brocas', 'Discos & Serras', 'Ferragens', 'Lixas', 'Verniz', 'Serras & Discos'],
     Pintor: ['Pintura'],
     Eletricista: ['Elétrica', 'Conectores e Plugs', 'Conectores & Plugs', 'Ferramentas Elétricas', 'Fitas Adesivas'],
     Encanador: ['Hidráulica', 'Torneiras', 'Mangueiras', 'Bombas Submersas', 'Bombas'],
     Pedreiro: ['Argamassas e Rejuntes', 'Argamassas & Rejuntes', 'Massas e Rejuntes', 'Impermeabilizantes', 'Escadas', 'EPI'],
     Serralheiro: ['Solda', 'Ferragens', 'Discos & Serras', 'Lixas', 'Parafusos', 'Brocas']
+};
+
+// Regras extras por nome: cada item é uma lista de trechos que precisam
+// aparecer juntos no nome. Ex.: ['massa', 'madeira'] = massa para madeira.
+const SEGMENT_TAG_NAMES = {
+    Marceneiro: [
+        ['chipboard'],
+        ['massa', 'madeira'],
+        ['verniz'],
+        ['serra']
+    ]
+};
+
+// Regras extras por marca.
+const SEGMENT_TAG_BRANDS = {
+    Marceneiro: ['sayerlack']
 };
 
 function normTagCat(s) {
@@ -1545,9 +1561,24 @@ function getProductTag(p) {
     const kws = p.palavraschave || p.palavrasChave || [];
     const found = kws.find(k => /^tag:/i.test(String(k)));
     if (found) return String(found).slice(4).trim();
+
+    const nome = normTagCat(p.nome);
+    const marca = normTagCat(p.marca);
     const cat = normTagCat(p.categoria);
-    if (SEGMENT_TAG_CATS.Pintor.some(c => normTagCat(c) === cat)) return 'Pintor';
-    if (SEGMENT_TAG_CATS.Marceneiro.some(c => normTagCat(c) === cat)) return 'Marceneiro';
+
+    // Regras por nome/marca são mais específicas (ex.: chipboard, Sayerlack)
+    // e por isso vêm antes das categorias amplas.
+    for (const tag of SEGMENT_TAGS) {
+        const rules = SEGMENT_TAG_NAMES[tag] || [];
+        if (rules.some(words => words.every(w => nome.includes(normTagCat(w))))) return tag;
+    }
+    for (const tag of SEGMENT_TAGS) {
+        const brands = SEGMENT_TAG_BRANDS[tag] || [];
+        if (brands.some(b => marca.includes(normTagCat(b)))) return tag;
+    }
+    for (const tag of SEGMENT_TAGS) {
+        if ((SEGMENT_TAG_CATS[tag] || []).some(c => normTagCat(c) === cat)) return tag;
+    }
     return '';
 }
 
