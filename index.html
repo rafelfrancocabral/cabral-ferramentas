@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@300;400;500;600&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css?v=47">
+    <link rel="stylesheet" href="css/style.css?v=48">
 </head>
 <body class="bn2-page">
     <!-- Particles Background -->
@@ -87,50 +87,109 @@
         </div>
     </section>
 
-    <!-- Hero Campanha - Black November 28.11 (ate 30/11) -->
-    <section class="hero hero-bn2" id="hero-campaign">
-        <div class="bn2-glow bn2-glow-a"></div>
-        <div class="bn2-glow bn2-glow-b"></div>
-        <div class="hero-content">
-            <div class="bn2-kicker"><i class="fas fa-calendar-day"></i> Black November - Mega oferta 28/11 - Cabral Ferramentas</div>
-            <h1 class="bn2-title">
-                <span class="bn2-title-small">O dia mais esperado do ano!</span>
-                <span class="bn2-title-main">Black Total<br><span class="bn2-gold">Promoção Real</span></span>
-            </h1>
-            <p class="bn2-sub">Super promoções em todo o catálogo, prêmios e condições especiais na nossa loja física. Empresas, Profissionais e Hobby: todo mundo tem motivo para passar aqui. É muito prêmio e preços especiais</p>
-            <div class="hero-buttons bn2-buttons">
-                <a href="https://share.google/0wWsT4fQBlWQYkJhG" target="_blank" class="bn2-btn bn2-btn-primary"><i class="fas fa-map-marker-alt"></i> Quero ir à loja</a>
-                <a href="#produtos" class="bn2-btn bn2-btn-ghost"><i class="fas fa-layer-group"></i> Ver catálogo</a>
+    <!-- Hero rápido de Natal -->
+    <section class="hero hero-quick" id="hero-campaign">
+        <div class="qx-bg" aria-hidden="true">
+            <div class="qx-glow qx-glow-a"></div>
+            <div class="qx-glow qx-glow-b"></div>
+            <div class="qx-stars"></div>
+            <div class="natal-snow natal-snow-a"></div>
+            <div class="natal-snow natal-snow-b"></div>
+            <canvas class="natal-neve" id="natal-neve"></canvas>
+        </div>
+
+        <div class="hero-content qx-content">
+            <div class="qx-kicker"><i class="fas fa-snowflake"></i> Especial de Natal • Cabral Ferramentas</div>
+            <h1 class="qx-title">Encontre sua <span class="qx-title-accent">ferramenta</span> em segundos.</h1>
+            <p class="qx-sub">Digite o que você precisa ou toque em um atalho. O assistente da Cabral mostra os produtos certos na hora.</p>
+
+            <div class="qx-search-wrap">
+                <form class="qx-search" id="heroAiForm" role="search" autocomplete="off">
+                    <span class="qx-search-icon"><i class="fas fa-wand-magic-sparkles"></i></span>
+                    <input id="heroAiInput" type="search" placeholder="O que você procura? Ex: furadeira, tinta, parafuso..." aria-label="Buscar produtos no catálogo">
+                    <button type="submit" class="qx-search-btn"><span>Buscar</span><i class="fas fa-arrow-right"></i></button>
+                </form>
+
+                <div class="qx-results" id="heroAiResults" aria-live="polite">
+                    <div class="qx-results-head">
+                        <span id="heroAiResultsTitle">Resultados</span>
+                        <button type="button" class="qx-results-close" id="heroAiResultsClose" aria-label="Fechar resultados"><i class="fas fa-xmark"></i></button>
+                    </div>
+                    <div class="qx-results-grid" id="heroAiResultsGrid"></div>
+                    <div class="qx-results-foot">
+                        <button type="button" class="qx-results-all" id="heroAiSeeAll">Ver todos os resultados <i class="fas fa-arrow-right"></i></button>
+                        <button type="button" class="qx-results-chat" id="heroAiChat"><i class="fas fa-comments"></i> Falar com o assistente</button>
+                    </div>
+                </div>
             </div>
-            <div class="bn2-audiences">
-                <span><i class="fas fa-building"></i> Empresas</span>
-                <span><i class="fas fa-hard-hat"></i> Profissionais</span>
-                <span><i class="fas fa-lightbulb"></i> Hobby</span>
+
+            <div class="qx-chips" aria-label="Buscas rápidas">
+                <button type="button" data-q="furadeira"><i class="fas fa-bolt"></i> furadeira</button>
+                <button type="button" data-q="tinta"><i class="fas fa-paint-roller"></i> tinta</button>
+                <button type="button" data-q="parafuso"><i class="fas fa-screwdriver"></i> parafuso</button>
+                <button type="button" data-q="serra"><i class="fas fa-ruler-combined"></i> serra</button>
+                <button type="button" data-q="disco de corte"><i class="fas fa-circle-notch"></i> disco de corte</button>
             </div>
-            <div class="bn2-info">
-                <div class="bn2-info-item"><i class="fas fa-calendar-day"></i><div><strong>Quando</strong><span>Sábado dia 28 de Novembro das 8h00 a 13h00</span></div></div>
-                <div class="bn2-info-item"><i class="fas fa-store"></i><div><strong>Onde</strong><span>Avenida Elzira Tavares de Mattos, 155. Jd Continental. Taubaté</span></div></div>
-                <div class="bn2-info-item"><i class="fas fa-gift"></i><div><strong>Tem</strong><span>Super promoções, ofertas e mais de 10 mil itens para escolher</span></div></div>
+            <p class="qx-search-hint"><i class="fas fa-circle-check"></i> Busca inteligente: entende nome, marca e uso do produto.</p>
+
+            <div class="qx-actions" aria-label="Atalhos para o catálogo">
+                <button class="qx-action qx-action-best" type="button" data-quick="best">
+                    <span class="qx-action-icon"><i class="fas fa-fire"></i></span>
+                    <span class="qx-action-text"><strong>Mais Vendidos</strong><small>Os favoritos dos profissionais</small></span>
+                    <i class="fas fa-arrow-right qx-action-arrow"></i>
+                </button>
+                <button class="qx-action qx-action-promo" type="button" data-quick="promo">
+                    <span class="qx-action-icon"><i class="fas fa-tags"></i></span>
+                    <span class="qx-action-text"><strong>Promoções</strong><small>Preço especial hoje</small></span>
+                    <i class="fas fa-arrow-right qx-action-arrow"></i>
+                </button>
+                <button class="qx-action qx-action-sale" type="button" data-quick="saldao">
+                    <span class="qx-action-icon"><i class="fas fa-percent"></i></span>
+                    <span class="qx-action-text"><strong>Saldão</strong><small>Menores preços do catálogo</small></span>
+                    <i class="fas fa-arrow-right qx-action-arrow"></i>
+                </button>
             </div>
         </div>
-        <div class="hero-visual bn2-visual">
-            <div class="bn2-ticket">
-                <div class="bn2-ticket-head">
-                    <span>CABRAL FERRAMENTAS</span>
-                    <span>MELHOR PREÇO</span>
-                </div>
-                <div class="bn2-ticket-date">28<span>.11</span></div>
-                <div class="bn2-ticket-event">MEGA OFERTA</div>
-                <div class="bn2-ticket-perf"></div>
-                <div class="bn2-ticket-rows">
-                    <div><i class="fas fa-store"></i> 28.11 • 08H00 ÀS 13H00</div>
-                    <div><i class="fas fa-tags"></i> SUPER PROMOÇÕES</div>
-                    <div><i class="fas fa-gift"></i> PRÊMIOS E BRINDES</div>
-                </div>
-                <div class="bn2-ticket-stamp">
-                    <i class="fas fa-star"></i>
-                    <span>OFERTA IMPERDÍVEL</span>
-                    <i class="fas fa-star"></i>
+
+        <div class="hero-visual qx-visual">
+            <div class="qx-visual-badge"><i class="fas fa-gift"></i> Toque no presente</div>
+            <div class="natal-gift" id="natal-gift">
+                <div class="natal-stage" id="natal-stage">
+                    <div class="natal-rays" aria-hidden="true"></div>
+                    <div class="natal-bg-tree" aria-hidden="true">
+                        <div class="natal-bg-tier natal-bg-tier-1"></div>
+                        <div class="natal-bg-tier natal-bg-tier-2"></div>
+                        <div class="natal-bg-tier natal-bg-tier-3"></div>
+                        <div class="natal-bg-tier natal-bg-tier-4"></div>
+                        <div class="natal-bg-trunk"></div>
+                        <i class="fas fa-star natal-bg-star"></i>
+                        <span class="natal-bg-ball natal-bg-ball-1"></span>
+                        <span class="natal-bg-ball natal-bg-ball-2"></span>
+                        <span class="natal-bg-ball natal-bg-ball-3"></span>
+                        <span class="natal-bg-ball natal-bg-ball-4"></span>
+                        <span class="natal-bg-ball natal-bg-ball-5"></span>
+                        <span class="natal-bg-ball natal-bg-ball-6"></span>
+                    </div>
+                    <div class="natal-floor" aria-hidden="true"></div>
+
+                    <div class="natal-pos" aria-hidden="true">
+                        <div class="natal-float">
+                            <div class="natal-tilt">
+                                <div class="natal-p natal-base"><i class="natal-fr"></i><i class="natal-bk"></i><i class="natal-rt"></i><i class="natal-lf"></i><i class="natal-bm"></i><i class="natal-gl"></i></div>
+                                <div class="natal-lid">
+                                    <div class="natal-p natal-lidp"><i class="natal-fr"></i><i class="natal-bk"></i><i class="natal-rt"></i><i class="natal-lf"></i><i class="natal-tp"></i></div>
+                                    <div class="natal-bow"><div class="natal-pl"></div><div class="natal-pl"></div><em></em></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="natal-offer natal-o1" aria-hidden="true"><div><i class="fas fa-fire"></i>Mais Vendidos</div></div>
+                    <div class="natal-offer natal-o2" aria-hidden="true"><div><i class="fas fa-tags"></i>Promoções</div></div>
+                    <div class="natal-offer natal-o3" aria-hidden="true"><div><i class="fas fa-percent"></i>Saldão</div></div>
+
+                    <button class="natal-hit" id="natal-hit" type="button" aria-expanded="false" aria-label="Abrir o presente e ver os atalhos de Natal"></button>
+                    <p class="natal-hint" aria-hidden="true"><span class="m"><i class="fas fa-arrow-down"></i></span><span class="t"><i class="fas fa-hand-pointer"></i></span></p>
                 </div>
             </div>
         </div>
@@ -249,7 +308,7 @@
         (function () {
             var gift = document.getElementById('natal-gift');
             if (!gift) return;
-            var hero = gift.closest('.hero-natal') || document.querySelector('.hero-natal');
+            var hero = gift.closest('.hero') || document.querySelector('.hero');
             var hit = document.getElementById('natal-hit');
             var stage = document.getElementById('natal-stage');
             var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -930,6 +989,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="js/supabase-config.js?v=6"></script>
     <script src="js/ai-search.js?v=2"></script>
-    <script src="js/script.js?v=62"></script>
+    <script src="js/script.js?v=63"></script>
 </body>
 </html>

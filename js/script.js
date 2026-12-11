@@ -177,6 +177,7 @@ const RELATED_PRODUCTS_MAP = {
 let aiSearchContext = null;
 let _aiLastSearch = null;
 let _searchResultsActive = false;
+let _quickFilterActive = false;
 
 function addAiMsg(text, isUser = false) {
     const div = document.createElement('div');
@@ -556,6 +557,7 @@ function renderSearchResults(products) {
     secPromos.style.display = 'none';
     secAll.style.display = '';
     _searchResultsActive = products.length > 0;
+    _quickFilterActive = false;
     if (_searchResultsActive && _aiLastSearch) {
         try {
             sessionStorage.setItem('cabral_search_state', JSON.stringify({ query: _aiLastSearch.query, category: _aiLastSearch.category || null }));
@@ -972,6 +974,7 @@ async function renderCatalog(filter = 'all', tag = null) {
     if (!dropdownList || !allGrid) return;
 
     _searchResultsActive = false;
+    _quickFilterActive = false;
 
     const activeChip = document.getElementById('catalogActiveFilters');
     if (activeChip) {
@@ -1748,7 +1751,7 @@ async function restoreAiSearchResults() {
 let _loadingMore = false;
 let _renderedCount = 0;
 async function loadMoreProducts() {
-    if (_loadingMore || _catalogAllLoaded) return;
+    if (_loadingMore || _catalogAllLoaded || _searchResultsActive || _quickFilterActive) return;
     _loadingMore = true;
     const loader = document.getElementById('catalogLoadMore');
     if (loader) loader.style.display = '';
@@ -1926,3 +1929,250 @@ function closePromoPopup() {
         }, 280);
     }
 }
+
+/* ============================================================
+   Hero rápido de Natal — busca inteligente + atalhos
+   ============================================================ */
+(function initHeroQuick() {
+    const form = document.getElementById('heroAiForm');
+    const input = document.getElementById('heroAiInput');
+    const panel = document.getElementById('heroAiResults');
+    const grid = document.getElementById('heroAiResultsGrid');
+    const titleEl = document.getElementById('heroAiResultsTitle');
+    const closeBtn = document.getElementById('heroAiResultsClose');
+    const seeAllBtn = document.getElementById('heroAiSeeAll');
+    const chatBtn = document.getElementById('heroAiChat');
+    if (!form || !input || !panel || !grid) return;
+
+    let lastQuery = '';
+
+    function openPanel() { panel.classList.add('is-open'); }
+    function closePanel() { panel.classList.remove('is-open'); }
+
+    function productCard(p) {
+        const hasPromo = (p.ispromocao || p.isPromocao) && Number(p.precopromocional) > 0 && Number(p.precopromocional) < Number(p.preco);
+        const price = hasPromo ? Number(p.precopromocional) : Number(p.preco);
+        const oldPrice = hasPromo ? `<s>${formatPrice(p.preco)}</s>` : '';
+        const img = (p.imagens && p.imagens.length) ? p.imagens[0].replace('.webp', '_thumb.webp') : '';
+        const fallback = (p.imagens && p.imagens.length) ? p.imagens[0] : '';
+        return `
+            <a class="qx-result" href="produto.html?id=${encodeURIComponent(p.id)}">
+                <span class="qx-result-img">
+                    ${img ? `<img src="${escapeHtml(img)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${escapeHtml(fallback)}'">` : '<i class="fas fa-image"></i>'}
+                </span>
+                <span class="qx-result-info">
+                    <strong>${escapeHtml(p.nome || '')}</strong>
+                    <small>${escapeHtml(p.categoria || '')}</small>
+                    <span class="qx-result-price">${oldPrice}${formatPrice(price)}</span>
+                </span>
+            </a>
+        `;
+    }
+
+    async function runSearch(term) {
+        const query = String(term || '').trim();
+        if (!query) { input.focus(); return; }
+        lastQuery = query;
+        titleEl.innerHTML = 'Buscando por &ldquo;' + escapeHtml(query) + '&rdquo;...';
+        grid.innerHTML = '<div class="qx-results-loading"><i class="fas fa-spinner fa-spin"></i> Buscando no catálogo...</div>';
+        seeAllBtn.style.display = 'none';
+        openPanel();
+        try {
+            const result = await aiProgressiveSearch(query, null, 6);
+            const products = result.products || [];
+            if (products.length) {
+                const matched = result.matchedQuery && result.matchedQuery !== query
+                    ? ` <small>resultados para &ldquo;${escapeHtml(result.matchedQuery)}&rdquo;</small>`
+                    : '';
+                titleEl.innerHTML = `<strong>${result.total || products.length}</strong> resultado(s) para &ldquo;${escapeHtml(query)}&rdquo;${matched}`;
+                grid.innerHTML = products.map(productCard).join('');
+                seeAllBtn.style.display = '';
+            } else {
+                titleEl.innerHTML = 'Nenhum resultado para &ldquo;' + escapeHtml(query) + '&rdquo;';
+                grid.innerHTML = '<div class="qx-results-empty"><i class="fas fa-box-open"></i><p>Tente outro nome, marca ou uso do produto.</p></div>';
+                seeAllBtn.style.display = 'none';
+            }
+        } catch (e) {
+            console.error('Erro na busca do hero:', e);
+            titleEl.textContent = 'Não foi possível buscar agora';
+            grid.innerHTML = '<div class="qx-results-empty"><i class="fas fa-triangle-exclamation"></i><p>Tente novamente em instantes.</p></div>';
+            seeAllBtn.style.display = 'none';
+        }
+    }
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        runSearch(input.value);
+    });
+
+    document.querySelectorAll('.qx-chips [data-q]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            input.value = btn.dataset.q || '';
+            runSearch(input.value);
+        });
+    });
+
+    closeBtn?.addEventListener('click', closePanel);
+
+    seeAllBtn?.addEventListener('click', async () => {
+        if (!lastQuery) return;
+        closePanel();
+        _aiLastSearch = { query: lastQuery, category: null };
+        try {
+            const result = await aiProgressiveSearch(lastQuery, null, AI_CATALOG_LIMIT);
+            renderSearchResults(result.products || []);
+        } catch (e) {
+            console.error('Erro ao abrir todos os resultados:', e);
+        }
+    });
+
+    chatBtn?.addEventListener('click', () => {
+        const query = lastQuery;
+        closePanel();
+        document.getElementById('ai-assistant')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (query && aiInput) {
+            setTimeout(() => {
+                aiInput.value = query;
+                handleAiInput();
+            }, 450);
+        }
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!panel.classList.contains('is-open')) return;
+        if (panel.contains(e.target) || form.contains(e.target)) return;
+        closePanel();
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closePanel();
+    });
+
+    function renderQuickCatalog(products, title, icon) {
+        const secAll = document.getElementById('catalogAll');
+        const allGrid = document.getElementById('gridAll');
+        const secDestaques = document.getElementById('catalogDestaques');
+        const secPromos = document.getElementById('catalogPromos');
+        const empty = document.getElementById('catalogEmpty');
+        if (!secAll || !allGrid) return;
+
+        secDestaques.style.display = 'none';
+        secPromos.style.display = 'none';
+        secAll.style.display = '';
+        _searchResultsActive = false;
+        _quickFilterActive = true;
+        try { sessionStorage.removeItem('cabral_search_state'); } catch (e) {}
+
+        const loader = document.getElementById('catalogLoadMore');
+        if (loader) loader.style.display = 'none';
+
+        if (!products.length) {
+            allGrid.innerHTML = '';
+            if (empty) {
+                empty.style.display = '';
+                empty.querySelector('p').textContent = title === 'Promoções'
+                    ? 'Nenhuma promoção ativa agora'
+                    : 'Nenhum produto encontrado';
+                empty.querySelector('span').textContent = title === 'Promoções'
+                    ? 'Fale com a gente no WhatsApp e receba uma condição especial.'
+                    : 'Tente outros atalhos ou use a busca.';
+            }
+            secAll.querySelector('.catalog-subtitle').innerHTML = `<i class="${icon}"></i> ${escapeHtml(title)}`;
+        } else {
+            if (empty) empty.style.display = 'none';
+            secAll.querySelector('.catalog-subtitle').innerHTML =
+                `<i class="${icon}"></i> ${escapeHtml(title)} <span class="catalog-quick-count">${products.length} itens</span>`;
+            renderProductGrid(products, allGrid);
+        }
+
+        document.getElementById('produtos')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    async function fetchQuickProducts(kind) {
+        const fields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional';
+        const query = () => db.from(SUPABASE_PRODUCTS_TABLE).select(fields).eq('visivel', true);
+
+        if (kind === 'best') {
+            const { data, error } = await query().eq('isdestaque', true).order('id', { ascending: true }).limit(120);
+            if (error) throw error;
+            return { products: data || [], title: 'Mais Vendidos', icon: 'fas fa-fire' };
+        }
+
+        if (kind === 'promo') {
+            const { data, error } = await query()
+                .eq('ispromocao', true)
+                .gt('precopromocional', 0)
+                .order('precopromocional', { ascending: true })
+                .limit(120);
+            if (error) throw error;
+            if (data && data.length) return { products: data, title: 'Promoções', icon: 'fas fa-tags' };
+
+            // Sem produtos marcados como promoção no painel: mostra a seleção de destaques.
+            const fallback = await query().eq('isdestaque', true).order('id', { ascending: true }).limit(120);
+            if (fallback.error) throw fallback.error;
+            return { products: fallback.data || [], title: 'Ofertas de Natal', icon: 'fas fa-tags' };
+        }
+
+        // Saldão: maiores descontos. Se não houver promoções, menores preços com foto.
+        const { data: promoRows, error: promoError } = await query()
+            .eq('ispromocao', true)
+            .gt('precopromocional', 0)
+            .limit(1000);
+        if (promoError) throw promoError;
+
+        const discounted = (promoRows || []).filter(p => Number(p.precopromocional) < Number(p.preco));
+        if (discounted.length) {
+            discounted.sort((a, b) => {
+                const da = (Number(a.preco) - Number(a.precopromocional)) / Number(a.preco);
+                const dbDiscount = (Number(b.preco) - Number(b.precopromocional)) / Number(b.preco);
+                return dbDiscount - da;
+            });
+            return { products: discounted.slice(0, 120), title: 'Saldão', icon: 'fas fa-percent' };
+        }
+
+        const { data: cheap, error: cheapError } = await query()
+            .gt('preco', 4.99)
+            .order('preco', { ascending: true })
+            .limit(400);
+        if (cheapError) throw cheapError;
+        const withImage = (cheap || []).filter(p => p.imagens && p.imagens.length).slice(0, 120);
+        return { products: withImage, title: 'Saldão — menores preços', icon: 'fas fa-percent' };
+    }
+
+    async function openQuickFilter(kind) {
+        const secAll = document.getElementById('catalogAll');
+        const allGrid = document.getElementById('gridAll');
+        if (!secAll || !allGrid) return;
+
+        const secDestaques = document.getElementById('catalogDestaques');
+        const secPromos = document.getElementById('catalogPromos');
+        const empty = document.getElementById('catalogEmpty');
+        secDestaques.style.display = 'none';
+        secPromos.style.display = 'none';
+        secAll.style.display = '';
+        if (empty) empty.style.display = 'none';
+        allGrid.innerHTML = '<div class="qx-catalog-loading"><i class="fas fa-spinner fa-spin"></i><p>Carregando produtos...</p></div>';
+        document.getElementById('produtos')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        try {
+            const result = await fetchQuickProducts(kind);
+            const products = result.products.filter(p => p.imagens && p.imagens.length).length >= 12
+                ? result.products.filter(p => p.imagens && p.imagens.length)
+                : result.products;
+            renderQuickCatalog(products.slice(0, 120), result.title, result.icon);
+        } catch (e) {
+            console.error('Erro ao carregar atalho do hero:', e);
+            renderQuickCatalog([], kind === 'promo' ? 'Promoções' : 'Catálogo', 'fas fa-boxes-stacked');
+        }
+    }
+
+    document.querySelectorAll('.qx-action[data-quick]').forEach(btn => {
+        btn.addEventListener('click', () => openQuickFilter(btn.dataset.quick));
+    });
+
+    // Link direto para um atalho: ?atalho=best|promo|saldao#produtos
+    const shortcut = new URLSearchParams(window.location.search).get('atalho');
+    if (['best', 'promo', 'saldao'].includes(shortcut)) {
+        setTimeout(() => openQuickFilter(shortcut), 600);
+    }
+})();
