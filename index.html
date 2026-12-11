@@ -136,7 +136,8 @@
         </div>
     </section>
 
-    <!-- Hero Especial de Natal (01/12 a 31/12) -->
+    <!-- Hero Especial de Natal (01/12 a 31/12) — comentado a pedido -->
+    <!--
     <section class="hero hero-natal" id="hero-natal" style="display:none;">
         <div class="natal-snow natal-snow-a"></div>
         <div class="natal-snow natal-snow-b"></div>
@@ -207,6 +208,7 @@
             </div>
         </div>
     </section>
+    -->
 
     <script>
         (function () {
@@ -218,25 +220,27 @@
             var original = document.getElementById('hero-original');
 
             function esconder(el) {
+                if (!el) return;
                 el.style.display = 'none';
                 el.removeAttribute('id');
             }
 
-            if (agora >= inicioNatal && agora < fimNatal) {
+            if (agora >= inicioNatal && agora < fimNatal && natal) {
                 esconder(campanha);
                 esconder(original);
                 natal.style.display = 'flex';
                 natal.id = 'home';
                 document.body.classList.remove('bn2-page');
                 document.body.classList.add('natal-page');
-            } else if (agora >= fimNatal) {
+            } else if (agora >= fimNatal && original) {
                 esconder(campanha);
                 esconder(natal);
                 original.style.display = 'flex';
                 original.id = 'home';
                 document.body.classList.remove('bn2-page', 'natal-page');
             } else {
-                campanha.id = 'home';
+                esconder(natal);
+                if (campanha) campanha.id = 'home';
             }
         })();
     </script>
