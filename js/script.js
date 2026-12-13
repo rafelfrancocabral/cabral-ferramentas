@@ -909,24 +909,7 @@ function getCart() {
 function saveCart(cart) {
     localStorage.setItem(CART_KEY, JSON.stringify(cart));
     updateCartBadge();
-renderCartSidebar();
-
-window.debugSearch = async function(q) {
-    const products = await ensureCatalogSearchPool();
-    console.log('Total produtos:', products.length);
-    products.forEach(p => {
-        const kw = p.palavraschave || p.palavrasChave || [];
-        if (kw.length > 0) {
-            console.log(p.nome, '→', kw);
-        }
-    });
-    if (q) {
-        console.log('--- Busca: "' + q + '" ---');
-        const results = await searchCatalog(q);
-        results.forEach(p => console.log('  ✓', p.nome));
-        if (results.length === 0) console.log('  ✗ Nenhum resultado');
-    }
-};
+    renderCartSidebar();
 }
 
 function updateCartBadge() {
@@ -1726,7 +1709,6 @@ async function loadCouponsAsync() {
     renderCartSidebar();
     const loader = document.getElementById('catalogLoadMore');
     if (loader) loader.style.display = _catalogAllLoaded ? 'none' : '';
-    console.log(`Catálogo: ${Object.values(_categoryCounts).reduce((s,c)=>s+c,0)} produtos, ${_catalogCategories.length} categorias`);
     trackVisitor();
     initPromoPopup();
     restoreAiSearchResults();
@@ -1818,8 +1800,6 @@ async function initPromoPopup() {
             return;
         }
 
-        console.log('[Popup] Popups encontrados:', data ? data.length : 0, data);
-
         if (!data || data.length === 0) return;
 
         const now = new Date();
@@ -1828,8 +1808,6 @@ async function initPromoPopup() {
             if (p.data_fim && new Date(p.data_fim) < now) return false;
             return true;
         });
-
-        console.log('[Popup] Válidos após filtro de data:', valid.length, valid);
 
         if (valid.length === 0) return;
 

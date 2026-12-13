@@ -1,4 +1,3 @@
-console.log('[dashboard] v64');
 // ===========================
 // Particles Background
 // ===========================
@@ -2754,9 +2753,6 @@ function parseAndValidateCSV(text, fileName) {
 
     const headerMatch = normExpected.every(h => normHeader.includes(h));
     if (!headerMatch) {
-        console.log('Expected:', normExpected);
-        console.log('Found:', normHeader);
-        console.log('Original:', header);
         showToast(`Cabeçalho inválido. Colunas encontradas: ${header.join(' | ')}`);
         return;
     }
@@ -5131,8 +5127,6 @@ async function migrateImagesToR2() {
     if (kpiRow) animateKPIs();
 
     updateQuoteBadges();
-
-    console.log(`Carregados ${getProductCount()} produtos (lazy), ${getCategories().length} categorias, ${getQuotes().length} orçamentos, ${getVisitors().length} visitantes, ${getViews().length} visualizações do Supabase`);
 })();
 
 function updateQuoteBadges() {
