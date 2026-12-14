@@ -1,0 +1,11 @@
+name = "cabral-r2-uploader"
+main = "worker/r2-uploader.js"
+compatibility_date = "2026-08-01"
+
+# Bucket R2 público usado pelos uploads de imagem do painel.
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "produtos"
+
+# Os segredos (AUTH_USERS, SESSION_SECRET, SUPABASE_SERVICE_KEY, UPLOAD_SECRET)
+# ficam no painel da Cloudflare / via `wrangler secret put`, nunca neste arquivo.
