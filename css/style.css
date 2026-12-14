@@ -6102,6 +6102,14 @@ ul { list-style: none; }
     background: linear-gradient(180deg, #5f6b7a 0%, #3d4653 100%);
 }
 
+.pros-badge.seg-mecanico {
+    background: linear-gradient(180deg, #6b6f7a 0%, #434750 100%);
+}
+
+.pros-badge.seg-carpinteiro {
+    background: linear-gradient(180deg, #8a6a3d 0%, #624725 100%);
+}
+
 /* Avaliação em estrelas */
 .pros-rating {
     display: flex;
