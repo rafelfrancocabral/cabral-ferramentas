@@ -19,7 +19,7 @@
     const featuredSection = document.getElementById('prosFeaturedSection');
     const directorySub = document.getElementById('prosDirectorySub');
     const select = document.getElementById('prosSegment');
-    const countEl = document.getElementById('prosCount');
+
     const loadingEl = document.getElementById('prosLoading');
     const emptyEl = document.getElementById('prosEmpty');
     const emptyTextEl = document.getElementById('prosEmptyText');
@@ -187,11 +187,6 @@
             gridList.innerHTML = list.map(cardHtml).join('');
         }
 
-        if (countEl) {
-            countEl.textContent = list.length
-                ? `${list.length} ${list.length === 1 ? 'profissional' : 'profissionais'}`
-                : '';
-        }
 
         if (directorySub) {
             directorySub.textContent = selected === 'all'
