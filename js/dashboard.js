@@ -1533,7 +1533,7 @@ function getCurrentSearchQuery() {
 }
 
 // Tags de segmento (teste) — gravadas em palavraschave como "tag:Nome"
-const SEGMENT_TAGS = ['Marceneiro', 'Pintor', 'Eletricista', 'Encanador', 'Pedreiro', 'Serralheiro', 'Mecânico', 'Carpinteiro'];
+const SEGMENT_TAGS = ['Carpinteiro', 'Eletricista', 'Encanador', 'Marceneiro', 'Mecânico', 'Pedreiro', 'Pintor', 'Serralheiro'];
 const SEGMENT_TAG_CATS = {
     Marceneiro: ['Ferramentas Manuais', 'Brocas', 'Discos & Serras', 'Ferragens', 'Lixas', 'Verniz', 'Serras & Discos'],
     Pintor: ['Pintura'],
@@ -5121,7 +5121,7 @@ async function migrateImagesToR2() {
 // ===========================
 // Profissionais CRUD
 // ===========================
-const PROF_SEGMENTOS = ['Marceneiro', 'Pintor', 'Eletricista', 'Encanador', 'Pedreiro', 'Serralheiro', 'Mecânico', 'Carpinteiro'];
+const PROF_SEGMENTOS = ['Carpinteiro', 'Eletricista', 'Encanador', 'Marceneiro', 'Mecânico', 'Pedreiro', 'Pintor', 'Serralheiro'];
 let _profissionaisCache = [];
 
 async function loadProfissionais() {
