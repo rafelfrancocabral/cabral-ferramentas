@@ -149,6 +149,10 @@
                 ? `<span class="pros-contact is-static"><i class="fas fa-phone"></i> ${contatoTexto}</span>`
                 : `<span class="pros-contact is-static"><i class="fas fa-circle-info"></i> Contato no balcão</span>`);
 
+        const rateHref = 'https://wa.me/5512997144504?text=' + encodeURIComponent(
+            `Olá! Quero avaliar o profissional ${p.nome || 'Profissional'}${p.segmento ? ' (' + p.segmento + ')' : ''}.\nNota (1 a 5): \nComentário: `
+        );
+
         return `
             <article class="pros-card">
                 <div class="pros-card-top">
@@ -163,6 +167,7 @@
                 <div class="pros-card-bottom">
                     ${facts.length ? `<div class="pros-facts">${facts.join('')}</div>` : ''}
                     ${contact}
+                    <a class="pros-rate" href="${rateHref}" target="_blank" rel="noopener"><i class="far fa-star"></i> Avaliar profissional</a>
                 </div>
             </article>`;
     }
