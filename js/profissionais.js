@@ -6,6 +6,27 @@
 
     const SEGMENTS = ['Marceneiro', 'Pintor', 'Eletricista', 'Encanador', 'Pedreiro', 'Serralheiro'];
 
+    const SEGMENT_ICONS = {
+        Marceneiro: 'fa-hammer',
+        Pintor: 'fa-paint-roller',
+        Eletricista: 'fa-bolt',
+        Encanador: 'fa-faucet-drip',
+        Pedreiro: 'fa-trowel-bricks',
+        Serralheiro: 'fa-screwdriver-wrench'
+    };
+
+    function segmentIcon(segmento) {
+        return SEGMENT_ICONS[segmento] || 'fa-briefcase';
+    }
+
+    function segmentSlug(segmento) {
+        return String(segmento || '')
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '') || 'outros';
+    }
+
     const gridFeatured = document.getElementById('prosFeatured');
     const gridList = document.getElementById('prosList');
     const featuredSection = document.getElementById('prosFeaturedSection');
@@ -74,6 +95,9 @@
             ? `<span class="pros-meta"><i class="fas fa-briefcase"></i> ${experiencia}</span>`
             : '';
 
+        const segIcon = segmentIcon(p.segmento);
+        const segClass = segmentSlug(p.segmento);
+
         const contact = link
             ? `<a class="pros-contact" href="${link.href}" target="_blank" rel="noopener"><i class="${link.icon}"></i> ${link.label}</a>`
             : (contatoTexto
@@ -86,7 +110,7 @@
                     ${avatar}
                     <div class="pros-card-id">
                         <h3>${nome}</h3>
-                        <span class="pros-badge"><i class="fas fa-tag"></i> ${segmento}</span>
+                        <span class="pros-badge seg-${segClass}"><i class="fas ${segIcon}" aria-hidden="true"></i> ${segmento}</span>
                     </div>
                 </div>
                 ${descricao ? `<p class="pros-desc">${descricao}</p>` : '<p class="pros-desc is-empty">Profissional parceiro da Cabral Ferramentas.</p>'}

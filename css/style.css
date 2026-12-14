@@ -6111,7 +6111,38 @@ ul { list-style: none; }
     text-transform: uppercase;
 }
 
-.pros-badge i { font-size: 0.6rem; }
+.pros-badge i { font-size: 0.7rem; }
+
+/* Cores por segmento — reforçam a identificação rápida nos cards */
+.pros-badge.seg-marceneiro {
+    background: rgba(245, 158, 11, 0.16);
+    color: #b45309;
+}
+
+.pros-badge.seg-pintor {
+    background: rgba(14, 165, 233, 0.14);
+    color: #0369a1;
+}
+
+.pros-badge.seg-eletricista {
+    background: rgba(250, 204, 21, 0.24);
+    color: #a16207;
+}
+
+.pros-badge.seg-encanador {
+    background: rgba(6, 182, 212, 0.14);
+    color: #0e7490;
+}
+
+.pros-badge.seg-pedreiro {
+    background: rgba(120, 113, 108, 0.18);
+    color: #57534e;
+}
+
+.pros-badge.seg-serralheiro {
+    background: rgba(100, 116, 139, 0.16);
+    color: #475569;
+}
 
 .pros-desc {
     display: -webkit-box;
