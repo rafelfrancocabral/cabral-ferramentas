@@ -4760,6 +4760,42 @@ button { cursor: pointer; }
     font-weight: 600;
 }
 
+/* Modal de avaliação */
+.avaliacao-stars-picker {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.avaliacao-star-btn {
+    padding: 4px;
+    border: none;
+    background: transparent;
+    color: #c9ccc7;
+    font-size: 1.7rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 0.1s, color 0.1s;
+}
+
+.avaliacao-star-btn:hover { transform: scale(1.08); }
+.avaliacao-star-btn.is-active,
+.avaliacao-star-btn.is-hover { color: #d39a00; }
+
+.avaliacao-resumo {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    line-height: 1.55;
+}
+
+.avaliacao-resumo strong { color: var(--text-primary); }
+
 /* Profissionais: ações do cabeçalho */
 .page-actions { flex-wrap: wrap; justify-content: flex-end; }
 

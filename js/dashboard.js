@@ -5393,6 +5393,144 @@ function initProfissionalModal() {
     });
 }
 
+let _avaliacaoModalReady = false;
+let _avaliacaoSelecionada = 0;
+
+function paintAvaliacaoStars(value, hoverValue) {
+    const v = Math.max(0, Math.min(5, Number(hoverValue || value) || 0));
+    document.querySelectorAll('#avaliacaoStarsPicker .avaliacao-star-btn').forEach(btn => {
+        const n = Number(btn.dataset.value) || 0;
+        const on = n <= v;
+        btn.classList.toggle('is-active', on && !hoverValue);
+        btn.classList.toggle('is-hover', on && !!hoverValue);
+        const icon = btn.querySelector('i');
+        if (icon) icon.className = on ? 'fas fa-star' : 'far fa-star';
+    });
+    const hint = document.getElementById('avaliacaoHint');
+    if (hint) {
+        hint.textContent = value
+            ? `Nota selecionada: ${value} de 5 estrela${value > 1 ? 's' : ''}.`
+            : 'Selecione uma nota de 1 a 5 estrelas.';
+    }
+}
+
+function updateAvaliacaoResumo() {
+    const resumo = document.getElementById('avaliacaoResumo');
+    const select = document.getElementById('avaliacaoProfissional');
+    if (!resumo || !select) return;
+    const id = parseInt(select.value, 10);
+    const prof = getProfissionais().find(p => p.id === id);
+    if (!prof) {
+        resumo.style.display = 'none';
+        resumo.innerHTML = '';
+        return;
+    }
+    const nota = Math.max(0, Math.min(5, Number(prof.avaliacao) || 0));
+    const total = Math.max(0, parseInt(prof.avaliacoes, 10) || 0);
+    const notaTexto = nota > 0 ? nota.toFixed(1).replace('.', ',') : 'sem nota';
+    const totalTexto = total === 1 ? '1 avaliação' : `${total} avaliações`;
+    let proj = '';
+    if (_avaliacaoSelecionada > 0) {
+        const novoTotal = total + 1;
+        const novaNota = ((nota * total) + _avaliacaoSelecionada) / novoTotal;
+        proj = `<br><strong>Após salvar:</strong> ${novaNota.toFixed(1).replace('.', ',')} (${novoTotal} ${novoTotal === 1 ? 'avaliação' : 'avaliações'})`;
+    }
+    resumo.style.display = '';
+    resumo.innerHTML = `<strong>${escapeHtml4(prof.nome || 'Profissional')}</strong> (${escapeHtml4(prof.segmento || 'Sem segmento')})<br>Atual: <strong>${notaTexto}</strong> · ${totalTexto}${proj}`;
+}
+
+function fillAvaliacaoProfissionais() {
+    const select = document.getElementById('avaliacaoProfissional');
+    if (!select) return;
+    const current = select.value;
+    const pros = getProfissionais().slice().sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR'));
+    select.innerHTML = '<option value="">Selecione o profissional...</option>' +
+        pros.map(p => {
+            const seg = p.segmento ? ` — ${p.segmento}` : '';
+            return `<option value="${p.id}">${escapeHtml4((p.nome || 'Profissional') + seg)}</option>`;
+        }).join('');
+    if (current && pros.some(p => String(p.id) === String(current))) select.value = current;
+}
+
+function initAvaliacaoModal() {
+    const modal = document.getElementById('avaliacaoModal');
+    if (!modal || _avaliacaoModalReady) return;
+    _avaliacaoModalReady = true;
+
+    function reset() {
+        _avaliacaoSelecionada = 0;
+        const select = document.getElementById('avaliacaoProfissional');
+        if (select) select.value = '';
+        document.getElementById('avaliacaoStarsGroup').style.display = 'none';
+        document.getElementById('avaliacaoResumo').style.display = 'none';
+        document.getElementById('avaliacaoResumo').innerHTML = '';
+        paintAvaliacaoStars(0);
+    }
+
+    function open() {
+        fillAvaliacaoProfissionais();
+        reset();
+        modal.classList.add('active');
+    }
+
+    function close() { modal.classList.remove('active'); }
+
+    document.getElementById('btnAddAvaliacao')?.addEventListener('click', open);
+    document.getElementById('avaliacaoModalClose')?.addEventListener('click', close);
+    document.getElementById('avaliacaoCancelBtn')?.addEventListener('click', close);
+
+    document.getElementById('avaliacaoProfissional')?.addEventListener('change', () => {
+        const has = !!document.getElementById('avaliacaoProfissional').value;
+        document.getElementById('avaliacaoStarsGroup').style.display = has ? '' : 'none';
+        _avaliacaoSelecionada = 0;
+        paintAvaliacaoStars(0);
+        updateAvaliacaoResumo();
+    });
+
+    document.querySelectorAll('#avaliacaoStarsPicker .avaliacao-star-btn').forEach(btn => {
+        btn.addEventListener('mouseenter', () => paintAvaliacaoStars(_avaliacaoSelecionada, Number(btn.dataset.value) || 0));
+        btn.addEventListener('mouseleave', () => paintAvaliacaoStars(_avaliacaoSelecionada));
+        btn.addEventListener('click', () => {
+            _avaliacaoSelecionada = Number(btn.dataset.value) || 0;
+            paintAvaliacaoStars(_avaliacaoSelecionada);
+            updateAvaliacaoResumo();
+        });
+    });
+
+    document.getElementById('avaliacaoSaveBtn')?.addEventListener('click', async () => {
+        const id = parseInt(document.getElementById('avaliacaoProfissional').value, 10);
+        if (!id) { showToast('Selecione o profissional'); return; }
+        if (!_avaliacaoSelecionada) { showToast('Selecione uma nota de 1 a 5 estrelas'); return; }
+
+        const prof = getProfissionais().find(p => p.id === id);
+        if (!prof) { showToast('Profissional não encontrado'); return; }
+
+        const notaAtual = Math.max(0, Math.min(5, Number(prof.avaliacao) || 0));
+        const totalAtual = Math.max(0, parseInt(prof.avaliacoes, 10) || 0);
+        const novoTotal = totalAtual + 1;
+        const novaNota = Math.round((((notaAtual * totalAtual) + _avaliacaoSelecionada) / novoTotal) * 10) / 10;
+
+        const btn = document.getElementById('avaliacaoSaveBtn');
+        if (btn) btn.disabled = true;
+        try {
+            const { error } = await adminDb(SUPABASE_PROFISSIONAIS_TABLE)
+                .update({ avaliacao: novaNota, avaliacoes: novoTotal })
+                .eq('id', id);
+            if (error) {
+                showToast('Erro ao salvar avaliação: ' + profErrorMessage(error));
+                return;
+            }
+            prof.avaliacao = novaNota;
+            prof.avaliacoes = novoTotal;
+            renderProfissionais();
+            showToast(`Avaliação salva! ${prof.nome} agora tem ${novaNota.toFixed(1).replace('.', ',')} (${novoTotal} ${novoTotal === 1 ? 'avaliação' : 'avaliações'}).`);
+            close();
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    });
+}
+
 // ===========================
 // Init: Load from Supabase
 // ===========================
@@ -5401,6 +5539,7 @@ function initProfissionalModal() {
     // qualquer await garante que os botões funcionem mesmo se uma consulta falhar.
     initPopupModal();
     initProfissionalModal();
+    initAvaliacaoModal();
 
     await Promise.all([loadProductCount(), loadCategories(), loadSubcategories(), loadQuotes(), loadVisitors(), loadViews(), loadPopups(), loadProfissionais()]);
     renderCategories();

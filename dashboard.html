@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="css/dashboard.css?v=44">
+    <link rel="stylesheet" href="css/dashboard.css?v=45">
 </head>
 <body>
     <script>
@@ -1155,6 +1155,7 @@
                     <select class="filter-select" id="profSegmentoFilter">
                         <option value="all">Todos os segmentos</option>
                     </select>
+                    <button class="btn-secondary-sm" id="btnAddAvaliacao"><i class="fas fa-star"></i> Adicionar Avaliação</button>
                     <button class="btn-primary-sm" id="btnNewProfissional"><i class="fas fa-plus"></i> Novo Profissional</button>
                 </div>
             </div>
@@ -1389,6 +1390,42 @@
                 <div class="modal-footer" style="justify-content:flex-end;gap:10px;">
                     <button class="btn-secondary-sm" id="profissionalCancelBtn"><i class="fas fa-xmark"></i> Cancelar</button>
                     <button class="btn-primary-sm" id="profissionalSaveBtn"><i class="fas fa-check"></i> Salvar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Avaliação Modal -->
+        <div class="modal-overlay" id="avaliacaoModal">
+            <div class="modal" style="max-width:520px;">
+                <div class="modal-header">
+                    <div class="modal-title-row">
+                        <h3><i class="fas fa-star"></i> Adicionar Avaliação</h3>
+                        <button class="modal-close" id="avaliacaoModalClose"><i class="fas fa-xmark"></i></button>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Profissional *</label>
+                        <select id="avaliacaoProfissional">
+                            <option value="">Selecione o profissional...</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="avaliacaoStarsGroup" style="display:none;">
+                        <label>Nota *</label>
+                        <div class="avaliacao-stars-picker" id="avaliacaoStarsPicker" aria-label="Escolha de 1 a 5 estrelas">
+                            <button type="button" class="avaliacao-star-btn" data-value="1" aria-label="1 estrela"><i class="far fa-star"></i></button>
+                            <button type="button" class="avaliacao-star-btn" data-value="2" aria-label="2 estrelas"><i class="far fa-star"></i></button>
+                            <button type="button" class="avaliacao-star-btn" data-value="3" aria-label="3 estrelas"><i class="far fa-star"></i></button>
+                            <button type="button" class="avaliacao-star-btn" data-value="4" aria-label="4 estrelas"><i class="far fa-star"></i></button>
+                            <button type="button" class="avaliacao-star-btn" data-value="5" aria-label="5 estrelas"><i class="far fa-star"></i></button>
+                        </div>
+                        <small id="avaliacaoHint" style="color:var(--text-muted);font-size:0.75rem;">Selecione uma nota de 1 a 5 estrelas.</small>
+                    </div>
+                    <div class="avaliacao-resumo" id="avaliacaoResumo" style="display:none;"></div>
+                </div>
+                <div class="modal-footer" style="justify-content:flex-end;gap:10px;">
+                    <button class="btn-secondary-sm" id="avaliacaoCancelBtn"><i class="fas fa-xmark"></i> Cancelar</button>
+                    <button class="btn-primary-sm" id="avaliacaoSaveBtn"><i class="fas fa-check"></i> Salvar</button>
                 </div>
             </div>
         </div>
@@ -1684,6 +1721,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="js/supabase-config.js?v=7"></script>
     <script src="js/r2-config.js"></script>
-    <script src="js/dashboard.js?v=92"></script>
+    <script src="js/dashboard.js?v=93"></script>
 </body>
 </html>
