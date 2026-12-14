@@ -5123,18 +5123,19 @@ const PROF_SEGMENTOS = ['Marceneiro', 'Pintor', 'Eletricista', 'Encanador', 'Ped
 let _profissionaisCache = [];
 
 async function loadProfissionais() {
-    const { data, error } = await db
-        .from(SUPABASE_PROFISSIONAIS_TABLE)
-        .select('*')
-        .order('ordem', { ascending: true })
-        .order('nome', { ascending: true })
-        .range(0, 9999);
-    if (error) {
-        console.error('Erro ao carregar profissionais:', error);
+    try {
+        const { data, error } = await db
+            .from(SUPABASE_PROFISSIONAIS_TABLE)
+            .select('*')
+            .order('ordem', { ascending: true })
+            .order('nome', { ascending: true })
+            .range(0, 9999);
+        if (error) throw error;
+        _profissionaisCache = Array.isArray(data) ? data : [];
+    } catch (err) {
+        console.error('Erro ao carregar profissionais:', err);
         _profissionaisCache = [];
-        return [];
     }
-    _profissionaisCache = data || [];
     return _profissionaisCache;
 }
 
@@ -5286,9 +5287,12 @@ window.toggleProfAtivo = async function (id, ativo) {
     showToast(ativo ? 'Profissional ativado' : 'Profissional desativado');
 };
 
+let _profModalReady = false;
+
 function initProfissionalModal() {
     const modal = document.getElementById('profissionalModal');
-    if (!modal) return;
+    if (!modal || _profModalReady) return;
+    _profModalReady = true;
 
     function openNew() {
         document.getElementById('profId').value = '';
@@ -5356,6 +5360,11 @@ function initProfissionalModal() {
 // Init: Load from Supabase
 // ===========================
 (async function initDashboard() {
+    // Listeners dos modais são independentes dos dados: registrar antes de
+    // qualquer await garante que os botões funcionem mesmo se uma consulta falhar.
+    initPopupModal();
+    initProfissionalModal();
+
     await Promise.all([loadProductCount(), loadCategories(), loadSubcategories(), loadQuotes(), loadVisitors(), loadViews(), loadPopups(), loadProfissionais()]);
     renderCategories();
     renderSubcategories();
@@ -5363,10 +5372,8 @@ function initProfissionalModal() {
     renderClients();
     renderMetrics();
     renderPopups();
-    initPopupModal();
     updateProfSegmentFilter();
     renderProfissionais();
-    initProfissionalModal();
     updateCategorySelects();
     updateSubcategorySelects();
     updateCharts('30d');

@@ -4738,3 +4738,16 @@ button { cursor: pointer; }
     text-transform: uppercase;
     white-space: nowrap;
 }
+
+/* Profissionais: ações do cabeçalho */
+.page-actions { flex-wrap: wrap; justify-content: flex-end; }
+
+@media (max-width: 900px) {
+    .page-actions { width: 100%; justify-content: flex-start; }
+    #profSearch { width: 100% !important; }
+    #profSegmentoFilter { flex: 1 1 180px; }
+}
+
+@media (max-width: 768px) {
+    .page-actions { justify-content: center; }
+}
