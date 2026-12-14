@@ -6166,15 +6166,35 @@ ul { list-style: none; }
     border-top: 1px solid var(--border-light);
 }
 
-.pros-meta {
-    display: inline-flex;
-    align-items: center;
+.pros-facts {
+    display: flex;
+    flex-direction: column;
     gap: 7px;
-    color: var(--text-muted);
-    font-size: 0.78rem;
 }
 
-.pros-meta i { color: #0b7a4f; }
+.pros-fact {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    line-height: 1.35;
+}
+
+.pros-fact i {
+    flex-shrink: 0;
+    width: 15px;
+    margin-top: 2px;
+    color: #0b7a4f;
+    text-align: center;
+}
+
+.pros-fact a {
+    color: inherit;
+    font-weight: 600;
+}
+
+.pros-fact a:hover { color: #0b7a4f; }
 
 .pros-contact {
     display: inline-flex;

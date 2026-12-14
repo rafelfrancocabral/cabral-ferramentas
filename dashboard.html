@@ -1163,7 +1163,8 @@
                             <th style="width:50px;">#</th>
                             <th>Profissional</th>
                             <th>Segmento</th>
-                            <th>Contato</th>
+                            <th>Telefone</th>
+                            <th>Região</th>
                             <th>Experiência</th>
                             <th style="width:80px;">Destaque</th>
                             <th style="width:70px;">Ativo</th>
@@ -1319,13 +1320,24 @@
                     </div>
                     <div class="form-group">
                         <label>Descrição</label>
-                        <textarea id="profDescricao" rows="3" placeholder="Serviços que realiza, região de atendimento..."></textarea>
+                        <textarea id="profDescricao" rows="3" placeholder="Serviços que realiza..."></textarea>
                     </div>
                     <div class="form-row-2">
                         <div class="form-group">
-                            <label>Contato</label>
-                            <input type="text" id="profContato" placeholder="(12) 99999-9999 ou email@exemplo.com">
-                            <small style="color:var(--text-muted);font-size:0.75rem;">WhatsApp, e-mail ou link. Aparece como botão no card.</small>
+                            <label>Telefone</label>
+                            <input type="tel" id="profTelefone" placeholder="(12) 99999-9999">
+                            <small style="color:var(--text-muted);font-size:0.75rem;">Aparece no card e vira link para ligar no celular.</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Cidades / região de atendimento</label>
+                            <input type="text" id="profRegiao" placeholder="Ex: Taubaté, Tremembé e região">
+                        </div>
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label>Contato para o botão</label>
+                            <input type="text" id="profContato" placeholder="WhatsApp, email@exemplo.com ou link">
+                            <small style="color:var(--text-muted);font-size:0.75rem;">Se vazio, o botão usa o telefone acima.</small>
                         </div>
                         <div class="form-group">
                             <label>Experiência</label>
@@ -1655,6 +1667,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="js/supabase-config.js?v=7"></script>
     <script src="js/r2-config.js"></script>
-    <script src="js/dashboard.js?v=88"></script>
+    <script src="js/dashboard.js?v=89"></script>
 </body>
 </html>

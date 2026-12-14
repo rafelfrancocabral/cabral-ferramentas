@@ -8,6 +8,8 @@ create table if not exists public.profissionais (
     nome text not null,
     descricao text,
     segmento text,
+    telefone text,
+    regiao text,
     contato text,
     experiencia text,
     foto_url text,
@@ -51,13 +53,13 @@ create trigger profissionais_updated_at
 -- Exemplos de destaque (rodam apenas se a tabela estiver vazia).
 -- Ajuste ou apague depois pelo painel.
 -- ------------------------------------------------------------
-insert into public.profissionais (nome, descricao, segmento, contato, experiencia, destaque, ativo, ordem)
+insert into public.profissionais (nome, descricao, segmento, telefone, regiao, contato, experiencia, destaque, ativo, ordem)
 select * from (values
-    ('João Batista', 'Marceneiro especialista em móveis planejados, portas e acabamento fino. Atende Taubaté e região.', 'Marceneiro', '(12) 99123-4567', '18 anos de experiência', true, true, 1),
-    ('Carlos Henrique', 'Eletricista predial e residencial. Instalações, quadros de distribuição e manutenção em geral.', 'Eletricista', '(12) 99234-5678', '12 anos de experiência', true, true, 2),
-    ('Marcio Alves', 'Pedreiro e azulejista. Alvenaria, revestimentos, pisos e reformas completas.', 'Pedreiro', '(12) 99345-6789', '15 anos de experiência', true, true, 3),
-    ('Rafael Souza', 'Encanador com atendimento de emergência. Vazamentos, caixas d''água e rede hidráulica.', 'Encanador', '(12) 99456-7890', '9 anos de experiência', true, true, 4),
-    ('Anderson Lima', 'Pintor profissional. Pintura residencial, textura, grafiato e acabamento de alto padrão.', 'Pintor', '(12) 99567-8901', '11 anos de experiência', true, true, 5),
-    ('Fernando Rocha', 'Serralheiro. Portões, grades, corrimões e estruturas metálicas sob medida.', 'Serralheiro', '(12) 99678-9012', '14 anos de experiência', true, true, 6)
-) as seed(nome, descricao, segmento, contato, experiencia, destaque, ativo, ordem)
+    ('João Batista', 'Marceneiro especialista em móveis planejados, portas e acabamento fino.', 'Marceneiro', '(12) 99123-4567', 'Taubaté e região', '(12) 99123-4567', '18 anos de experiência', true, true, 1),
+    ('Carlos Henrique', 'Eletricista predial e residencial. Instalações, quadros de distribuição e manutenção em geral.', 'Eletricista', '(12) 99234-5678', 'Taubaté e Tremembé', '(12) 99234-5678', '12 anos de experiência', true, true, 2),
+    ('Marcio Alves', 'Pedreiro e azulejista. Alvenaria, revestimentos, pisos e reformas completas.', 'Pedreiro', '(12) 99345-6789', 'Taubaté e Caçapava', '(12) 99345-6789', '15 anos de experiência', true, true, 3),
+    ('Rafael Souza', 'Encanador com atendimento de emergência. Vazamentos, caixas d''água e rede hidráulica.', 'Encanador', '(12) 99456-7890', 'Vale do Paraíba', '(12) 99456-7890', '9 anos de experiência', true, true, 4),
+    ('Anderson Lima', 'Pintor profissional. Pintura residencial, textura, grafiato e acabamento de alto padrão.', 'Pintor', '(12) 99567-8901', 'Taubaté e Pindamonhangaba', '(12) 99567-8901', '11 anos de experiência', true, true, 5),
+    ('Fernando Rocha', 'Serralheiro. Portões, grades, corrimões e estruturas metálicas sob medida.', 'Serralheiro', '(12) 99678-9012', 'Taubaté e região', '(12) 99678-9012', '14 anos de experiência', true, true, 6)
+) as seed(nome, descricao, segmento, telefone, regiao, contato, experiencia, destaque, ativo, ordem)
 where not exists (select 1 from public.profissionais);

@@ -54,6 +54,17 @@
         return (first + last).toUpperCase();
     }
 
+    function isPhone(raw) {
+        return /^[0-9()+\s-]{10,}$/.test(String(raw || '').trim());
+    }
+
+    function telHref(telefone) {
+        const digits = String(telefone || '').replace(/\D/g, '');
+        if (digits.length < 10) return null;
+        const withCountry = digits.startsWith('55') && digits.length >= 12 ? digits : '55' + digits;
+        return 'tel:+' + withCountry;
+    }
+
     function contactLink(contato) {
         const raw = String(contato || '').trim();
         if (!raw) return null;
@@ -82,7 +93,11 @@
         const descricao = escapeHtml(p.descricao || '');
         const experiencia = escapeHtml(p.experiencia || '');
         const foto = p.foto_url ? escapeHtml(p.foto_url) : '';
-        const link = contactLink(p.contato);
+        const regiao = escapeHtml(p.regiao || '');
+        // Usa o campo telefone; se ainda não existir, aproveita o contato quando for um número.
+        const telefone = String(p.telefone || '').trim() || (isPhone(p.contato) ? String(p.contato).trim() : '');
+        const telefoneTexto = escapeHtml(telefone);
+        const link = contactLink(p.contato) || contactLink(telefone);
         const contatoTexto = escapeHtml(p.contato || '');
 
         const avatar = `
@@ -91,9 +106,17 @@
                 ${foto ? `<img src="${foto}" alt="" loading="lazy" onerror="this.remove()">` : ''}
             </span>`;
 
-        const exp = experiencia
-            ? `<span class="pros-meta"><i class="fas fa-briefcase"></i> ${experiencia}</span>`
-            : '';
+        const facts = [];
+        if (regiao) {
+            facts.push(`<span class="pros-fact"><i class="fas fa-location-dot"></i> ${regiao}</span>`);
+        }
+        if (telefone) {
+            const tel = telHref(telefone);
+            facts.push(`<span class="pros-fact"><i class="fas fa-phone"></i> ${tel ? `<a href="${tel}">${telefoneTexto}</a>` : telefoneTexto}</span>`);
+        }
+        if (experiencia) {
+            facts.push(`<span class="pros-fact"><i class="fas fa-briefcase"></i> ${experiencia}</span>`);
+        }
 
         const segIcon = segmentIcon(p.segmento);
         const segClass = segmentSlug(p.segmento);
@@ -115,7 +138,7 @@
                 </div>
                 ${descricao ? `<p class="pros-desc">${descricao}</p>` : '<p class="pros-desc is-empty">Profissional parceiro da Cabral Ferramentas.</p>'}
                 <div class="pros-card-bottom">
-                    ${exp}
+                    ${facts.length ? `<div class="pros-facts">${facts.join('')}</div>` : ''}
                     ${contact}
                 </div>
             </article>`;

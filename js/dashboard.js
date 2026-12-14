@@ -5181,7 +5181,7 @@ function renderProfissionais() {
     const list = all.filter(p => {
         if (segment !== 'all' && p.segmento !== segment) return false;
         if (!search) return true;
-        return [p.nome, p.segmento, p.descricao, p.contato, p.experiencia]
+        return [p.nome, p.segmento, p.descricao, p.telefone, p.regiao, p.contato, p.experiencia]
             .some(v => String(v || '').toLowerCase().includes(search));
     });
 
@@ -5207,7 +5207,8 @@ function renderProfissionais() {
     tbody.innerHTML = list.map((p, i) => {
         const nome = escapeHtml4(p.nome || '');
         const segmento = escapeHtml4(p.segmento || '—');
-        const contato = escapeHtml4(p.contato || '—');
+        const telefone = escapeHtml4(p.telefone || (p.contato && /^[0-9()+\s-]{10,}$/.test(String(p.contato).trim()) ? p.contato : '—'));
+        const regiao = escapeHtml4(p.regiao || '—');
         const experiencia = escapeHtml4(p.experiencia || '—');
         const destaque = p.destaque ? 'checked' : '';
         const ativo = p.ativo !== false ? 'checked' : '';
@@ -5220,7 +5221,8 @@ function renderProfissionais() {
                 </div>
             </td>
             <td><span class="prof-segment-badge">${segmento}</span></td>
-            <td style="font-size:0.82rem;">${contato}</td>
+            <td style="font-size:0.82rem;">${telefone}</td>
+            <td style="font-size:0.82rem;color:var(--text-secondary);">${regiao}</td>
             <td style="font-size:0.82rem;color:var(--text-secondary);">${experiencia}</td>
             <td>
                 <label class="toggle-switch small">
@@ -5252,6 +5254,8 @@ window.editProfissional = function (id) {
     document.getElementById('profNome').value = p.nome || '';
     document.getElementById('profSegmento').value = p.segmento || '';
     document.getElementById('profDescricao').value = p.descricao || '';
+    document.getElementById('profTelefone').value = p.telefone || '';
+    document.getElementById('profRegiao').value = p.regiao || '';
     document.getElementById('profContato').value = p.contato || '';
     document.getElementById('profExperiencia').value = p.experiencia || '';
     document.getElementById('profFoto').value = p.foto_url || '';
@@ -5300,6 +5304,8 @@ function initProfissionalModal() {
         document.getElementById('profNome').value = '';
         document.getElementById('profSegmento').value = '';
         document.getElementById('profDescricao').value = '';
+        document.getElementById('profTelefone').value = '';
+        document.getElementById('profRegiao').value = '';
         document.getElementById('profContato').value = '';
         document.getElementById('profExperiencia').value = '';
         document.getElementById('profFoto').value = '';
@@ -5327,6 +5333,8 @@ function initProfissionalModal() {
             nome,
             segmento,
             descricao: document.getElementById('profDescricao').value.trim() || null,
+            telefone: document.getElementById('profTelefone').value.trim() || null,
+            regiao: document.getElementById('profRegiao').value.trim() || null,
             contato: document.getElementById('profContato').value.trim() || null,
             experiencia: document.getElementById('profExperiencia').value.trim() || null,
             foto_url: document.getElementById('profFoto').value.trim() || null,
