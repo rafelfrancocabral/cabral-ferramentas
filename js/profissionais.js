@@ -1,0 +1,218 @@
+/* ============================================================
+   Página pública de Profissionais
+   ============================================================ */
+(function () {
+    'use strict';
+
+    const SEGMENTS = ['Marceneiro', 'Pintor', 'Eletricista', 'Encanador', 'Pedreiro', 'Serralheiro'];
+
+    const gridFeatured = document.getElementById('prosFeatured');
+    const gridList = document.getElementById('prosList');
+    const featuredSection = document.getElementById('prosFeaturedSection');
+    const directorySub = document.getElementById('prosDirectorySub');
+    const select = document.getElementById('prosSegment');
+    const countEl = document.getElementById('prosCount');
+    const loadingEl = document.getElementById('prosLoading');
+    const emptyEl = document.getElementById('prosEmpty');
+    const emptyTextEl = document.getElementById('prosEmptyText');
+
+    let all = [];
+    let selected = new URLSearchParams(window.location.search).get('segmento') || 'all';
+
+    function escapeHtml(s) {
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function initials(name) {
+        const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) return '?';
+        const first = parts[0][0] || '';
+        const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
+        return (first + last).toUpperCase();
+    }
+
+    function contactLink(contato) {
+        const raw = String(contato || '').trim();
+        if (!raw) return null;
+
+        if (/^https?:\/\//i.test(raw)) {
+            return { href: raw, icon: 'fas fa-link', label: 'Abrir contato' };
+        }
+        if (raw.includes('@')) {
+            return { href: 'mailto:' + raw, icon: 'fas fa-envelope', label: 'Enviar e-mail' };
+        }
+        const digits = raw.replace(/\D/g, '');
+        if (digits.length >= 10) {
+            const withCountry = digits.startsWith('55') && digits.length >= 12 ? digits : '55' + digits;
+            return {
+                href: 'https://wa.me/' + withCountry + '?text=' + encodeURIComponent('Olá! Encontrei seu perfil na Cabral Ferramentas.'),
+                icon: 'fab fa-whatsapp',
+                label: 'Falar no WhatsApp'
+            };
+        }
+        return null;
+    }
+
+    function cardHtml(p) {
+        const nome = escapeHtml(p.nome || 'Profissional');
+        const segmento = escapeHtml(p.segmento || 'Profissional');
+        const descricao = escapeHtml(p.descricao || '');
+        const experiencia = escapeHtml(p.experiencia || '');
+        const foto = p.foto_url ? escapeHtml(p.foto_url) : '';
+        const link = contactLink(p.contato);
+        const contatoTexto = escapeHtml(p.contato || '');
+
+        const avatar = `
+            <span class="pros-avatar" aria-hidden="true">
+                ${initials(p.nome)}
+                ${foto ? `<img src="${foto}" alt="" loading="lazy" onerror="this.remove()">` : ''}
+            </span>`;
+
+        const exp = experiencia
+            ? `<span class="pros-meta"><i class="fas fa-briefcase"></i> ${experiencia}</span>`
+            : '';
+
+        const contact = link
+            ? `<a class="pros-contact" href="${link.href}" target="_blank" rel="noopener"><i class="${link.icon}"></i> ${link.label}</a>`
+            : (contatoTexto
+                ? `<span class="pros-contact is-static"><i class="fas fa-phone"></i> ${contatoTexto}</span>`
+                : `<span class="pros-contact is-static"><i class="fas fa-circle-info"></i> Contato no balcão</span>`);
+
+        return `
+            <article class="pros-card">
+                <div class="pros-card-top">
+                    ${avatar}
+                    <div class="pros-card-id">
+                        <h3>${nome}</h3>
+                        <span class="pros-badge"><i class="fas fa-tag"></i> ${segmento}</span>
+                    </div>
+                </div>
+                ${descricao ? `<p class="pros-desc">${descricao}</p>` : '<p class="pros-desc is-empty">Profissional parceiro da Cabral Ferramentas.</p>'}
+                <div class="pros-card-bottom">
+                    ${exp}
+                    ${contact}
+                </div>
+            </article>`;
+    }
+
+    function render() {
+        const featured = all.filter(p => p.destaque).slice(0, 6);
+        const list = selected === 'all' ? all : all.filter(p => p.segmento === selected);
+
+        if (gridFeatured) {
+            gridFeatured.innerHTML = featured.map(cardHtml).join('');
+        }
+        if (featuredSection) {
+            featuredSection.style.display = (selected === 'all' && featured.length) ? '' : 'none';
+        }
+
+        if (gridList) {
+            gridList.innerHTML = list.map(cardHtml).join('');
+        }
+
+        if (countEl) {
+            countEl.textContent = list.length
+                ? `${list.length} ${list.length === 1 ? 'profissional' : 'profissionais'}`
+                : '';
+        }
+
+        if (directorySub) {
+            directorySub.textContent = selected === 'all'
+                ? 'Todos os profissionais cadastrados na rede.'
+                : `Mostrando profissionais de ${selected}.`;
+        }
+
+        if (emptyEl) {
+            const show = !list.length;
+            emptyEl.style.display = show ? '' : 'none';
+            if (show && emptyTextEl) {
+                emptyTextEl.textContent = selected === 'all'
+                    ? 'Ainda não há profissionais cadastrados. Fale com a Cabral para indicar alguém.'
+                    : `Ainda não há profissionais cadastrados em ${selected}.`;
+            }
+        }
+    }
+
+    function fillSegments() {
+        if (!select) return;
+        const extras = [...new Set(all.map(p => (p.segmento || '').trim()).filter(Boolean))]
+            .filter(s => !SEGMENTS.includes(s));
+        const options = SEGMENTS.concat(extras);
+        select.innerHTML = '<option value="all">Todos os segmentos</option>' +
+            options.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+        select.value = options.includes(selected) || selected === 'all' ? selected : 'all';
+        if (select.value === 'all') selected = 'all';
+    }
+
+    function syncUrl() {
+        try {
+            const url = new URL(window.location.href);
+            if (selected === 'all') url.searchParams.delete('segmento');
+            else url.searchParams.set('segmento', selected);
+            history.replaceState(null, '', url.pathname + (url.search ? url.search : '') + url.hash);
+        } catch (e) {}
+    }
+
+    async function load() {
+        try {
+            const { data, error } = await db
+                .from(SUPABASE_PROFISSIONAIS_TABLE)
+                .select('*')
+                .eq('ativo', true)
+                .order('ordem', { ascending: true })
+                .order('nome', { ascending: true });
+
+            if (error) throw error;
+            all = Array.isArray(data) ? data : [];
+        } catch (err) {
+            all = [];
+            const msg = String(err && err.message ? err.message : err);
+            if (!/PGRST205|Could not find the table/i.test(msg)) {
+                console.error('Erro ao carregar profissionais:', msg);
+            }
+        } finally {
+            if (loadingEl) loadingEl.style.display = 'none';
+            fillSegments();
+            render();
+        }
+    }
+
+    if (select) {
+        select.addEventListener('change', () => {
+            selected = select.value || 'all';
+            syncUrl();
+            render();
+        });
+    }
+
+    // Menu mobile
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const navLinks = document.getElementById('navLinks');
+    if (mobileMenuBtn && navLinks) {
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenuBtn.classList.toggle('active');
+            navLinks.classList.toggle('active');
+        });
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenuBtn.classList.remove('active');
+                navLinks.classList.remove('active');
+            });
+        });
+    }
+
+    // Contador do carrinho (somente leitura)
+    try {
+        const cart = JSON.parse(localStorage.getItem('cabral_cart') || '[]');
+        const badge = document.getElementById('cartBadge');
+        const count = Array.isArray(cart) ? cart.reduce((s, i) => s + (Number(i.qty) || 0), 0) : 0;
+        if (badge) {
+            badge.textContent = count;
+            badge.style.display = count > 0 ? 'flex' : 'none';
+        }
+    } catch (e) {}
+
+    load();
+})();

@@ -4700,3 +4700,41 @@ button { cursor: pointer; }
 .richtext-editor p { margin: 0 0 8px; }
 
 /* Light mode overrides for hardcoded dark elements */
+
+/* Profissionais */
+.prof-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.prof-initials {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0b7a4f, #17a46a);
+    color: #ffffff;
+    font: 800 0.72rem 'Rajdhani', sans-serif;
+    letter-spacing: 0.3px;
+}
+
+.prof-cell strong {
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+
+.prof-segment-badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 50px;
+    background: rgba(11, 122, 79, 0.1);
+    color: #0b7a4f;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}

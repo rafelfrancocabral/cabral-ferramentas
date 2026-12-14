@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="css/dashboard.css?v=41">
+    <link rel="stylesheet" href="css/dashboard.css?v=42">
 </head>
 <body>
     <script>
@@ -40,6 +40,10 @@
             <a href="#" class="sidebar-link" data-page="produtos">
                 <i class="fas fa-boxes-stacked"></i>
                 <span>Produtos</span>
+            </a>
+            <a href="#" class="sidebar-link" data-page="profissionais">
+                <i class="fas fa-helmet-safety"></i>
+                <span>Profissionais</span>
             </a>
             <a href="#" class="sidebar-link" data-page="categorias">
                 <i class="fas fa-tags"></i>
@@ -1140,6 +1144,43 @@
             </div>
         </div>
 
+        <!-- Profissionais Page (hidden by default) -->
+        <div class="page-content hidden" id="profissionaisPage">
+            <div class="page-header-row">
+                <h2>Profissionais</h2>
+                <div class="page-actions">
+                    <input type="text" class="search-input" id="profSearch" placeholder="Buscar por nome ou segmento..." style="padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text-primary);font-size:0.85rem;width:230px;">
+                    <select class="filter-select" id="profSegmentoFilter">
+                        <option value="all">Todos os segmentos</option>
+                    </select>
+                    <button class="btn-primary-sm" id="btnNewProfissional"><i class="fas fa-plus"></i> Novo Profissional</button>
+                </div>
+            </div>
+            <div class="table-container">
+                <table class="data-table" id="profissionaisTable">
+                    <thead>
+                        <tr>
+                            <th style="width:50px;">#</th>
+                            <th>Profissional</th>
+                            <th>Segmento</th>
+                            <th>Contato</th>
+                            <th>Experiência</th>
+                            <th style="width:80px;">Destaque</th>
+                            <th style="width:70px;">Ativo</th>
+                            <th style="width:110px;">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="profissionaisTableBody">
+                    </tbody>
+                </table>
+                <div class="table-empty" id="profissionaisEmpty" style="display:none;">
+                    <i class="fas fa-helmet-safety"></i>
+                    <p>Nenhum profissional cadastrado</p>
+                    <span>Cadastre profissionais para exibir na página pública.</span>
+                </div>
+            </div>
+        </div>
+
         <!-- Popup Modal -->
         <div class="modal-overlay" id="popupModal">
             <div class="modal">
@@ -1243,6 +1284,82 @@
                 <div class="modal-footer" style="justify-content:flex-end;">
                     <button class="btn-secondary" id="popupCancelBtn">Cancelar</button>
                     <button class="btn-primary" id="popupSaveBtn"><i class="fas fa-check"></i> Salvar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profissional Modal -->
+        <div class="modal-overlay" id="profissionalModal">
+            <div class="modal">
+                <div class="modal-header">
+                    <div class="modal-title-row">
+                        <h3 id="profissionalModalTitle"><i class="fas fa-helmet-safety"></i> Novo Profissional</h3>
+                        <button class="modal-close" id="profissionalModalClose"><i class="fas fa-xmark"></i></button>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="profId">
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label>Nome *</label>
+                            <input type="text" id="profNome" placeholder="Nome do profissional">
+                        </div>
+                        <div class="form-group">
+                            <label>Segmento *</label>
+                            <select id="profSegmento">
+                                <option value="">Selecione...</option>
+                                <option value="Marceneiro">Marceneiro</option>
+                                <option value="Pintor">Pintor</option>
+                                <option value="Eletricista">Eletricista</option>
+                                <option value="Encanador">Encanador</option>
+                                <option value="Pedreiro">Pedreiro</option>
+                                <option value="Serralheiro">Serralheiro</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Descrição</label>
+                        <textarea id="profDescricao" rows="3" placeholder="Serviços que realiza, região de atendimento..."></textarea>
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label>Contato</label>
+                            <input type="text" id="profContato" placeholder="(12) 99999-9999 ou email@exemplo.com">
+                            <small style="color:var(--text-muted);font-size:0.75rem;">WhatsApp, e-mail ou link. Aparece como botão no card.</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Experiência</label>
+                            <input type="text" id="profExperiencia" placeholder="Ex: 15 anos de experiência">
+                        </div>
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label>URL da Foto (opcional)</label>
+                            <input type="url" id="profFoto" placeholder="https://...">
+                        </div>
+                        <div class="form-group">
+                            <label>Ordem de exibição</label>
+                            <input type="number" id="profOrdem" value="0" min="0" placeholder="0">
+                        </div>
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                                <input type="checkbox" id="profDestaque">
+                                <span>Exibir em destaque na página</span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                                <input type="checkbox" id="profAtivo" checked>
+                                <span>Ativo (visível no site)</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="justify-content:flex-end;">
+                    <button class="btn-secondary" id="profissionalCancelBtn">Cancelar</button>
+                    <button class="btn-primary" id="profissionalSaveBtn"><i class="fas fa-check"></i> Salvar</button>
                 </div>
             </div>
         </div>
@@ -1538,6 +1655,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="js/supabase-config.js?v=6"></script>
     <script src="js/r2-config.js"></script>
-    <script src="js/dashboard.js?v=86"></script>
+    <script src="js/dashboard.js?v=87"></script>
 </body>
 </html>

@@ -16,6 +16,7 @@ Depois abra:
 - Site: <http://127.0.0.1:8123/index.html>
 - Login do painel: <http://127.0.0.1:8123/login.html>
 - Dashboard: <http://127.0.0.1:8123/dashboard.html>
+- Profissionais: <http://127.0.0.1:8123/profissionais.html>
 - Página de produto: <http://127.0.0.1:8123/produto.html?id=...>
 
 Use `127.0.0.1` em vez de `localhost` neste Mac: a porta 8000 já está ocupada por um servidor do projeto javadistribuidora, e `localhost` pode resolver para IPv6 e cair nesse outro servidor. O `dev.sh` já usa a porta 8123 por esse motivo.
@@ -32,11 +33,17 @@ PORT=3000 ./dev.sh
 
 | Arquivo/pasta | Função |
 | --- | --- |
-| `index.html`, `login.html`, `produto.html`, `dashboard.html` | Páginas do site |
+| `index.html`, `login.html`, `produto.html`, `dashboard.html`, `profissionais.html` | Páginas do site |
 | `css/`, `js/`, `img/` | Estilos, lógica e imagens |
 | `sql/` | Migrações do Supabase |
 | `worker/r2-uploader.js` | Cloudflare Worker (login, proxy admin e upload R2) |
 | `vercel.json` | Rewrites, cache e headers do deploy |
+
+## Banco de dados (Supabase)
+
+A página pública de profissionais e o menu **Profissionais** do painel usam a tabela `profissionais`.
+Na primeira instalação, rode uma vez o arquivo `sql/profissionais.sql` no **SQL Editor** do Supabase.
+Ele cria a tabela, libera a leitura pública e insere alguns perfis de exemplo em destaque.
 
 ## Serviços externos
 

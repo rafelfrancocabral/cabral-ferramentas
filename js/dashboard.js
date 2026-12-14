@@ -110,6 +110,7 @@ const pageNames = {
     dashboard: { title: 'Dashboard', subtitle: 'Visão geral do negócio' },
     orcamentos: { title: 'Orçamentos', subtitle: 'Gerenciar orçamentos recebidos' },
     produtos: { title: 'Produtos', subtitle: 'Catálogo de produtos' },
+    profissionais: { title: 'Profissionais', subtitle: 'Rede de profissionais da área' },
     categorias: { title: 'Categorias', subtitle: 'Gerenciar categorias' },
     subcategorias: { title: 'Sub-Categorias', subtitle: 'Gerenciar sub-categorias por categoria' },
     entregas: { title: 'Entregas', subtitle: 'Configurar taxas de entrega' },
@@ -165,6 +166,13 @@ sidebarLinks.forEach(link => {
                 renderQuotes();
     updateQuoteBadges();
     _lastQuoteCount = getQuotes().length;
+            }
+
+            // Load professionals lazily
+            if (page === 'profissionais') {
+                await loadProfissionais();
+                updateProfSegmentFilter();
+                renderProfissionais();
             }
 
             // Load AI search log lazily
@@ -5109,10 +5117,246 @@ async function migrateImagesToR2() {
 }
 
 // ===========================
+// Profissionais CRUD
+// ===========================
+const PROF_SEGMENTOS = ['Marceneiro', 'Pintor', 'Eletricista', 'Encanador', 'Pedreiro', 'Serralheiro'];
+let _profissionaisCache = [];
+
+async function loadProfissionais() {
+    const { data, error } = await db
+        .from(SUPABASE_PROFISSIONAIS_TABLE)
+        .select('*')
+        .order('ordem', { ascending: true })
+        .order('nome', { ascending: true })
+        .range(0, 9999);
+    if (error) {
+        console.error('Erro ao carregar profissionais:', error);
+        _profissionaisCache = [];
+        return [];
+    }
+    _profissionaisCache = data || [];
+    return _profissionaisCache;
+}
+
+function getProfissionais() {
+    return _profissionaisCache;
+}
+
+function profInitials(nome) {
+    const parts = String(nome || '').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return '?';
+    return ((parts[0][0] || '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+}
+
+function profErrorMessage(err) {
+    const m = (err && err.message) ? err.message : 'Erro ao salvar profissional';
+    if (/profissionais|PGRST205/i.test(m)) {
+        return 'Tabela de profissionais não encontrada. Rode sql/profissionais.sql no Supabase.';
+    }
+    return m;
+}
+
+function updateProfSegmentFilter() {
+    const filter = document.getElementById('profSegmentoFilter');
+    if (!filter) return;
+    const current = filter.value || 'all';
+    const extras = [...new Set(getProfissionais().map(p => (p.segmento || '').trim()).filter(Boolean))]
+        .filter(s => !PROF_SEGMENTOS.includes(s));
+    const options = PROF_SEGMENTOS.concat(extras);
+    filter.innerHTML = '<option value="all">Todos os segmentos</option>' +
+        options.map(s => `<option value="${escapeHtml4(s)}">${escapeHtml4(s)}</option>`).join('');
+    filter.value = options.includes(current) || current === 'all' ? current : 'all';
+}
+
+function renderProfissionais() {
+    const all = getProfissionais();
+    const tbody = document.getElementById('profissionaisTableBody');
+    const empty = document.getElementById('profissionaisEmpty');
+    const table = document.getElementById('profissionaisTable');
+    const search = (document.getElementById('profSearch')?.value || '').trim().toLowerCase();
+    const segment = document.getElementById('profSegmentoFilter')?.value || 'all';
+    if (!tbody) return;
+
+    const list = all.filter(p => {
+        if (segment !== 'all' && p.segmento !== segment) return false;
+        if (!search) return true;
+        return [p.nome, p.segmento, p.descricao, p.contato, p.experiencia]
+            .some(v => String(v || '').toLowerCase().includes(search));
+    });
+
+    if (!list.length) {
+        tbody.innerHTML = '';
+        if (table) table.style.display = 'none';
+        if (empty) {
+            empty.style.display = '';
+            const p = empty.querySelector('p');
+            const s = empty.querySelector('span');
+            const filtering = search || segment !== 'all';
+            if (p) p.textContent = filtering ? 'Nenhum profissional encontrado' : 'Nenhum profissional cadastrado';
+            if (s) s.textContent = filtering
+                ? 'Ajuste a busca ou o segmento selecionado.'
+                : 'Cadastre profissionais para exibir na página pública.';
+        }
+        return;
+    }
+
+    if (table) table.style.display = '';
+    if (empty) empty.style.display = 'none';
+
+    tbody.innerHTML = list.map((p, i) => {
+        const nome = escapeHtml4(p.nome || '');
+        const segmento = escapeHtml4(p.segmento || '—');
+        const contato = escapeHtml4(p.contato || '—');
+        const experiencia = escapeHtml4(p.experiencia || '—');
+        const destaque = p.destaque ? 'checked' : '';
+        const ativo = p.ativo !== false ? 'checked' : '';
+        return `<tr data-id="${p.id}">
+            <td style="color:var(--text-muted);font-size:0.8rem;">${i + 1}</td>
+            <td>
+                <div class="prof-cell">
+                    <span class="prof-initials">${profInitials(p.nome)}</span>
+                    <strong>${nome}</strong>
+                </div>
+            </td>
+            <td><span class="prof-segment-badge">${segmento}</span></td>
+            <td style="font-size:0.82rem;">${contato}</td>
+            <td style="font-size:0.82rem;color:var(--text-secondary);">${experiencia}</td>
+            <td>
+                <label class="toggle-switch small">
+                    <input type="checkbox" ${destaque} onchange="toggleProfDestaque(${p.id}, this.checked)">
+                    <span class="toggle-slider"></span>
+                </label>
+            </td>
+            <td>
+                <label class="toggle-switch small">
+                    <input type="checkbox" ${ativo} onchange="toggleProfAtivo(${p.id}, this.checked)">
+                    <span class="toggle-slider"></span>
+                </label>
+            </td>
+            <td>
+                <div style="display:flex;gap:6px;">
+                    <button class="action-btn edit-btn" onclick="editProfissional(${p.id})" title="Editar"><i class="fas fa-pen"></i></button>
+                    <button class="action-btn delete-btn" onclick="deleteProfissional(${p.id})" title="Excluir"><i class="fas fa-trash"></i></button>
+                </div>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+window.editProfissional = function (id) {
+    const p = getProfissionais().find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('profId').value = p.id;
+    document.getElementById('profissionalModalTitle').innerHTML = '<i class="fas fa-helmet-safety"></i> Editar Profissional';
+    document.getElementById('profNome').value = p.nome || '';
+    document.getElementById('profSegmento').value = p.segmento || '';
+    document.getElementById('profDescricao').value = p.descricao || '';
+    document.getElementById('profContato').value = p.contato || '';
+    document.getElementById('profExperiencia').value = p.experiencia || '';
+    document.getElementById('profFoto').value = p.foto_url || '';
+    document.getElementById('profOrdem').value = p.ordem || 0;
+    document.getElementById('profDestaque').checked = !!p.destaque;
+    document.getElementById('profAtivo').checked = p.ativo !== false;
+    document.getElementById('profissionalModal').classList.add('active');
+};
+
+window.deleteProfissional = async function (id) {
+    if (!confirm('Excluir este profissional?')) return;
+    const { error } = await adminDb(SUPABASE_PROFISSIONAIS_TABLE).delete().eq('id', id);
+    if (error) { showToast('Erro ao excluir: ' + profErrorMessage(error)); return; }
+    await loadProfissionais();
+    updateProfSegmentFilter();
+    renderProfissionais();
+    showToast('Profissional excluído!');
+};
+
+window.toggleProfDestaque = async function (id, destaque) {
+    const { error } = await adminDb(SUPABASE_PROFISSIONAIS_TABLE).update({ destaque }).eq('id', id);
+    if (error) { showToast('Erro ao atualizar: ' + profErrorMessage(error)); return; }
+    const p = _profissionaisCache.find(x => x.id === id);
+    if (p) p.destaque = destaque;
+    showToast(destaque ? 'Profissional em destaque' : 'Destaque removido');
+};
+
+window.toggleProfAtivo = async function (id, ativo) {
+    const { error } = await adminDb(SUPABASE_PROFISSIONAIS_TABLE).update({ ativo }).eq('id', id);
+    if (error) { showToast('Erro ao atualizar: ' + profErrorMessage(error)); return; }
+    const p = _profissionaisCache.find(x => x.id === id);
+    if (p) p.ativo = ativo;
+    showToast(ativo ? 'Profissional ativado' : 'Profissional desativado');
+};
+
+function initProfissionalModal() {
+    const modal = document.getElementById('profissionalModal');
+    if (!modal) return;
+
+    function openNew() {
+        document.getElementById('profId').value = '';
+        document.getElementById('profissionalModalTitle').innerHTML = '<i class="fas fa-helmet-safety"></i> Novo Profissional';
+        document.getElementById('profNome').value = '';
+        document.getElementById('profSegmento').value = '';
+        document.getElementById('profDescricao').value = '';
+        document.getElementById('profContato').value = '';
+        document.getElementById('profExperiencia').value = '';
+        document.getElementById('profFoto').value = '';
+        document.getElementById('profOrdem').value = 0;
+        document.getElementById('profDestaque').checked = false;
+        document.getElementById('profAtivo').checked = true;
+        modal.classList.add('active');
+    }
+
+    document.getElementById('btnNewProfissional')?.addEventListener('click', openNew);
+    document.getElementById('profissionalModalClose')?.addEventListener('click', () => modal.classList.remove('active'));
+    document.getElementById('profissionalCancelBtn')?.addEventListener('click', () => modal.classList.remove('active'));
+
+    document.getElementById('profSearch')?.addEventListener('input', renderProfissionais);
+    document.getElementById('profSegmentoFilter')?.addEventListener('change', renderProfissionais);
+
+    document.getElementById('profissionalSaveBtn')?.addEventListener('click', async () => {
+        const id = document.getElementById('profId').value;
+        const nome = document.getElementById('profNome').value.trim();
+        const segmento = document.getElementById('profSegmento').value.trim();
+        if (!nome) { showToast('Preencha o nome do profissional'); return; }
+        if (!segmento) { showToast('Selecione o segmento'); return; }
+
+        const data = {
+            nome,
+            segmento,
+            descricao: document.getElementById('profDescricao').value.trim() || null,
+            contato: document.getElementById('profContato').value.trim() || null,
+            experiencia: document.getElementById('profExperiencia').value.trim() || null,
+            foto_url: document.getElementById('profFoto').value.trim() || null,
+            ordem: parseInt(document.getElementById('profOrdem').value, 10) || 0,
+            destaque: document.getElementById('profDestaque').checked,
+            ativo: document.getElementById('profAtivo').checked
+        };
+
+        const btn = document.getElementById('profissionalSaveBtn');
+        if (btn) btn.disabled = true;
+        try {
+            const result = id
+                ? await adminDb(SUPABASE_PROFISSIONAIS_TABLE).update(data).eq('id', parseInt(id, 10))
+                : await adminDb(SUPABASE_PROFISSIONAIS_TABLE).insert(data);
+            if (result.error) {
+                showToast('Erro ao salvar: ' + profErrorMessage(result.error));
+                return;
+            }
+            modal.classList.remove('active');
+            showToast(id ? 'Profissional atualizado!' : 'Profissional criado!');
+            await loadProfissionais();
+            updateProfSegmentFilter();
+            renderProfissionais();
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    });
+}
+
+// ===========================
 // Init: Load from Supabase
 // ===========================
 (async function initDashboard() {
-    await Promise.all([loadProductCount(), loadCategories(), loadSubcategories(), loadQuotes(), loadVisitors(), loadViews(), loadPopups()]);
+    await Promise.all([loadProductCount(), loadCategories(), loadSubcategories(), loadQuotes(), loadVisitors(), loadViews(), loadPopups(), loadProfissionais()]);
     renderCategories();
     renderSubcategories();
     renderQuotes();
@@ -5120,6 +5364,9 @@ async function migrateImagesToR2() {
     renderMetrics();
     renderPopups();
     initPopupModal();
+    updateProfSegmentFilter();
+    renderProfissionais();
+    initProfissionalModal();
     updateCategorySelects();
     updateSubcategorySelects();
     updateCharts('30d');

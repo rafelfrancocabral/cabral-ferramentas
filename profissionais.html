@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profissionais — Cabral Ferramentas</title>
+    <meta name="description" content="Encontre profissionais da construção civil em Taubaté e região: marceneiros, eletricistas, pedreiros, encanadores, pintores e serralheiros.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css?v=49">
+</head>
+<body class="bn2-page">
+    <div class="particles" id="particles"></div>
+    <div class="grid-overlay"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <span class="logo-text logo-stacked">CABRAL<br><span class="accent">FERRAMENTAS</span></span>
+            </a>
+            <div class="nav-links" id="navLinks">
+                <a href="index.html#home">Início</a>
+                <a href="profissionais.html" class="active">Profissionais</a>
+                <a href="index.html#ai-assistant">Assistente IA</a>
+                <a href="index.html#produtos">Produtos</a>
+                <a href="index.html#sobre">Sobre</a>
+                <a href="index.html#contato">Contato</a>
+            </div>
+            <div class="nav-actions">
+                <button class="nav-cart-btn" id="navCartBtn" title="Carrinho">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-badge" id="cartBadge">0</span>
+                </button>
+                <a href="https://wa.me/5512997144504" target="_blank" class="btn-whatsapp">
+                    <i class="fab fa-whatsapp"></i> WhatsApp
+                </a>
+                <a href="login.html" class="btn-login-nav" title="Área do Lojista">
+                    <i class="fas fa-lock"></i>
+                </a>
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="pros-hero">
+        <div class="pros-hero-glow pros-hero-glow-a" aria-hidden="true"></div>
+        <div class="pros-hero-glow pros-hero-glow-b" aria-hidden="true"></div>
+        <div class="pros-wrap pros-hero-inner">
+            <span class="pros-kicker"><i class="fas fa-hard-hat"></i> Rede de profissionais</span>
+            <h1 class="pros-title">Profissionais da área,<br><span>perto de você.</span></h1>
+            <p class="pros-sub">Encontre quem executa o serviço com experiência e confiança. Filtre por segmento e fale direto com o profissional.</p>
+
+            <div class="pros-filter">
+                <label for="prosSegment"><i class="fas fa-filter"></i> Escolha o segmento</label>
+                <div class="pros-select-wrap">
+                    <select id="prosSegment">
+                        <option value="all">Todos os segmentos</option>
+                    </select>
+                    <i class="fas fa-chevron-down pros-select-arrow"></i>
+                </div>
+                <span class="pros-count" id="prosCount"></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Conteúdo -->
+    <main class="pros-main">
+        <div class="pros-wrap">
+            <section class="pros-section" id="prosFeaturedSection" aria-labelledby="prosFeaturedTitle">
+                <header class="pros-section-head">
+                    <h2 id="prosFeaturedTitle"><i class="fas fa-star"></i> Em destaque</h2>
+                    <p>Profissionais recomendados pela Cabral Ferramentas.</p>
+                </header>
+                <div class="pros-grid" id="prosFeatured"></div>
+            </section>
+
+            <section class="pros-section" id="prosDirectorySection" aria-labelledby="prosDirectoryTitle">
+                <header class="pros-section-head">
+                    <h2 id="prosDirectoryTitle"><i class="fas fa-users"></i> Todos os profissionais</h2>
+                    <p id="prosDirectorySub">Selecione um segmento para filtrar.</p>
+                </header>
+                <div class="pros-grid" id="prosList"></div>
+                <div class="pros-loading" id="prosLoading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <span>Carregando profissionais...</span>
+                </div>
+                <div class="pros-empty" id="prosEmpty" style="display:none;">
+                    <i class="fas fa-user-slash"></i>
+                    <p>Nenhum profissional encontrado</p>
+                    <span id="prosEmptyText">Ainda não há profissionais cadastrados para este segmento.</span>
+                </div>
+            </section>
+
+            <section class="pros-cta">
+                <div class="pros-cta-text">
+                    <h2>É profissional e quer aparecer aqui?</h2>
+                    <p>Fale com a Cabral Ferramentas e cadastre seu perfil na nossa rede.</p>
+                </div>
+                <a href="https://wa.me/5512997144504?text=Quero%20cadastrar%20meu%20perfil%20de%20profissional%20na%20Cabral%20Ferramentas" target="_blank" class="pros-cta-btn">
+                    <i class="fab fa-whatsapp"></i> Quero me cadastrar
+                </a>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <span class="logo-text logo-stacked">CABRAL<br><span class="accent">FERRAMENTAS</span></span>
+                    <p class="footer-desc">A Cabral Ferramentas conta com uma variedade de ferramentas, ferragens, hidráulica, elétrica, tintas, jardinagem, construção, EPI e rodízios, comprometida em entregar um serviço de excelência e satisfação dos clientes.</p>
+                </div>
+                <div class="footer-links">
+                    <h4>Links Rápidos</h4>
+                    <a href="index.html#home">Início</a>
+                    <a href="profissionais.html">Profissionais</a>
+                    <a href="index.html#produtos">Produtos</a>
+                    <a href="index.html#sobre">Sobre</a>
+                    <a href="index.html#contato">Contato</a>
+                </div>
+                <div class="footer-links">
+                    <h4>Segmentos</h4>
+                    <a href="profissionais.html?segmento=Marceneiro">Marceneiro</a>
+                    <a href="profissionais.html?segmento=Eletricista">Eletricista</a>
+                    <a href="profissionais.html?segmento=Pedreiro">Pedreiro</a>
+                    <a href="profissionais.html?segmento=Encanador">Encanador</a>
+                    <a href="profissionais.html?segmento=Pintor">Pintor</a>
+                    <a href="profissionais.html?segmento=Serralheiro">Serralheiro</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Cabral Ferramentas. Todos os direitos reservados.</p>
+                <div class="footer-bottom-links">
+                    <a href="#" id="privacyPolicyLink">Política de Privacidade</a>
+                    <span class="footer-dot">·</span>
+                    <p class="footer-dev">Developed by <strong>MeerkatData</strong></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <a href="https://wa.me/5512997144504" target="_blank" class="whatsapp-float" title="Fale conosco no WhatsApp">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script src="js/supabase-config.js?v=6"></script>
+    <script src="js/profissionais.js?v=1"></script>
+</body>
+</html>
