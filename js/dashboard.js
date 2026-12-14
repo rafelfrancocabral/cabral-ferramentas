@@ -5149,6 +5149,18 @@ function profInitials(nome) {
     return ((parts[0][0] || '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 }
 
+function profStars(rating) {
+    const r = Math.max(0, Math.min(5, Number(rating) || 0));
+    let html = '';
+    for (let i = 1; i <= 5; i++) {
+        const cls = r >= i - 0.25 ? 'fas fa-star'
+            : r >= i - 0.75 ? 'fas fa-star-half-stroke'
+            : 'far fa-star';
+        html += `<i class="${cls}"></i>`;
+    }
+    return html;
+}
+
 function profErrorMessage(err) {
     const m = (err && err.message) ? err.message : 'Erro ao salvar profissional';
     if (/profissionais|PGRST205/i.test(m)) {
@@ -5210,6 +5222,9 @@ function renderProfissionais() {
         const telefone = escapeHtml4(p.telefone || (p.contato && /^[0-9()+\s-]{10,}$/.test(String(p.contato).trim()) ? p.contato : '—'));
         const regiao = escapeHtml4(p.regiao || '—');
         const experiencia = escapeHtml4(p.experiencia || '—');
+        const nota = Math.max(0, Math.min(5, Number(p.avaliacao) || 0));
+        const totalAvaliacoes = Math.max(0, parseInt(p.avaliacoes, 10) || 0);
+        const notaTexto = nota > 0 ? nota.toFixed(1).replace('.', ',') : '—';
         const destaque = p.destaque ? 'checked' : '';
         const ativo = p.ativo !== false ? 'checked' : '';
         return `<tr data-id="${p.id}">
@@ -5221,6 +5236,12 @@ function renderProfissionais() {
                 </div>
             </td>
             <td><span class="prof-segment-badge">${segmento}</span></td>
+            <td>
+                <div class="prof-rating" title="${notaTexto} de 5${totalAvaliacoes ? ` · ${totalAvaliacoes} avaliações` : ''}">
+                    <span class="prof-rating-stars">${profStars(nota)}</span>
+                    <span class="prof-rating-text">${notaTexto}${totalAvaliacoes ? ` (${totalAvaliacoes})` : ''}</span>
+                </div>
+            </td>
             <td style="font-size:0.82rem;">${telefone}</td>
             <td style="font-size:0.82rem;color:var(--text-secondary);">${regiao}</td>
             <td style="font-size:0.82rem;color:var(--text-secondary);">${experiencia}</td>
@@ -5258,6 +5279,8 @@ window.editProfissional = function (id) {
     document.getElementById('profRegiao').value = p.regiao || '';
     document.getElementById('profContato').value = p.contato || '';
     document.getElementById('profExperiencia').value = p.experiencia || '';
+    document.getElementById('profAvaliacao').value = Number(p.avaliacao) > 0 ? p.avaliacao : '';
+    document.getElementById('profAvaliacoes').value = Number(p.avaliacoes) > 0 ? p.avaliacoes : '';
     document.getElementById('profFoto').value = p.foto_url || '';
     document.getElementById('profOrdem').value = p.ordem || 0;
     document.getElementById('profDestaque').checked = !!p.destaque;
@@ -5308,6 +5331,8 @@ function initProfissionalModal() {
         document.getElementById('profRegiao').value = '';
         document.getElementById('profContato').value = '';
         document.getElementById('profExperiencia').value = '';
+        document.getElementById('profAvaliacao').value = '';
+        document.getElementById('profAvaliacoes').value = '';
         document.getElementById('profFoto').value = '';
         document.getElementById('profOrdem').value = 0;
         document.getElementById('profDestaque').checked = false;
@@ -5337,6 +5362,8 @@ function initProfissionalModal() {
             regiao: document.getElementById('profRegiao').value.trim() || null,
             contato: document.getElementById('profContato').value.trim() || null,
             experiencia: document.getElementById('profExperiencia').value.trim() || null,
+            avaliacao: Math.max(0, Math.min(5, parseFloat(document.getElementById('profAvaliacao').value) || 0)),
+            avaliacoes: Math.max(0, parseInt(document.getElementById('profAvaliacoes').value, 10) || 0),
             foto_url: document.getElementById('profFoto').value.trim() || null,
             ordem: parseInt(document.getElementById('profOrdem').value, 10) || 0,
             destaque: document.getElementById('profDestaque').checked,

@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="css/dashboard.css?v=43">
+    <link rel="stylesheet" href="css/dashboard.css?v=44">
 </head>
 <body>
     <script>
@@ -1163,6 +1163,7 @@
                             <th style="width:50px;">#</th>
                             <th>Profissional</th>
                             <th>Segmento</th>
+                            <th>Avaliação</th>
                             <th>Telefone</th>
                             <th>Região</th>
                             <th>Experiência</th>
@@ -1342,6 +1343,18 @@
                         <div class="form-group">
                             <label>Experiência</label>
                             <input type="text" id="profExperiencia" placeholder="Ex: 15 anos de experiência">
+                        </div>
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label>Avaliação (0 a 5)</label>
+                            <input type="number" id="profAvaliacao" step="0.1" min="0" max="5" placeholder="Ex: 4.8">
+                            <small style="color:var(--text-muted);font-size:0.75rem;">Exibida em estrelas no card do site.</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Nº de avaliações</label>
+                            <input type="number" id="profAvaliacoes" step="1" min="0" placeholder="Ex: 24">
+                            <small style="color:var(--text-muted);font-size:0.75rem;">Quantidade mostrada ao lado da nota.</small>
                         </div>
                     </div>
                     <div class="form-row-2">
@@ -1667,6 +1680,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="js/supabase-config.js?v=7"></script>
     <script src="js/r2-config.js"></script>
-    <script src="js/dashboard.js?v=89"></script>
+    <script src="js/dashboard.js?v=90"></script>
 </body>
 </html>

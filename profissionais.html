@@ -8,12 +8,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css?v=51">
+    <link rel="stylesheet" href="css/style.css?v=53">
 </head>
 <body class="bn2-page">
-    <div class="particles" id="particles"></div>
-    <div class="grid-overlay"></div>
-
     <!-- Navigation -->
     <nav class="navbar" id="navbar">
         <div class="nav-container">
@@ -48,15 +45,15 @@
 
     <!-- Hero -->
     <section class="pros-hero">
-        <div class="pros-hero-glow pros-hero-glow-a" aria-hidden="true"></div>
-        <div class="pros-hero-glow pros-hero-glow-b" aria-hidden="true"></div>
         <div class="pros-wrap pros-hero-inner">
-            <span class="pros-kicker"><i class="fas fa-hard-hat"></i> Rede de profissionais</span>
-            <h1 class="pros-title">Profissionais da área,<br><span>perto de você.</span></h1>
-            <p class="pros-sub">Encontre quem executa o serviço com experiência e confiança. Filtre por segmento e fale direto com o profissional.</p>
+            <div class="pros-hero-copy">
+                <span class="pros-kicker">Rede de profissionais</span>
+                <h1 class="pros-title">Profissionais da área,<br><span>perto de você.</span></h1>
+                <p class="pros-sub">Encontre quem executa o serviço com experiência e confiança. Filtre por segmento e fale direto com o profissional.</p>
+            </div>
 
             <div class="pros-filter">
-                <label for="prosSegment"><i class="fas fa-filter"></i> Escolha o segmento</label>
+                <label for="prosSegment">Escolha o segmento</label>
                 <div class="pros-select-wrap">
                     <select id="prosSegment">
                         <option value="all">Todos os segmentos</option>
@@ -73,7 +70,7 @@
         <div class="pros-wrap">
             <section class="pros-section" id="prosFeaturedSection" aria-labelledby="prosFeaturedTitle">
                 <header class="pros-section-head">
-                    <h2 id="prosFeaturedTitle"><i class="fas fa-star"></i> Em destaque</h2>
+                    <h2 id="prosFeaturedTitle">Em destaque</h2>
                     <p>Profissionais recomendados pela Cabral Ferramentas.</p>
                 </header>
                 <div class="pros-grid" id="prosFeatured"></div>
@@ -81,7 +78,7 @@
 
             <section class="pros-section" id="prosDirectorySection" aria-labelledby="prosDirectoryTitle">
                 <header class="pros-section-head">
-                    <h2 id="prosDirectoryTitle"><i class="fas fa-users"></i> Todos os profissionais</h2>
+                    <h2 id="prosDirectoryTitle">Todos os profissionais</h2>
                     <p id="prosDirectorySub">Selecione um segmento para filtrar.</p>
                 </header>
                 <div class="pros-grid" id="prosList"></div>
@@ -151,6 +148,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="js/supabase-config.js?v=7"></script>
-    <script src="js/profissionais.js?v=3"></script>
+    <script src="js/profissionais.js?v=5"></script>
 </body>
 </html>

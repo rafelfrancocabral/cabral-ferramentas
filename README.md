@@ -44,6 +44,7 @@ PORT=3000 ./dev.sh
 A página pública de profissionais e o menu **Profissionais** do painel usam a tabela `profissionais`.
 Na primeira instalação, rode uma vez o arquivo `sql/profissionais.sql` no **SQL Editor** do Supabase.
 Se a tabela já existia antes, rode `sql/profissionais-telefone-regiao.sql` para adicionar os campos de telefone e região.
+Se a tabela já existia antes, rode também `sql/profissionais-avaliacoes.sql` para adicionar a nota e o número de avaliações.
 Ele cria a tabela, libera a leitura pública e insere alguns perfis de exemplo em destaque.
 
 ## Serviços externos

@@ -6,19 +6,6 @@
 
     const SEGMENTS = ['Marceneiro', 'Pintor', 'Eletricista', 'Encanador', 'Pedreiro', 'Serralheiro'];
 
-    const SEGMENT_ICONS = {
-        Marceneiro: 'fa-hammer',
-        Pintor: 'fa-paint-roller',
-        Eletricista: 'fa-bolt',
-        Encanador: 'fa-faucet-drip',
-        Pedreiro: 'fa-trowel-bricks',
-        Serralheiro: 'fa-screwdriver-wrench'
-    };
-
-    function segmentIcon(segmento) {
-        return SEGMENT_ICONS[segmento] || 'fa-briefcase';
-    }
-
     function segmentSlug(segmento) {
         return String(segmento || '')
             .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -52,6 +39,28 @@
         const first = parts[0][0] || '';
         const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
         return (first + last).toUpperCase();
+    }
+
+    function clampRating(value) {
+        const n = Number(value);
+        if (!isFinite(n)) return 0;
+        return Math.max(0, Math.min(5, n));
+    }
+
+    function starsHtml(rating) {
+        const r = clampRating(rating);
+        let html = '';
+        for (let i = 1; i <= 5; i++) {
+            const cls = r >= i - 0.25 ? 'fas fa-star'
+                : r >= i - 0.75 ? 'fas fa-star-half-stroke'
+                : 'far fa-star';
+            html += `<i class="${cls}" aria-hidden="true"></i>`;
+        }
+        return html;
+    }
+
+    function ratingText(value) {
+        return clampRating(value).toFixed(1).replace('.', ',');
     }
 
     function isPhone(raw) {
@@ -118,8 +127,21 @@
             facts.push(`<span class="pros-fact"><i class="fas fa-briefcase"></i> ${experiencia}</span>`);
         }
 
-        const segIcon = segmentIcon(p.segmento);
         const segClass = segmentSlug(p.segmento);
+        const nota = clampRating(p.avaliacao);
+        const totalAvaliacoes = Math.max(0, parseInt(p.avaliacoes, 10) || 0);
+        const notaTexto = ratingText(nota);
+
+        const rating = nota > 0
+            ? `<div class="pros-rating" aria-label="Nota ${notaTexto} de 5">
+                    <span class="pros-stars">${starsHtml(nota)}</span>
+                    <strong class="pros-rating-value">${notaTexto}</strong>
+                    ${totalAvaliacoes ? `<span class="pros-rating-count">(${totalAvaliacoes})</span>` : ''}
+                </div>`
+            : `<div class="pros-rating is-empty">
+                    <span class="pros-stars">${starsHtml(0)}</span>
+                    <span class="pros-rating-count">Sem avaliações</span>
+                </div>`;
 
         const contact = link
             ? `<a class="pros-contact" href="${link.href}" target="_blank" rel="noopener"><i class="${link.icon}"></i> ${link.label}</a>`
@@ -133,7 +155,8 @@
                     ${avatar}
                     <div class="pros-card-id">
                         <h3>${nome}</h3>
-                        <span class="pros-badge seg-${segClass}"><i class="fas ${segIcon}" aria-hidden="true"></i> ${segmento}</span>
+                        <span class="pros-badge seg-${segClass}">${segmento}</span>
+                        ${rating}
                     </div>
                 </div>
                 ${descricao ? `<p class="pros-desc">${descricao}</p>` : '<p class="pros-desc is-empty">Profissional parceiro da Cabral Ferramentas.</p>'}
