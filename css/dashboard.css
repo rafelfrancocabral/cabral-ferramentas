@@ -4796,6 +4796,26 @@ button { cursor: pointer; }
 
 .avaliacao-resumo strong { color: var(--text-primary); }
 
+/* Cartão/poster do profissional */
+.cartao-preview-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #e9ecea;
+    overflow: auto;
+}
+
+.cartao-preview-canvas {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+}
+
 /* Profissionais: ações do cabeçalho */
 .page-actions { flex-wrap: wrap; justify-content: flex-end; }
 

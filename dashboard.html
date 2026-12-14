@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="css/dashboard.css?v=45">
+    <link rel="stylesheet" href="css/dashboard.css?v=46">
 </head>
 <body>
     <script>
@@ -1430,6 +1430,29 @@
             </div>
         </div>
 
+        <!-- Cartão Profissional Modal -->
+        <div class="modal-overlay" id="cartaoProfModal">
+            <div class="modal" style="max-width:760px;">
+                <div class="modal-header">
+                    <div class="modal-title-row">
+                        <h3><i class="fas fa-id-card"></i> Cartão do Profissional</h3>
+                        <button class="modal-close" id="cartaoProfModalClose"><i class="fas fa-xmark"></i></button>
+                    </div>
+                </div>
+                <div class="modal-body" style="text-align:center;">
+                    <p style="color:var(--text-secondary);font-size:0.84rem;margin-bottom:14px;">Cartaz A4 para o profissional compartilhar com clientes e divulgar a Cabral Ferramentas.</p>
+                    <div class="cartao-preview-wrap">
+                        <canvas id="cartaoProfCanvas" class="cartao-preview-canvas"></canvas>
+                    </div>
+                </div>
+                <div class="modal-footer" style="justify-content:flex-end;gap:10px;flex-wrap:wrap;">
+                    <button class="btn-secondary-sm" id="cartaoProfCloseBtn"><i class="fas fa-xmark"></i> Fechar</button>
+                    <button class="btn-secondary-sm" id="cartaoProfPrintBtn"><i class="fas fa-print"></i> Imprimir / PDF</button>
+                    <button class="btn-primary-sm" id="cartaoProfDownloadBtn"><i class="fas fa-download"></i> Baixar PNG</button>
+                </div>
+            </div>
+        </div>
+
         <!-- Configurações Page (hidden by default) -->
         <div class="page-content hidden" id="configPage">
             <div class="page-header-row">
@@ -1721,6 +1744,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="js/supabase-config.js?v=7"></script>
     <script src="js/r2-config.js"></script>
-    <script src="js/dashboard.js?v=93"></script>
+    <script src="js/dashboard.js?v=94"></script>
 </body>
 </html>

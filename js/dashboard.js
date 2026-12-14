@@ -5261,6 +5261,7 @@ function renderProfissionais() {
             </td>
             <td>
                 <div style="display:flex;gap:6px;">
+                    <button class="action-btn" onclick="gerarCartaoProfissional(${p.id})" title="Gerar cartão A4" style="color:#0b7a4f;"><i class="fas fa-id-card"></i></button>
                     <button class="action-btn edit-btn" onclick="editProfissional(${p.id})" title="Editar"><i class="fas fa-pen"></i></button>
                     <button class="action-btn delete-btn" onclick="deleteProfissional(${p.id})" title="Excluir"><i class="fas fa-trash"></i></button>
                 </div>
@@ -5392,6 +5393,342 @@ function initProfissionalModal() {
         }
     });
 }
+
+function _cardRoundRect(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+}
+
+function _cardWrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+    const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return y;
+    let line = '';
+    let lines = 0;
+    for (let i = 0; i < words.length; i++) {
+        const test = line ? line + ' ' + words[i] : words[i];
+        if (ctx.measureText(test).width > maxWidth && line) {
+            ctx.fillText(line, x, y);
+            lines++;
+            y += lineHeight;
+            line = words[i];
+            if (maxLines && lines >= maxLines - 1) {
+                // last line: ellipsis if remaining
+                const rest = [line].concat(words.slice(i + 1)).join(' ');
+                let last = rest;
+                while (ctx.measureText(last + '…').width > maxWidth && last.length > 0) {
+                    last = last.slice(0, -1).trim();
+                }
+                ctx.fillText(last + (last !== rest ? '…' : ''), x, y);
+                return y + lineHeight;
+            }
+        } else {
+            line = test;
+        }
+    }
+    if (line) { ctx.fillText(line, x, y); y += lineHeight; }
+    return y;
+}
+
+function _cardStars(ctx, rating, x, y, size) {
+    const r = Math.max(0, Math.min(5, Number(rating) || 0));
+    ctx.save();
+    ctx.font = `900 ${size}px "Font Awesome 6 Free", "Font Awesome 6 Pro"`;
+    ctx.textBaseline = 'middle';
+    // Fallback drawing if FA font not available in canvas: draw unicode stars
+    const full = '★';
+    const empty = '☆';
+    let text = '';
+    for (let i = 1; i <= 5; i++) text += (r >= i - 0.25) ? full : empty;
+    ctx.font = `${size}px Arial, sans-serif`;
+    ctx.fillStyle = '#d39a00';
+    ctx.fillText(text, x, y);
+    ctx.restore();
+    return ctx.measureText(text).width;
+}
+
+function _cardSegmentColor(segmento) {
+    const map = {
+        marceneiro: ['#a4713c', '#7a4f24'],
+        pintor: ['#4b7fa8', '#2f5c80'],
+        eletricista: ['#c08a1a', '#8f6108'],
+        encanador: ['#2b8a93', '#17646c'],
+        pedreiro: ['#7d746a', '#565049'],
+        serralheiro: ['#5f6b7a', '#3d4653'],
+        mecanico: ['#6b6f7a', '#434750'],
+        carpinteiro: ['#8a6a3d', '#624725']
+    };
+    const key = String(segmento || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return map[key] || ['#5d6b63', '#3f4b45'];
+}
+
+function buildProfissionalCartao(prof) {
+    const W = 1240;
+    const H = 1754;
+    const canvas = document.getElementById('cartaoProfCanvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    const nome = String(prof.nome || 'Profissional').trim();
+    const segmento = String(prof.segmento || 'Profissional').trim();
+    const desc = String(prof.descricao || '').trim();
+    const tel = String(prof.telefone || '').trim() || (/^[0-9()+\s-]{10,}$/.test(String(prof.contato || '').trim()) ? String(prof.contato).trim() : '');
+    const regiao = String(prof.regiao || '').trim();
+    const exp = String(prof.experiencia || '').trim();
+    const nota = Math.max(0, Math.min(5, Number(prof.avaliacao) || 0));
+    const total = Math.max(0, parseInt(prof.avaliacoes, 10) || 0);
+    const contatoRaw = String(prof.contato || '').trim();
+
+    // Background
+    ctx.fillStyle = '#f6f6f2';
+    ctx.fillRect(0, 0, W, H);
+
+    // Top dark header
+    const headerH = 420;
+    const grd = ctx.createLinearGradient(0, 0, 0, headerH);
+    grd.addColorStop(0, '#0a3a28');
+    grd.addColorStop(1, '#062a1b');
+    ctx.fillStyle = grd;
+    ctx.fillRect(0, 0, W, headerH);
+
+    // subtle accent line
+    ctx.fillStyle = '#f5c451';
+    ctx.fillRect(0, headerH - 8, W, 8);
+
+    // Store brand (text logo)
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 46px Arial, Helvetica, sans-serif';
+    ctx.fillText('CABRAL', 80, 92);
+    ctx.fillStyle = '#f5c451';
+    ctx.fillText('FERRAMENTAS', 80, 146);
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.font = '400 24px Arial, Helvetica, sans-serif';
+    ctx.fillText('Ferramentas • Ferragens • Soluções', 80, 190);
+
+    // "Profissional parceiro" pill
+    ctx.save();
+    const pillText = 'PROFISSIONAL PARCEIRO';
+    ctx.font = '700 22px Arial, Helvetica, sans-serif';
+    const pillW = ctx.measureText(pillText).width + 48;
+    _cardRoundRect(ctx, 80, 235, pillW, 48, 24);
+    ctx.fillStyle = 'rgba(245,196,81,0.16)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(245,196,81,0.55)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#f5c451';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(pillText, 104, 259);
+    ctx.restore();
+
+    // Decorative circle
+    ctx.save();
+    ctx.strokeStyle = 'rgba(245,196,81,0.18)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(W - 140, 170, 170, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(W - 140, 170, 120, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    // Name
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 72px Arial, Helvetica, sans-serif';
+    ctx.textBaseline = 'alphabetic';
+    const nameY = 360;
+    _cardWrapText(ctx, nome, 80, nameY, W - 160, 82, 2);
+
+    // Main content card
+    const cardX = 70;
+    const cardY = 480;
+    const cardW = W - 140;
+    const cardH = 920;
+    ctx.save();
+    ctx.shadowColor = 'rgba(23,33,28,0.10)';
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 8;
+    _cardRoundRect(ctx, cardX, cardY, cardW, cardH, 18);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = '#e2e2dc';
+    ctx.lineWidth = 2;
+    _cardRoundRect(ctx, cardX, cardY, cardW, cardH, 18);
+    ctx.stroke();
+
+    // Segment badge
+    const segColors = _cardSegmentColor(segmento);
+    ctx.font = '700 28px Arial, Helvetica, sans-serif';
+    const segText = segmento.toUpperCase();
+    const segW = ctx.measureText(segText).width + 56;
+    const segX = cardX + 60;
+    const segY = cardY + 60;
+    const segH = 54;
+    const segGrd = ctx.createLinearGradient(segX, segY, segX, segY + segH);
+    segGrd.addColorStop(0, segColors[0]);
+    segGrd.addColorStop(1, segColors[1]);
+    _cardRoundRect(ctx, segX, segY, segW, segH, 10);
+    ctx.fillStyle = segGrd;
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(segText, segX + 28, segY + segH / 2 + 1);
+
+    // Rating
+    const ratingY = segY + segH + 55;
+    if (nota > 0) {
+        ctx.font = '42px Arial, sans-serif';
+        ctx.fillStyle = '#d39a00';
+        const starStr = [1,2,3,4,5].map(i => (nota >= i - 0.25 ? '★' : '☆')).join('');
+        ctx.fillText(starStr, segX, ratingY);
+        const starW = ctx.measureText(starStr).width;
+        ctx.fillStyle = '#17211c';
+        ctx.font = '700 30px Arial, Helvetica, sans-serif';
+        ctx.fillText(nota.toFixed(1).replace('.', ','), segX + starW + 16, ratingY);
+        if (total > 0) {
+            ctx.fillStyle = '#78827d';
+            ctx.font = '400 26px Arial, Helvetica, sans-serif';
+            ctx.fillText(`(${total} avaliações)`, segX + starW + 90, ratingY);
+        }
+    } else {
+        ctx.fillStyle = '#8a938e';
+        ctx.font = '400 26px Arial, Helvetica, sans-serif';
+        ctx.fillText('Avaliações coletadas pela Cabral Ferramentas', segX, ratingY);
+    }
+
+    // Description
+    let curY = ratingY + 70;
+    if (desc) {
+        ctx.fillStyle = '#5a6560';
+        ctx.font = '400 34px Arial, Helvetica, sans-serif';
+        ctx.textBaseline = 'alphabetic';
+        curY = _cardWrapText(ctx, desc, segX, curY, cardW - 120, 48, 4);
+        curY += 20;
+    }
+
+    // Divider
+    curY = Math.max(curY, cardY + 360);
+    ctx.strokeStyle = '#ecece7';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(segX, curY);
+    ctx.lineTo(cardX + cardW - 60, curY);
+    ctx.stroke();
+    curY += 55;
+
+    // Info rows
+    function drawInfo(icon, label, value) {
+        if (!value) return;
+        ctx.fillStyle = '#0b7a4f';
+        ctx.font = '700 28px Arial, Helvetica, sans-serif';
+        ctx.fillText(icon, segX, curY);
+        ctx.fillStyle = '#78827d';
+        ctx.font = '600 24px Arial, Helvetica, sans-serif';
+        ctx.fillText(label.toUpperCase(), segX + 52, curY);
+        ctx.fillStyle = '#17211c';
+        ctx.font = '400 36px Arial, Helvetica, sans-serif';
+        curY = _cardWrapText(ctx, value, segX + 52, curY + 46, cardW - 170, 48, 2);
+        curY += 28;
+    }
+
+    drawInfo('☎', 'Telefone', tel);
+    drawInfo('📍', 'Região de atendimento', regiao);
+    drawInfo('★', 'Experiência', exp);
+
+    // Contact CTA block
+    const ctaY = cardY + cardH - 170;
+    _cardRoundRect(ctx, segX, ctaY, cardW - 120, 110, 12);
+    ctx.fillStyle = '#eef7f2';
+    ctx.fill();
+    ctx.strokeStyle = '#b7d8c8';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#1f5f43';
+    ctx.font = '700 28px Arial, Helvetica, sans-serif';
+    ctx.textBaseline = 'middle';
+    const ctaText = contatoRaw && !/^[0-9()+\s-]{10,}$/.test(contatoRaw) && contatoRaw.includes('@')
+        ? `Contato: ${contatoRaw}`
+        : (tel ? `Contato: ${tel}` : 'Consulte contato na Cabral Ferramentas');
+    ctx.fillText('Precisa desse serviço? Fale com este profissional.', segX + 28, ctaY + 38);
+    ctx.fillStyle = '#5a6560';
+    ctx.font = '400 26px Arial, Helvetica, sans-serif';
+    ctx.fillText(ctaText, segX + 28, ctaY + 76);
+
+    // Footer band
+    const footY = 1460;
+    ctx.fillStyle = '#17211c';
+    ctx.fillRect(0, footY, W, H - footY);
+    ctx.fillStyle = '#f5c451';
+    ctx.fillRect(0, footY, W, 6);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 40px Arial, Helvetica, sans-serif';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText('Profissional parceiro Cabral Ferramentas', 80, footY + 90);
+
+    ctx.fillStyle = '#b9c2bd';
+    ctx.font = '400 26px Arial, Helvetica, sans-serif';
+    ctx.fillText('Indicação de confiança • Taubaté e região', 80, footY + 140);
+    ctx.fillText('WhatsApp: (12) 99714-4504  •  www.cabralferramentas.com.br', 80, footY + 182);
+
+    // Footer logo text right
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 34px Arial, Helvetica, sans-serif';
+    ctx.fillText('CABRAL', W - 80, footY + 110);
+    ctx.fillStyle = '#f5c451';
+    ctx.fillText('FERRAMENTAS', W - 80, footY + 152);
+    ctx.textAlign = 'left';
+
+    // Bottom note
+    ctx.fillStyle = '#7f8a85';
+    ctx.font = '400 20px Arial, Helvetica, sans-serif';
+    ctx.fillText('A Cabral Ferramentas divulga o contato. Negociação e execução são responsabilidade das partes.', 80, footY + 245);
+
+    return canvas;
+}
+
+window.gerarCartaoProfissional = function (id) {
+    const prof = getProfissionais().find(p => p.id === id);
+    if (!prof) { showToast('Profissional não encontrado'); return; }
+    const canvas = buildProfissionalCartao(prof);
+    const modal = document.getElementById('cartaoProfModal');
+    modal.classList.add('active');
+
+    // wire buttons (idempotent by replacing onclick)
+    document.getElementById('cartaoProfModalClose').onclick = () => modal.classList.remove('active');
+    document.getElementById('cartaoProfCloseBtn').onclick = () => modal.classList.remove('active');
+
+    document.getElementById('cartaoProfDownloadBtn').onclick = () => {
+        const a = document.createElement('a');
+        const safe = String(prof.nome || 'profissional').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase();
+        a.download = `cartao-${safe || 'profissional'}.png`;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+    };
+
+    document.getElementById('cartaoProfPrintBtn').onclick = () => {
+        const dataUrl = canvas.toDataURL('image/png');
+        const win = window.open('', '_blank');
+        if (!win) { showToast('Permita pop-ups para imprimir o cartão.'); return; }
+        win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Cartão - ${escapeHtml4(prof.nome || 'Profissional')}</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body { display:flex; align-items:flex-start; justify-content:center; }
+  img { width: 210mm; height: 297mm; display:block; }
+  @media print { body { display:block; } img { width:210mm; height:297mm; } }
+</style></head><body>
+<img src="${dataUrl}" alt="Cartão do profissional">
+<script>window.onload=function(){ setTimeout(function(){ window.print(); }, 300); };<' + '/script>
+</body></html>`);
+        win.document.close();
+    };
+};
 
 let _avaliacaoModalReady = false;
 let _avaliacaoSelecionada = 0;
