@@ -177,7 +177,8 @@
                         titulo: prob.titulo || '',
                         mensagem_ia: prob.mensagem_ia || prob.mensagemIa || '',
                         dica_cabral: prob.dica_cabral || prob.dicaCabral || '',
-                        tipo: (String(link.tipo || 'principal').toLowerCase() === 'complementar') ? 'complementar' : 'principal'
+                        tipo: (String(link.tipo || 'principal').toLowerCase() === 'complementar') ? 'complementar' : 'principal',
+                        ordem: parseInt(link.ordem, 10) || 0
                     });
                 }
             }
@@ -373,17 +374,25 @@
         }
 
         if (best && best.problemaId) {
-            const principalIds = [];
-            const complementarIds = [];
+            const principal = [];
+            const complementar = [];
             for (const entry of phrases) {
                 if (entry.problemaId !== best.problemaId) continue;
                 const pid = entry.produtoId || entry.id;
                 if (!pid) continue;
-                if (String(entry.tipo || 'principal') === 'complementar') complementarIds.push(pid);
-                else principalIds.push(pid);
+                const item = { id: pid, ordem: parseInt(entry.ordem, 10) || 0 };
+                if (String(entry.tipo || 'principal') === 'complementar') complementar.push(item);
+                else principal.push(item);
             }
-            best.principalIds = [...new Set(principalIds)];
-            best.complementarIds = [...new Set(complementarIds)];
+            const uniq = (arr) => {
+                const seen = new Set();
+                return arr
+                    .sort((a,b) => a.ordem - b.ordem)
+                    .filter(x => { if (seen.has(x.id)) return false; seen.add(x.id); return true; })
+                    .map(x => x.id);
+            };
+            best.principalIds = uniq(principal);
+            best.complementarIds = uniq(complementar);
         }
 
         return best;

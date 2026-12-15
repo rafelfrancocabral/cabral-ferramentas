@@ -5978,10 +5978,13 @@ async function loadProblemas(force) {
 
     let [problemasRes, linksRes] = await Promise.all([
         adminDb(SUPABASE_PROBLEMS_TABLE).select('*').order('ordem', { ascending: true }),
-        adminDb(SUPABASE_PRODUCT_PROBLEMS_TABLE).select('produto_id, problema_id, tipo')
+        adminDb(SUPABASE_PRODUCT_PROBLEMS_TABLE).select('produto_id, problema_id, tipo, ordem')
     ]);
-    if (linksRes.error && /tipo/i.test(String(linksRes.error.message || linksRes.error.details || ''))) {
-        linksRes = await adminDb(SUPABASE_PRODUCT_PROBLEMS_TABLE).select('produto_id, problema_id');
+    if (linksRes.error && /tipo|ordem/i.test(String(linksRes.error.message || linksRes.error.details || ''))) {
+        // fallback progressivo
+        let r = await adminDb(SUPABASE_PRODUCT_PROBLEMS_TABLE).select('produto_id, problema_id, tipo');
+        if (r.error) r = await adminDb(SUPABASE_PRODUCT_PROBLEMS_TABLE).select('produto_id, problema_id');
+        linksRes = r;
     }
     await loadProblemaProdutosCatalog();
 
@@ -6000,14 +6003,16 @@ async function loadProblemas(force) {
     _problemaLinks = new Map();
     _produtoProblemas = new Map();
     if (!linksRes.error && Array.isArray(linksRes.data)) {
-        for (const l of linksRes.data) {
+        const sortedLinks = (linksRes.data || []).slice().sort((a,b) => (parseInt(a.ordem,10)||0) - (parseInt(b.ordem,10)||0));
+        for (const l of sortedLinks) {
             const pid = parseInt(l.problema_id, 10);
             const prodId = parseInt(l.produto_id, 10);
             if (!pid || !prodId) continue;
             const tipo = String(l.tipo || 'principal').toLowerCase() === 'complementar' ? 'complementar' : 'principal';
-            if (!_problemaLinks.has(pid)) _problemaLinks.set(pid, { principal: new Set(), complementar: new Set() });
+            if (!_problemaLinks.has(pid)) _problemaLinks.set(pid, { principal: [], complementar: [] });
             if (!_produtoProblemas.has(prodId)) _produtoProblemas.set(prodId, new Set());
-            _problemaLinks.get(pid)[tipo].add(prodId);
+            const arr = _problemaLinks.get(pid)[tipo];
+            if (!arr.includes(prodId)) arr.push(prodId);
             _produtoProblemas.get(prodId).add(pid);
         }
     }
@@ -6079,10 +6084,10 @@ function renderProblemas() {
     if (empty) empty.style.display = 'none';
 
     tbody.innerHTML = _problemasCache.map((p, i) => {
-        const link = _problemaLinks.get(p.id) || { principal: new Set(), complementar: new Set() };
-        const principais = link.principal || new Set();
-        const complementares = link.complementar || new Set();
-        const totalProdutos = principais.size + complementares.size;
+        const link = _problemaLinks.get(p.id) || { principal: [], complementar: [] };
+        const principais = Array.isArray(link.principal) ? link.principal : Array.from(link.principal || []);
+        const complementares = Array.isArray(link.complementar) ? link.complementar : Array.from(link.complementar || []);
+        const totalProdutos = principais.length + complementares.length;
         const keywords = Array.isArray(p.palavras_chave) ? p.palavras_chave.join(', ') : String(p.palavras_chave || '');
         const ativo = p.ativo !== false;
         const checked = _problemaSelection.has(p.id);
@@ -6096,7 +6101,7 @@ function renderProblemas() {
             </td>
             <td><span class="problema-keywords" title="${escapeHtml4(keywords)}">${escapeHtml4(keywords || '—')}</span></td>
             <td style="font-size:0.78rem;color:var(--text-secondary);white-space:normal;word-break:break-word;">${dica ? escapeHtml4(dica) : '<span style="color:var(--text-muted);">—</span>'}</td>
-            <td><span class="product-count-badge" title="Principais / Complementares">${principais.size}/${complementares.size}</span></td>
+            <td><span class="product-count-badge" title="Principais / Complementares">${principais.length}/${complementares.length}</span></td>
             <td>
                 <label class="toggle-switch small">
                     <input type="checkbox" ${ativo ? 'checked' : ''} onchange="toggleProblemaAtivo(${p.id}, this.checked)">
@@ -6239,13 +6244,13 @@ window.editProblema = function (id) {
     document.getElementById('problemaFormTitle').textContent = 'Editar Problema';
     document.getElementById('problemaSubmitBtn').innerHTML = '<i class="fas fa-check"></i> Atualizar';
     document.getElementById('problemaCancelBtn').style.display = '';
-    const link = _problemaLinks.get(p.id) || { principal: new Set(), complementar: new Set() };
-    _selectedProblemaProdutosPrincipal = Array.from(link.principal || []);
-    _selectedProblemaProdutosComplementar = Array.from(link.complementar || []);
-    // compat: se veio como Set antigo
-    if (link instanceof Set) {
+    const link = _problemaLinks.get(p.id) || { principal: [], complementar: [] };
+    if (link instanceof Set || Array.isArray(link)) {
         _selectedProblemaProdutosPrincipal = Array.from(link);
         _selectedProblemaProdutosComplementar = [];
+    } else {
+        _selectedProblemaProdutosPrincipal = Array.isArray(link.principal) ? link.principal.slice() : Array.from(link.principal || []);
+        _selectedProblemaProdutosComplementar = Array.isArray(link.complementar) ? link.complementar.slice() : Array.from(link.complementar || []);
     }
     renderSelectedProblemaProdutos('principal');
     renderSelectedProblemaProdutos('complementar');
@@ -6498,16 +6503,21 @@ function initProblemasPage() {
             if (errDel) throw errDel;
 
             const rows = [
-                ..._selectedProblemaProdutosPrincipal.map(produto_id => ({ produto_id, problema_id: problemaId, tipo: 'principal' })),
-                ..._selectedProblemaProdutosComplementar.map(produto_id => ({ produto_id, problema_id: problemaId, tipo: 'complementar' }))
+                ..._selectedProblemaProdutosPrincipal.map((produto_id, i) => ({ produto_id, problema_id: problemaId, tipo: 'principal', ordem: i })),
+                ..._selectedProblemaProdutosComplementar.map((produto_id, i) => ({ produto_id, problema_id: problemaId, tipo: 'complementar', ordem: i }))
             ];
             if (rows.length) {
                 let { error: errIns } = await adminDb(SUPABASE_PRODUCT_PROBLEMS_TABLE).insert(rows);
-                if (errIns && /tipo/i.test(String(errIns.message || errIns.details || ''))) {
-                    // fallback se a coluna tipo ainda não existe
-                    const rowsSemTipo = rows.map(({ produto_id, problema_id }) => ({ produto_id, problema_id }));
-                    ({ error: errIns } = await adminDb(SUPABASE_PRODUCT_PROBLEMS_TABLE).insert(rowsSemTipo));
-                    if (!errIns) showToast('Problema salvo, mas falta rodar o SQL do tipo (principal/complementar) no Supabase.');
+                if (errIns && /tipo|ordem/i.test(String(errIns.message || errIns.details || ''))) {
+                    // fallback progressivo para banco sem colunas novas
+                    const rowsSemOrdem = rows.map(({ produto_id, problema_id, tipo }) => ({ produto_id, problema_id, tipo }));
+                    let r = await adminDb(SUPABASE_PRODUCT_PROBLEMS_TABLE).insert(rowsSemOrdem);
+                    if (r.error && /tipo/i.test(String(r.error.message || r.error.details || ''))) {
+                        const rowsMin = rows.map(({ produto_id, problema_id }) => ({ produto_id, problema_id }));
+                        r = await adminDb(SUPABASE_PRODUCT_PROBLEMS_TABLE).insert(rowsMin);
+                        if (!r.error) showToast('Problema salvo, mas falta rodar o SQL do tipo/ordem no Supabase.');
+                    }
+                    errIns = r.error;
                 }
                 if (errIns) throw errIns;
             }

@@ -234,8 +234,9 @@ function buildSearchCacheKey(query) {
 async function ensureCatalogSearchPool() {
     if (_catalogSearchPool) return _catalogSearchPool;
     const PAGE_SIZE = 1000;
-    const fieldsWithTip = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(tipo, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, dica_cabral, ativo))';
-    const fieldsNoDica = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(tipo, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
+    const fieldsWithTip = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(tipo, ordem, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, dica_cabral, ativo))';
+    const fieldsNoDica = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(tipo, ordem, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
+    const fieldsNoOrdem = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(tipo, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
     const fieldsNoTipo = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
     const fieldsFallback = fieldsNoTipo;
     let fields = fieldsWithTip;
@@ -250,7 +251,7 @@ async function ensureCatalogSearchPool() {
             .range(from, from + PAGE_SIZE - 1);
         if (error && /dica_cabral|tipo/i.test(String(error.message || ''))) {
             // tenta sem dica_cabral (mantém tipo), depois sem tipo, depois sem ambos
-            const candidates = [fieldsNoDica, fieldsNoTipo, fieldsFallback].filter(f => f !== fields);
+            const candidates = [fieldsNoDica, fieldsNoOrdem, fieldsNoTipo, fieldsFallback].filter(f => f !== fields);
             for (const f of candidates) {
                 const r = await db
                     .from(SUPABASE_PRODUCTS_TABLE)
@@ -502,9 +503,14 @@ function performAiSearch(terms, category) {
                 const hasGroups = (principalSet.size + complementarSet.size) > 0;
 
                 if (hasGroups) {
-                    const principais = products.filter(p => principalSet.has(p.id));
-                    const complementares = products.filter(p => complementarSet.has(p.id));
-                    const outros = products.filter(p => !principalSet.has(p.id) && !complementarSet.has(p.id));
+                    const byId = new Map(products.map(p => [p.id, p]));
+                    const orderBy = (ids) => ids.map(id => byId.get(id)).filter(Boolean);
+                    const principalIds = (problem && problem.principalIds) || [];
+                    const complementarIds = (problem && problem.complementarIds) || [];
+                    const principais = orderBy(principalIds).length ? orderBy(principalIds) : products.filter(p => principalSet.has(p.id));
+                    const complementares = orderBy(complementarIds).length ? orderBy(complementarIds) : products.filter(p => complementarSet.has(p.id));
+                    const seen = new Set([...principais, ...complementares].map(p => p.id));
+                    const outros = products.filter(p => !seen.has(p.id));
                     const ordered = [...principais, ...complementares, ...outros];
                     _aiLastSearch = { query, category, ordered };
 
@@ -890,8 +896,9 @@ async function fetchAllTagRows(buildQuery) {
 }
 
 async function fetchTagProducts(tag) {
-    const fieldsWithTip = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(tipo, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, dica_cabral, ativo))';
-    const fieldsNoDica = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(tipo, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
+    const fieldsWithTip = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(tipo, ordem, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, dica_cabral, ativo))';
+    const fieldsNoDica = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(tipo, ordem, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
+    const fieldsNoOrdem = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(tipo, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
     const fieldsNoTipo = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
     const fieldsFallback = fieldsNoTipo;
     let fields = fieldsWithTip;
@@ -903,7 +910,7 @@ async function fetchTagProducts(tag) {
         while (true) {
             let { data, error } = await buildQuery().range(from, from + TAG_QUERY_PAGE - 1);
             if (error && /dica_cabral|tipo/i.test(String(error.message || ''))) {
-                const candidates = [fieldsNoDica, fieldsNoTipo, fieldsFallback].filter(f => f !== fields);
+                const candidates = [fieldsNoDica, fieldsNoOrdem, fieldsNoTipo, fieldsFallback].filter(f => f !== fields);
                 for (const f of candidates) {
                     const prev = fields; fields = f;
                     const r = await buildQuery().range(from, from + TAG_QUERY_PAGE - 1);
@@ -2059,12 +2066,15 @@ function closePromoPopup() {
             const result = await aiProgressiveSearch(query, null, 6);
             let products = result.products || [];
             if (products.length) {
-                const principalSet = new Set((result.problem && result.problem.principalIds) || []);
-                const complementarSet = new Set((result.problem && result.problem.complementarIds) || []);
-                if (principalSet.size || complementarSet.size) {
-                    const principais = products.filter(p => principalSet.has(p.id));
-                    const complementares = products.filter(p => complementarSet.has(p.id));
-                    const outros = products.filter(p => !principalSet.has(p.id) && !complementarSet.has(p.id));
+                const principalIds = (result.problem && result.problem.principalIds) || [];
+                const complementarIds = (result.problem && result.problem.complementarIds) || [];
+                if (principalIds.length || complementarIds.length) {
+                    const byId = new Map(products.map(p => [p.id, p]));
+                    const orderBy = (ids) => ids.map(id => byId.get(id)).filter(Boolean);
+                    const principais = orderBy(principalIds);
+                    const complementares = orderBy(complementarIds);
+                    const seen = new Set([...principais, ...complementares].map(p => p.id));
+                    const outros = products.filter(p => !seen.has(p.id));
                     products = [...principais, ...complementares, ...outros];
                 }
                 const matched = result.matchedQuery && result.matchedQuery !== query
@@ -2124,7 +2134,18 @@ function closePromoPopup() {
         _aiLastSearch = { query: lastQuery, category: null };
         try {
             const result = await aiProgressiveSearch(lastQuery, null, AI_CATALOG_LIMIT);
-            renderSearchResults(result.products || []);
+            let products = result.products || [];
+            const pIds = (result.problem && result.problem.principalIds) || [];
+            const cIds = (result.problem && result.problem.complementarIds) || [];
+            if (pIds.length || cIds.length) {
+                const byId = new Map(products.map(p => [p.id, p]));
+                const orderBy = (ids) => ids.map(id => byId.get(id)).filter(Boolean);
+                const principais = orderBy(pIds);
+                const complementares = orderBy(cIds);
+                const seen = new Set([...principais, ...complementares].map(p => p.id));
+                products = [...principais, ...complementares, ...products.filter(p => !seen.has(p.id))];
+            }
+            renderSearchResults(products);
         } catch (e) {
             console.error('Erro ao abrir todos os resultados:', e);
         }

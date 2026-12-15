@@ -22,6 +22,7 @@ create table if not exists public.produto_problemas (
     produto_id bigint not null references public.produtos(id) on delete cascade,
     problema_id bigint not null references public.problemas(id) on delete cascade,
     tipo text not null default 'principal' check (tipo in ('principal','complementar')),
+    ordem integer not null default 0,
     created_at timestamptz not null default now(),
     primary key (produto_id, problema_id)
 );
@@ -69,3 +70,5 @@ do $$ begin
     alter table public.produto_problemas add constraint produto_problemas_tipo_check check (tipo in ('principal','complementar'));
   end if;
 end $$;
+
+alter table public.produto_problemas add column if not exists ordem integer not null default 0;
