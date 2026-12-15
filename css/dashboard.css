@@ -5279,12 +5279,10 @@ button { cursor: pointer; }
 }
 
 .problema-keywords {
-    max-width: 320px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     color: var(--text-secondary);
     font-size: 0.78rem;
+    white-space: normal;
+    word-break: break-word;
 }
 
 .problemas-list-wrap {
@@ -5311,6 +5309,15 @@ button { cursor: pointer; }
     opacity: 0.45;
 }
 
+#problemasPage .table-container {
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+#problemasTable {
+    min-width: 760px;
+}
+
 #problemasTable th:first-child,
 #problemasTable td:first-child {
     text-align: center;
@@ -5326,6 +5333,12 @@ button { cursor: pointer; }
 
 #problemasTable tr.is-selected td {
     background: rgba(0, 153, 204, 0.06);
+}
+
+#problemasTable td:nth-child(3),
+#problemasTable td:nth-child(4) {
+    white-space: normal;
+    word-break: break-word;
 }
 
 @media (max-width: 1100px) {

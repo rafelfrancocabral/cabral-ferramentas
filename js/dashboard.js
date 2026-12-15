@@ -6083,7 +6083,7 @@ function renderProblemas() {
             <td style="color:var(--text-muted);font-size:0.8rem;">${i + 1}</td>
             <td>
                 <strong style="font-size:0.84rem;">${escapeHtml4(p.titulo || '—')}</strong>
-                ${p.descricao ? `<div style="color:var(--text-muted);font-size:0.73rem;margin-top:2px;max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml4(p.descricao)}</div>` : ''}
+                ${p.descricao ? `<div style="color:var(--text-muted);font-size:0.73rem;margin-top:2px;white-space:normal;word-break:break-word;">${escapeHtml4(p.descricao)}</div>` : ''}
             </td>
             <td><span class="problema-keywords" title="${escapeHtml4(keywords)}">${escapeHtml4(keywords || '—')}</span></td>
             <td><span class="product-count-badge">${ids.size}</span></td>
