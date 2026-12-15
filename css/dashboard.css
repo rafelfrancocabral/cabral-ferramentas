@@ -4891,6 +4891,32 @@ button { cursor: pointer; }
     white-space: nowrap;
 }
 
+/* Botão de avaliação em destaque dourado */
+.btn-avaliacao-sm {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid #d9a72f;
+    background: linear-gradient(180deg, #f7cf63, #e8b33d);
+    color: #3a2a00;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: var(--transition);
+    cursor: pointer;
+}
+
+.btn-avaliacao-sm:hover {
+    background: linear-gradient(180deg, #fbd97a, #dca32c);
+    border-color: #c8911f;
+    color: #2a1e00;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(216, 167, 47, 0.25);
+}
+
 #profissionaisPage .table-container {
     overflow-x: auto;
     overflow-y: hidden;
