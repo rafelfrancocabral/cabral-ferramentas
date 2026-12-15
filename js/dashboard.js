@@ -5912,6 +5912,14 @@ let _produtoProblemas = new Map();    // produto_id -> Set(problema_id)
 let _problemaProdutosCatalog = [];    // { id, codigo, nome }
 let _selectedProblemaProdutos = [];
 const _problemaSelection = new Set();
+let _problemaMsgTouched = false;
+
+function gerarMensagemIaProblema(titulo) {
+    const t = String(titulo || '').trim();
+    if (!t) return '';
+    const lower = t.charAt(0).toLowerCase() + t.slice(1);
+    return `Aqui estão produtos para ${lower} e itens relacionados para a execução do trabalho.`;
+}
 
 const SEED_PROBLEMA_TITULOS = [
     'Furadeira não fura concreto',
@@ -6097,6 +6105,7 @@ function resetProblemaForm() {
     set('problemaDescricao', '');
     set('problemaPalavras', '');
     set('problemaMensagemIA', '');
+    _problemaMsgTouched = false;
     set('problemaOrdem', '0');
     set('problemaProdSearch', '');
     const ativo = document.getElementById('problemaAtivo');
@@ -6179,7 +6188,15 @@ window.editProblema = function (id) {
     document.getElementById('problemaTitulo').value = p.titulo || '';
     document.getElementById('problemaDescricao').value = p.descricao || '';
     document.getElementById('problemaPalavras').value = (Array.isArray(p.palavras_chave) ? p.palavras_chave : []).join(', ');
-    document.getElementById('problemaMensagemIA').value = p.mensagem_ia || '';
+    const savedMsg = String(p.mensagem_ia || '').trim();
+    const msgEl = document.getElementById('problemaMensagemIA');
+    if (savedMsg) {
+        msgEl.value = savedMsg;
+        _problemaMsgTouched = true;
+    } else {
+        msgEl.value = gerarMensagemIaProblema(p.titulo || '');
+        _problemaMsgTouched = false;
+    }
     document.getElementById('problemaOrdem').value = parseInt(p.ordem, 10) || 0;
     document.getElementById('problemaAtivo').checked = p.ativo !== false;
     document.getElementById('problemaFormTitle').textContent = 'Editar Problema';
@@ -6356,6 +6373,17 @@ function initProblemasPage() {
         const boxes = Array.from(document.getElementById('limparExemplosList')?.querySelectorAll('input[type="checkbox"]') || []);
         const allChecked = boxes.length > 0 && boxes.every(b => b.checked);
         boxes.forEach(b => { b.checked = !allChecked; });
+    });
+
+    const tituloInput = document.getElementById('problemaTitulo');
+    const msgInput = document.getElementById('problemaMensagemIA');
+    msgInput?.addEventListener('input', () => {
+        _problemaMsgTouched = msgInput.value.trim().length > 0;
+    });
+    tituloInput?.addEventListener('input', () => {
+        if (!_problemaMsgTouched && msgInput) {
+            msgInput.value = gerarMensagemIaProblema(tituloInput.value);
+        }
     });
 
     const searchInput = document.getElementById('problemaProdSearch');
