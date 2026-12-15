@@ -539,7 +539,7 @@ function performAiSearch(terms, category) {
                         : `Aqui estão os produtos principais para <strong>${escapeHtml(titulo)}</strong>.`;
                     let msgHtml = text1;
                     if (problemTip) {
-                        msgHtml += `<br><br><span style="display:inline-block;padding:8px 10px;background:rgba(212,175,55,0.10);border:1px solid rgba(212,175,55,0.25);border-radius:8px;color:inherit;"><strong>💡 Dica do Cabral:</strong> ${escapeHtml(problemTip)}</span>`;
+                        msgHtml += `<br><br><div style="display:flex;gap:10px;align-items:flex-start;padding:12px 14px;background:#fbf7ee;border:1px solid #eadfbe;border-left:4px solid #c9a227;border-radius:10px;color:#4f4a3d;"><span style="color:#9a7a12;margin-top:2px;"><i class="fas fa-lightbulb"></i></span><div><strong style="display:block;font-size:0.74rem;letter-spacing:0.2px;text-transform:uppercase;color:#7a5f0a;margin-bottom:3px;">Dica do Cabral</strong><span style="font-size:0.84rem;line-height:1.55;">${escapeHtml(problemTip)}</span></div></div>`;
                     }
                     const msg = addAiMsg(msgHtml);
                     setActiveProblemTip(problemTip);
@@ -581,7 +581,7 @@ function performAiSearch(terms, category) {
                         text = `Não achei resultado exato para "<strong>${escapeHtml(query)}</strong>".<br>Encontrei <strong>${total}</strong> opção(ões) para "<strong>${escapeHtml(matchedQuery)}</strong>".`;
                     }
                     if (problemTip) {
-                        text += `<br><br><span style="display:inline-block;padding:8px 10px;background:rgba(212,175,55,0.10);border:1px solid rgba(212,175,55,0.25);border-radius:8px;color:inherit;"><strong>💡 Dica do Cabral:</strong> ${escapeHtml(problemTip)}</span>`;
+                        text += `<br><br><div style="display:flex;gap:10px;align-items:flex-start;padding:12px 14px;background:#fbf7ee;border:1px solid #eadfbe;border-left:4px solid #c9a227;border-radius:10px;color:#4f4a3d;"><span style="color:#9a7a12;margin-top:2px;"><i class="fas fa-lightbulb"></i></span><div><strong style="display:block;font-size:0.74rem;letter-spacing:0.2px;text-transform:uppercase;color:#7a5f0a;margin-bottom:3px;">Dica do Cabral</strong><span style="font-size:0.84rem;line-height:1.55;">${escapeHtml(problemTip)}</span></div></div>`;
                     }
                     const msg = addAiMsg(text);
                     setActiveProblemTip(problemTip);
@@ -2115,7 +2115,7 @@ function closePromoPopup() {
                     if (problemMsg) heroMsg = problemMsg;
                     else if (result.problem && result.problem.titulo) heroMsg = `Aqui estão os produtos principais para ${result.problem.titulo.toLowerCase()}.`;
 
-                    if (problemTip) heroMsg = (heroMsg ? heroMsg + '\n\n' : '') + '💡 Dica do Cabral: ' + problemTip;
+                    if (problemTip) heroMsg = (heroMsg ? heroMsg + '\n\n' : '') + 'Dica do Cabral: ' + problemTip;
                     if (heroMsg) { msgEl.textContent = heroMsg; msgEl.style.display = ''; }
                     else { msgEl.style.display = 'none'; msgEl.textContent = ''; }
                     setActiveProblemTip(problemTip);
