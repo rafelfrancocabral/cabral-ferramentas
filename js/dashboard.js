@@ -6179,22 +6179,59 @@ async function renderProdutoProblemasReadonly(produtoId) {
     chips.innerHTML = list.map(p => `<span class="problema-chip">${escapeHtml4(p.titulo || '')}</span>`).join('');
 }
 
-async function limparProblemasExemplo() {
-    if (!confirm('Remover os problemas de exemplo? Problemas criados por você serão mantidos.')) return;
+async function abrirModalLimparExemplos() {
+    const modal = document.getElementById('limparExemplosModal');
+    const list = document.getElementById('limparExemplosList');
+    if (!modal || !list) return;
 
-    const btn = document.getElementById('problemaLimparExemplosBtn');
-    if (btn) btn.disabled = true;
+    list.innerHTML = '<div class="limpar-exemplos-empty"><i class="fas fa-spinner fa-spin"></i> Carregando...</div>';
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+
     try {
-        const { data, error } = await adminDb(SUPABASE_PROBLEMS_TABLE).select('id, titulo');
+        const { data, error } = await adminDb(SUPABASE_PROBLEMS_TABLE).select('id, titulo, ativo');
         if (error) throw error;
 
-        const alvo = (data || []).filter(p => SEED_PROBLEMA_TITULOS.includes(String(p.titulo || '').trim()));
-        if (!alvo.length) {
-            showToast('Nenhum problema de exemplo encontrado');
+        const exemplos = (data || [])
+            .filter(p => SEED_PROBLEMA_TITULOS.includes(String(p.titulo || '').trim()))
+            .sort((a, b) => (parseInt(a.id, 10) || 0) - (parseInt(b.id, 10) || 0));
+
+        const confirmBtn = document.getElementById('limparExemplosConfirm');
+        if (confirmBtn) confirmBtn.disabled = exemplos.length === 0;
+
+        if (!exemplos.length) {
+            list.innerHTML = '<div class="limpar-exemplos-empty">Nenhum problema de exemplo encontrado.</div>';
             return;
         }
 
-        const ids = alvo.map(p => p.id);
+        list.innerHTML = exemplos.map(p => `<label class="limpar-exemplo-item">
+            <input type="checkbox" value="${p.id}">
+            <span>${escapeHtml4(p.titulo || '')}</span>
+            ${p.ativo === false ? '<small>(inativo)</small>' : ''}
+        </label>`).join('');
+    } catch (e) {
+        list.innerHTML = '<div class="limpar-exemplos-empty">Erro ao carregar exemplos.</div>';
+        showToast('Erro ao carregar exemplos: ' + profErrorMessage(e));
+        const confirmBtn = document.getElementById('limparExemplosConfirm');
+        if (confirmBtn) confirmBtn.disabled = true;
+    }
+}
+
+function fecharModalLimparExemplos() {
+    document.getElementById('limparExemplosModal')?.classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+async function confirmarLimpezaExemplos() {
+    const list = document.getElementById('limparExemplosList');
+    const boxes = Array.from(list?.querySelectorAll('input[type="checkbox"]') || []);
+    const ids = boxes.filter(b => b.checked).map(b => parseInt(b.value, 10)).filter(Boolean);
+    if (!ids.length) { showToast('Selecione pelo menos um exemplo'); return; }
+    if (!confirm(`Remover ${ids.length} exemplo(s) selecionado(s)?`)) return;
+
+    const btn = document.getElementById('limparExemplosConfirm');
+    if (btn) btn.disabled = true;
+    try {
         const { error: errLinks } = await adminDb(SUPABASE_PRODUCT_PROBLEMS_TABLE)
             .delete().in('problema_id', ids);
         if (errLinks) throw errLinks;
@@ -6203,11 +6240,12 @@ async function limparProblemasExemplo() {
             .delete().in('id', ids);
         if (errProblemas) throw errProblemas;
 
-        showToast(`${ids.length} problema(s) de exemplo removido(s)`);
+        showToast(`${ids.length} exemplo(s) removido(s)`);
+        fecharModalLimparExemplos();
         await loadProblemas(true);
         renderProblemas();
     } catch (e) {
-        showToast('Erro ao limpar exemplos: ' + profErrorMessage(e));
+        showToast('Erro ao remover exemplos: ' + profErrorMessage(e));
     } finally {
         if (btn) btn.disabled = false;
     }
@@ -6218,7 +6256,16 @@ function initProblemasPage() {
     if (!form) return;
 
     document.getElementById('problemaCancelBtn')?.addEventListener('click', resetProblemaForm);
-    document.getElementById('problemaLimparExemplosBtn')?.addEventListener('click', limparProblemasExemplo);
+    document.getElementById('problemaLimparExemplosBtn')?.addEventListener('click', abrirModalLimparExemplos);
+
+    document.getElementById('limparExemplosClose')?.addEventListener('click', fecharModalLimparExemplos);
+    document.getElementById('limparExemplosCancel')?.addEventListener('click', fecharModalLimparExemplos);
+    document.getElementById('limparExemplosConfirm')?.addEventListener('click', confirmarLimpezaExemplos);
+    document.getElementById('limparExemplosSelectAll')?.addEventListener('click', () => {
+        const boxes = Array.from(document.getElementById('limparExemplosList')?.querySelectorAll('input[type="checkbox"]') || []);
+        const allChecked = boxes.length > 0 && boxes.every(b => b.checked);
+        boxes.forEach(b => { b.checked = !allChecked; });
+    });
 
     const searchInput = document.getElementById('problemaProdSearch');
     searchInput?.addEventListener('input', (e) => renderProblemaProdResults(e.target.value));

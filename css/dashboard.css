@@ -5242,6 +5242,49 @@ button { cursor: pointer; }
     padding: 0;
 }
 
+.limpar-exemplos-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.limpar-exemplo-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    color: var(--text-primary);
+    transition: var(--transition);
+}
+
+.limpar-exemplo-item:hover {
+    border-color: var(--accent);
+}
+
+.limpar-exemplo-item input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.limpar-exemplo-item small {
+    color: var(--text-muted);
+    font-size: 0.7rem;
+}
+
+.limpar-exemplos-empty {
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    text-align: center;
+    padding: 20px;
+}
+
 .problema-keywords {
     max-width: 320px;
     overflow: hidden;

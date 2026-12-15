@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="css/dashboard.css?v=50">
+    <link rel="stylesheet" href="css/dashboard.css?v=51">
 </head>
 <body>
     <script>
@@ -1521,6 +1521,27 @@
             </div>
         </div>
 
+        <!-- Limpar Exemplos Modal -->
+        <div class="modal-overlay" id="limparExemplosModal">
+            <div class="modal" style="max-width:520px;">
+                <div class="modal-header">
+                    <div class="modal-title-row">
+                        <h3><i class="fas fa-broom"></i> Limpar exemplos</h3>
+                        <button class="modal-close" id="limparExemplosClose"><i class="fas fa-xmark"></i></button>
+                    </div>
+                    <p style="color:var(--text-secondary);font-size:0.8rem;margin:0;">Selecione apenas os exemplos que deseja remover. Problemas criados por você não aparecem aqui.</p>
+                </div>
+                <div class="modal-body">
+                    <div class="limpar-exemplos-list" id="limparExemplosList"></div>
+                </div>
+                <div class="modal-footer" style="justify-content:flex-end;gap:10px;flex-wrap:wrap;">
+                    <button type="button" class="btn-secondary-sm" id="limparExemplosSelectAll"><i class="fas fa-check-double"></i> Selecionar todos</button>
+                    <button type="button" class="btn-secondary-sm" id="limparExemplosCancel"><i class="fas fa-xmark"></i> Cancelar</button>
+                    <button type="button" class="btn-danger-sm" id="limparExemplosConfirm"><i class="fas fa-trash"></i> Remover selecionados</button>
+                </div>
+            </div>
+        </div>
+
         <!-- Cartão Profissional Modal -->
         <div class="modal-overlay" id="cartaoProfModal">
             <div class="modal" style="max-width:760px;">
@@ -1835,6 +1856,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="js/supabase-config.js?v=8"></script>
     <script src="js/r2-config.js"></script>
-    <script src="js/dashboard.js?v=98"></script>
+    <script src="js/dashboard.js?v=99"></script>
 </body>
 </html>
