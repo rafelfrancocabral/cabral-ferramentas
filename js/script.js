@@ -234,16 +234,27 @@ function buildSearchCacheKey(query) {
 async function ensureCatalogSearchPool() {
     if (_catalogSearchPool) return _catalogSearchPool;
     const PAGE_SIZE = 1000;
-    const fields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, dica_cabral, ativo))';
+    const fieldsWithTip = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, dica_cabral, ativo))';
+    const fieldsFallback = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
+    let fields = fieldsWithTip;
     let all = [];
     let from = 0;
     while (true) {
-        const { data, error } = await db
+        let { data, error } = await db
             .from(SUPABASE_PRODUCTS_TABLE)
             .select(fields)
             .eq('visivel', true)
             .order('id', { ascending: true })
             .range(from, from + PAGE_SIZE - 1);
+        if (error && fields === fieldsWithTip && /dica_cabral/i.test(String(error.message || ''))) {
+            fields = fieldsFallback;
+            ({ data, error } = await db
+                .from(SUPABASE_PRODUCTS_TABLE)
+                .select(fields)
+                .eq('visivel', true)
+                .order('id', { ascending: true })
+                .range(from, from + PAGE_SIZE - 1));
+        }
         if (error) { console.error('Erro ao carregar pool de busca:', error); break; }
         if (!data || data.length === 0) break;
         all = all.concat(data);
@@ -829,16 +840,35 @@ async function fetchAllTagRows(buildQuery) {
 }
 
 async function fetchTagProducts(tag) {
-    const fields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, dica_cabral, ativo))';
+    const fieldsWithTip = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, dica_cabral, ativo))';
+    const fieldsFallback = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
+    let fields = fieldsWithTip;
     const base = () => db.from(SUPABASE_PRODUCTS_TABLE).select(fields).eq('visivel', true);
 
-    const byKeyword = await fetchAllTagRows(() =>
+    async function fetchAllTagRowsSafe(buildQuery) {
+        const rows = [];
+        let from = 0;
+        while (true) {
+            let { data, error } = await buildQuery().range(from, from + TAG_QUERY_PAGE - 1);
+            if (error && fields === fieldsWithTip && /dica_cabral/i.test(String(error.message || ''))) {
+                fields = fieldsFallback;
+                ({ data, error } = await buildQuery().range(from, from + TAG_QUERY_PAGE - 1));
+            }
+            if (error || !data || data.length === 0) break;
+            rows.push(...data);
+            if (data.length < TAG_QUERY_PAGE) break;
+            from += TAG_QUERY_PAGE;
+        }
+        return rows;
+    }
+
+    const byKeyword = await fetchAllTagRowsSafe(() =>
         base().contains('palavraschave', JSON.stringify(['tag:' + tag]))
     );
 
     const cats = SEGMENT_TAG_CATS[tag] || [];
     const byCategory = cats.length
-        ? await fetchAllTagRows(() => base().in('categoria', cats))
+        ? await fetchAllTagRowsSafe(() => base().in('categoria', cats))
         : [];
 
     const nameRules = SEGMENT_TAG_NAMES[tag] || [];
@@ -846,12 +876,12 @@ async function fetchTagProducts(tag) {
         .map(words => 'nome.ilike.' + words.map(w => '%' + w + '%').join(''))
         .join(',');
     const byName = nameFilter
-        ? await fetchAllTagRows(() => base().or(nameFilter))
+        ? await fetchAllTagRowsSafe(() => base().or(nameFilter))
         : [];
 
     const brands = SEGMENT_TAG_BRANDS[tag] || [];
     const byBrand = brands.length
-        ? await fetchAllTagRows(() => base().in('marca', brands))
+        ? await fetchAllTagRowsSafe(() => base().in('marca', brands))
         : [];
 
     const map = new Map();
