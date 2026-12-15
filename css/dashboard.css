@@ -4828,3 +4828,198 @@ button { cursor: pointer; }
 @media (max-width: 768px) {
     .page-actions { justify-content: center; }
 }
+
+/* ===========================
+   Profissionais: tabela compacta e moderna
+   =========================== */
+#profissionaisPage {
+    padding: 20px 24px;
+}
+
+#profissionaisPage .page-header-row {
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+#profissionaisPage .page-header-row h2 {
+    position: relative;
+    padding-left: 12px;
+    color: var(--text-primary);
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#profissionaisPage .page-header-row h2::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 14%;
+    bottom: 14%;
+    width: 4px;
+    border-radius: 4px;
+    background: #0b7a4f;
+}
+
+#profissionaisPage .page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+#profissionaisPage #profSearch {
+    width: 210px !important;
+    padding: 8px 12px !important;
+    font-size: 0.8rem !important;
+}
+
+#profissionaisPage #profSegmentoFilter {
+    padding: 8px 12px;
+    font-size: 0.8rem;
+    border-radius: 8px;
+}
+
+#profissionaisPage .btn-primary-sm,
+#profissionaisPage .btn-secondary-sm {
+    padding: 8px 14px;
+    font-size: 0.8rem;
+    border-radius: 8px;
+    white-space: nowrap;
+}
+
+#profissionaisPage .table-container {
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 12px rgba(23, 33, 28, 0.04);
+}
+
+#profissionaisPage .data-table {
+    min-width: 1040px;
+    table-layout: fixed;
+}
+
+#profissionaisPage .data-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 10px 12px;
+    font-size: 0.72rem;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    background: #f7f8f7;
+}
+
+#profissionaisPage .data-table td {
+    padding: 8px 12px;
+    font-size: 0.78rem;
+    vertical-align: middle;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#profissionaisPage .data-table th:nth-child(1),
+#profissionaisPage .data-table td:nth-child(1) { width: 42px; text-align: center; }
+#profissionaisPage .data-table th:nth-child(2),
+#profissionaisPage .data-table td:nth-child(2) { width: 170px; }
+#profissionaisPage .data-table th:nth-child(3),
+#profissionaisPage .data-table td:nth-child(3) { width: 110px; }
+#profissionaisPage .data-table th:nth-child(4),
+#profissionaisPage .data-table td:nth-child(4) { width: 130px; }
+#profissionaisPage .data-table th:nth-child(5),
+#profissionaisPage .data-table td:nth-child(5) { width: 130px; }
+#profissionaisPage .data-table th:nth-child(6),
+#profissionaisPage .data-table td:nth-child(6) { width: 130px; }
+#profissionaisPage .data-table th:nth-child(7),
+#profissionaisPage .data-table td:nth-child(7) { width: 105px; }
+#profissionaisPage .data-table th:nth-child(8),
+#profissionaisPage .data-table td:nth-child(8) { width: 70px; text-align: center; }
+#profissionaisPage .data-table th:nth-child(9),
+#profissionaisPage .data-table td:nth-child(9) { width: 65px; text-align: center; }
+#profissionaisPage .data-table th:nth-child(10),
+#profissionaisPage .data-table td:nth-child(10) { width: 120px; }
+
+/* Ações sempre visíveis mesmo com rolagem horizontal */
+#profissionaisPage .data-table th:last-child,
+#profissionaisPage .data-table td:last-child {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    background: var(--bg-card);
+    box-shadow: -4px 0 10px rgba(23, 33, 28, 0.05);
+}
+
+#profissionaisPage .data-table th:last-child {
+    z-index: 3;
+    background: #f7f8f7;
+}
+
+#profissionaisPage .data-table tbody tr:hover td:last-child {
+    background: #f0f7f4;
+}
+
+#profissionaisPage .data-table tbody tr:hover {
+    background: #f7fbf9;
+}
+
+#profissionaisPage .prof-cell {
+    gap: 8px;
+}
+
+#profissionaisPage .prof-initials {
+    width: 28px;
+    height: 28px;
+    font-size: 0.64rem;
+}
+
+#profissionaisPage .prof-cell strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.8rem;
+}
+
+#profissionaisPage .prof-segment-badge {
+    padding: 3px 8px;
+    font-size: 0.65rem;
+}
+
+#profissionaisPage .prof-rating-stars {
+    font-size: 0.62rem;
+}
+
+#profissionaisPage .prof-rating-text {
+    font-size: 0.72rem;
+}
+
+#profissionaisPage .action-btn {
+    width: 30px;
+    height: 30px;
+    font-size: 0.75rem;
+    border-radius: 7px;
+}
+
+#profissionaisPage .table-empty {
+    padding: 32px 20px;
+}
+
+@media (max-width: 1100px) {
+    #profissionaisPage {
+        padding: 18px;
+    }
+
+    #profissionaisPage .page-actions {
+        justify-content: flex-start;
+    }
+
+    #profissionaisPage #profSearch {
+        flex: 1 1 220px;
+        width: auto !important;
+    }
+}

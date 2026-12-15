@@ -5151,6 +5151,29 @@ function profInitials(nome) {
     return ((parts[0][0] || '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 }
 
+function profParseAnos(value) {
+    const raw = String(value || '').trim();
+    if (!raw) return '';
+    const m = raw.match(/(\d+)/);
+    if (!m) return '';
+    const n = parseInt(m[1], 10);
+    return Number.isFinite(n) && n >= 0 ? String(n) : '';
+}
+
+function profFormatExperiencia(value) {
+    const anos = profParseAnos(value);
+    if (anos === '') return '';
+    const n = parseInt(anos, 10);
+    return n === 1 ? '1 ano de experiência' : `${n} anos de experiência`;
+}
+
+function profExperienciaDisplay(value) {
+    const anos = profParseAnos(value);
+    if (anos === '') return String(value || '').trim();
+    const n = parseInt(anos, 10);
+    return n === 1 ? '1 ano' : `${n} anos`;
+}
+
 function profStars(rating) {
     const r = Math.max(0, Math.min(5, Number(rating) || 0));
     let html = '';
@@ -5223,7 +5246,7 @@ function renderProfissionais() {
         const segmento = escapeHtml4(p.segmento || '—');
         const telefone = escapeHtml4(p.telefone || (p.contato && /^[0-9()+\s-]{10,}$/.test(String(p.contato).trim()) ? p.contato : '—'));
         const regiao = escapeHtml4(p.regiao || '—');
-        const experiencia = escapeHtml4(p.experiencia || '—');
+        const experiencia = escapeHtml4(profExperienciaDisplay(p.experiencia) || '—');
         const nota = Math.max(0, Math.min(5, Number(p.avaliacao) || 0));
         const totalAvaliacoes = Math.max(0, parseInt(p.avaliacoes, 10) || 0);
         const notaTexto = nota > 0 ? nota.toFixed(1).replace('.', ',') : '—';
@@ -5281,7 +5304,7 @@ window.editProfissional = function (id) {
     document.getElementById('profTelefone').value = p.telefone || '';
     document.getElementById('profRegiao').value = p.regiao || '';
     document.getElementById('profContato').value = p.contato || '';
-    document.getElementById('profExperiencia').value = p.experiencia || '';
+    document.getElementById('profExperiencia').value = profParseAnos(p.experiencia);
     document.getElementById('profAvaliacao').value = Number(p.avaliacao) > 0 ? p.avaliacao : '';
     document.getElementById('profAvaliacoes').value = Number(p.avaliacoes) > 0 ? p.avaliacoes : '';
     document.getElementById('profFoto').value = p.foto_url || '';
@@ -5364,7 +5387,7 @@ function initProfissionalModal() {
             telefone: document.getElementById('profTelefone').value.trim() || null,
             regiao: document.getElementById('profRegiao').value.trim() || null,
             contato: document.getElementById('profContato').value.trim() || null,
-            experiencia: document.getElementById('profExperiencia').value.trim() || null,
+            experiencia: profFormatExperiencia(document.getElementById('profExperiencia').value) || null,
             avaliacao: Math.max(0, Math.min(5, parseFloat(document.getElementById('profAvaliacao').value) || 0)),
             avaliacoes: Math.max(0, parseInt(document.getElementById('profAvaliacoes').value, 10) || 0),
             foto_url: document.getElementById('profFoto').value.trim() || null,
