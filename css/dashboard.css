@@ -5131,16 +5131,9 @@ button { cursor: pointer; }
 .problema-produtos-block {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
     padding-top: 12px;
     border-top: 1px solid var(--border);
-}
-
-.problema-produtos-block > label {
-    font-family: 'Inter', sans-serif;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--text-secondary);
 }
 
 .problema-prod-results {

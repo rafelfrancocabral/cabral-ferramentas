@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="css/dashboard.css?v=51">
+    <link rel="stylesheet" href="css/dashboard.css?v=52">
 </head>
 <body>
     <script>
@@ -1200,11 +1200,13 @@
                     </div>
 
                     <div class="problema-produtos-block">
-                        <label>Produtos que resolvem este problema</label>
-                        <input type="text" id="problemaProdSearch" placeholder="Digite o nome ou código do produto..." autocomplete="off">
+                        <div class="form-group">
+                            <label>Produtos que resolvem este problema</label>
+                            <input type="text" id="problemaProdSearch" placeholder="Digite o nome ou código do produto..." autocomplete="off">
+                            <small style="color:var(--text-muted);font-size:0.75rem;">Digite o nome ou código e selecione vários produtos.</small>
+                        </div>
                         <div class="problema-prod-results" id="problemaProdResults"></div>
                         <div class="problema-prod-selected" id="problemaProdSelected"></div>
-                        <small style="color:var(--text-muted);font-size:0.75rem;">Você pode selecionar vários produtos de uma vez.</small>
                     </div>
 
                     <div class="modal-footer" style="justify-content:flex-end;gap:10px;">
