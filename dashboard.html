@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="css/dashboard.css?v=54">
+    <link rel="stylesheet" href="css/dashboard.css?v=55">
 </head>
 <body>
     <script>
@@ -1162,9 +1162,11 @@
         <div class="page-content hidden" id="problemasPage">
             <div class="page-header-row">
                 <h2>Problemas</h2>
-                <div class="page-header-actions">
+                <div class="page-header-actions problemas-page-actions">
+                    <span class="problemas-toolbar-count" id="problemasSelectionCount">0 selecionado(s)</span>
+                    <button type="button" class="btn-secondary-sm" id="problemaEditSelectedBtn"><i class="fas fa-pen"></i> Editar</button>
+                    <button type="button" class="btn-danger-sm" id="problemaRemoveSelectedBtn"><i class="fas fa-trash"></i> Remover</button>
                     <button type="button" class="btn-secondary-sm" id="problemaLimparExemplosBtn"><i class="fas fa-broom"></i> Limpar exemplos</button>
-                    <span style="color:var(--text-muted);font-size:0.8rem;">Cadastre o problema e vincule os produtos que o resolvem. O agente IA usa estes dados.</span>
                 </div>
             </div>
             <div class="problemas-layout">
@@ -1216,13 +1218,6 @@
                 </form>
 
                 <div class="problemas-list-wrap">
-                    <div class="problemas-toolbar">
-                        <span class="problemas-toolbar-count" id="problemasSelectionCount">0 selecionado(s)</span>
-                        <div class="problemas-toolbar-actions">
-                            <button type="button" class="btn-secondary-sm" id="problemaEditSelectedBtn"><i class="fas fa-pen"></i> Editar</button>
-                            <button type="button" class="btn-danger-sm" id="problemaRemoveSelectedBtn"><i class="fas fa-trash"></i> Remover</button>
-                        </div>
-                    </div>
                     <div class="table-container">
                         <table class="data-table" id="problemasTable">
                             <thead>
@@ -1867,6 +1862,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="js/supabase-config.js?v=8"></script>
     <script src="js/r2-config.js"></script>
-    <script src="js/dashboard.js?v=101"></script>
+    <script src="js/dashboard.js?v=102"></script>
 </body>
 </html>

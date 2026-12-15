@@ -5293,32 +5293,21 @@ button { cursor: pointer; }
     gap: 12px;
 }
 
-.problemas-toolbar {
-    display: flex;
+.problemas-page-actions {
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 14px;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    flex-wrap: wrap;
+    gap: 10px;
 }
 
 .problemas-toolbar-count {
     font-size: 0.8rem;
     color: var(--text-secondary);
     font-weight: 500;
+    margin-right: 4px;
 }
 
-.problemas-toolbar-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-.problemas-toolbar .btn-secondary-sm.is-disabled,
-.problemas-toolbar .btn-danger-sm.is-disabled {
+.problemas-page-actions .btn-secondary-sm.is-disabled,
+.problemas-page-actions .btn-danger-sm.is-disabled {
     opacity: 0.45;
 }
 
