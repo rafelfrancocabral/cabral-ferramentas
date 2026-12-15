@@ -88,7 +88,7 @@
         if (digits.length >= 10) {
             const withCountry = digits.startsWith('55') && digits.length >= 12 ? digits : '55' + digits;
             return {
-                href: 'https://wa.me/' + withCountry + '?text=' + encodeURIComponent('Olá! Encontrei seu perfil na Cabral Ferramentas.'),
+                href: 'https://wa.me/' + withCountry + '?text=' + encodeURIComponent('Oi, encontrei seu perfil na Cabral Ferramentas, gostaria de um orçamento'),
                 icon: 'fab fa-whatsapp',
                 label: 'Falar no WhatsApp'
             };
