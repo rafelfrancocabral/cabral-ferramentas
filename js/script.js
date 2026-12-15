@@ -2114,12 +2114,7 @@ function closePromoPopup() {
                     let heroMsg = '';
                     if (problemMsg) heroMsg = problemMsg;
                     else if (result.problem && result.problem.titulo) heroMsg = `Aqui estão os produtos principais para ${result.problem.titulo.toLowerCase()}.`;
-                    if (principalIds.length || complementarIds.length) {
-                        const parts = [];
-                        if (principalIds.length) parts.push('principais');
-                        if (complementarIds.length) parts.push('complementares');
-                        heroMsg += (heroMsg ? '\n' : '') + 'Mostrando primeiro os produtos ' + parts.join(' e depois os ') + '.';
-                    }
+
                     if (problemTip) heroMsg = (heroMsg ? heroMsg + '\n\n' : '') + '💡 Dica do Cabral: ' + problemTip;
                     if (heroMsg) { msgEl.textContent = heroMsg; msgEl.style.display = ''; }
                     else { msgEl.style.display = 'none'; msgEl.textContent = ''; }
