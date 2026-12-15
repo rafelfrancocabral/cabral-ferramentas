@@ -6190,6 +6190,7 @@ function initProblemasPage() {
     });
 
     document.getElementById('prodProblemasOpenBtn')?.addEventListener('click', () => {
+        if (typeof closeProductModal === 'function') closeProductModal();
         const link = document.querySelector('.sidebar-link[data-page="problemas"]');
         link?.click();
     });
