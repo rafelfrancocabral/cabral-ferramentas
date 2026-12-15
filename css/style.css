@@ -5467,6 +5467,7 @@ ul { list-style: none; }
     color: #1f5f45;
     font-size: 0.8rem;
     line-height: 1.45;
+    white-space: pre-line;
 }
 
 .qx-results-grid {

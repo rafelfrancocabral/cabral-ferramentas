@@ -234,7 +234,7 @@ function buildSearchCacheKey(query) {
 async function ensureCatalogSearchPool() {
     if (_catalogSearchPool) return _catalogSearchPool;
     const PAGE_SIZE = 1000;
-    const fields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
+    const fields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, dica_cabral, ativo))';
     let all = [];
     let from = 0;
     while (true) {
@@ -829,7 +829,7 @@ async function fetchAllTagRows(buildQuery) {
 }
 
 async function fetchTagProducts(tag) {
-    const fields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
+    const fields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, dica_cabral, ativo))';
     const base = () => db.from(SUPABASE_PRODUCTS_TABLE).select(fields).eq('visivel', true);
 
     const byKeyword = await fetchAllTagRows(() =>
@@ -1978,11 +1978,18 @@ function closePromoPopup() {
                 titleEl.innerHTML = `<strong>${result.total || products.length}</strong> resultado(s) para &ldquo;${escapeHtml(query)}&rdquo;${matched}`;
                 if (msgEl) {
                     const problemMsg = result.problem && (result.problem.mensagem_ia || result.problem.mensagemIa || '').trim();
+                    const problemTip = result.problem && (result.problem.dica_cabral || result.problem.dicaCabral || '').trim();
+                    let heroMsg = '';
                     if (problemMsg) {
-                        msgEl.textContent = problemMsg;
-                        msgEl.style.display = '';
+                        heroMsg = problemMsg;
                     } else if (result.problem && result.problem.titulo) {
-                        msgEl.textContent = `Encontrei produtos para ${result.problem.titulo.toLowerCase()} e itens relacionados para a execução do trabalho.`;
+                        heroMsg = `Encontrei produtos para ${result.problem.titulo.toLowerCase()} e itens relacionados para a execução do trabalho.`;
+                    }
+                    if (problemTip) {
+                        heroMsg = (heroMsg ? heroMsg + '\n\n' : '') + '💡 Dica do Cabral: ' + problemTip;
+                    }
+                    if (heroMsg) {
+                        msgEl.textContent = heroMsg;
                         msgEl.style.display = '';
                     } else {
                         msgEl.style.display = 'none';
@@ -2095,7 +2102,7 @@ function closePromoPopup() {
     }
 
     async function fetchQuickProducts(kind) {
-        const fields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
+        const fields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, dica_cabral, ativo))';
         const query = () => db.from(SUPABASE_PRODUCTS_TABLE).select(fields).eq('visivel', true);
 
         if (kind === 'best') {

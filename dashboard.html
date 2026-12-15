@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="css/dashboard.css?v=57">
+    <link rel="stylesheet" href="css/dashboard.css?v=58">
 </head>
 <body>
     <script>
@@ -1196,6 +1196,12 @@
                         <small style="color:var(--text-muted);font-size:0.75rem;">Texto que o assistente mostra quando identificar este problema. Se vazio, usa a mensagem padrão.</small>
                     </div>
 
+                    <div class="form-group">
+                        <label>Dica do Cabral (opcional)</label>
+                        <textarea id="problemaDicaCabral" rows="2" placeholder="Ex: Disco para porcelanato deve ser usado junto com água."></textarea>
+                        <small style="color:var(--text-muted);font-size:0.75rem;">Dica prática exibida junto ao problema para orientar o cliente.</small>
+                    </div>
+
                     <div class="problema-form-row">
                         <div class="form-group">
                             <label>Ordem</label>
@@ -1232,6 +1238,7 @@
                                     <th style="width:40px;">#</th>
                                     <th>Problema</th>
                                     <th>Palavras-chave</th>
+                                    <th>Dica do Cabral</th>
                                     <th style="width:90px;">Produtos</th>
                                     <th style="width:70px;">Ativo</th>
                                 </tr>
@@ -1868,6 +1875,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="js/supabase-config.js?v=8"></script>
     <script src="js/r2-config.js"></script>
-    <script src="js/dashboard.js?v=106"></script>
+    <script src="js/dashboard.js?v=107"></script>
 </body>
 </html>

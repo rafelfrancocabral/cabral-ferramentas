@@ -10,6 +10,7 @@ create table if not exists public.problemas (
     descricao text,
     palavras_chave text[] not null default '{}',
     mensagem_ia text,
+    dica_cabral text,
     ativo boolean not null default true,
     ordem integer not null default 0,
     created_at timestamptz not null default now()
@@ -57,3 +58,5 @@ on conflict (titulo) do nothing;
 
 -- Migração (se a tabela já existe):
 alter table public.problemas add column if not exists mensagem_ia text;
+
+alter table public.problemas add column if not exists dica_cabral text;

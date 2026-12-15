@@ -6078,6 +6078,7 @@ function renderProblemas() {
         const keywords = Array.isArray(p.palavras_chave) ? p.palavras_chave.join(', ') : String(p.palavras_chave || '');
         const ativo = p.ativo !== false;
         const checked = _problemaSelection.has(p.id);
+        const dica = String(p.dica_cabral || '').trim();
         return `<tr data-id="${p.id}" class="${checked ? 'is-selected' : ''}">
             <td><input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleProblemaSelecionado(${p.id}, this.checked)"></td>
             <td style="color:var(--text-muted);font-size:0.8rem;">${i + 1}</td>
@@ -6086,6 +6087,7 @@ function renderProblemas() {
                 ${p.descricao ? `<div style="color:var(--text-muted);font-size:0.73rem;margin-top:2px;white-space:normal;word-break:break-word;">${escapeHtml4(p.descricao)}</div>` : ''}
             </td>
             <td><span class="problema-keywords" title="${escapeHtml4(keywords)}">${escapeHtml4(keywords || '—')}</span></td>
+            <td style="font-size:0.78rem;color:var(--text-secondary);white-space:normal;word-break:break-word;">${dica ? escapeHtml4(dica) : '<span style="color:var(--text-muted);">—</span>'}</td>
             <td><span class="product-count-badge">${ids.size}</span></td>
             <td>
                 <label class="toggle-switch small">
@@ -6105,6 +6107,7 @@ function resetProblemaForm() {
     set('problemaDescricao', '');
     set('problemaPalavras', '');
     set('problemaMensagemIA', '');
+    set('problemaDicaCabral', '');
     _problemaMsgTouched = false;
     set('problemaOrdem', '0');
     set('problemaProdSearch', '');
@@ -6197,6 +6200,7 @@ window.editProblema = function (id) {
         msgEl.value = gerarMensagemIaProblema(p.titulo || '');
         _problemaMsgTouched = false;
     }
+    document.getElementById('problemaDicaCabral').value = p.dica_cabral || '';
     document.getElementById('problemaOrdem').value = parseInt(p.ordem, 10) || 0;
     document.getElementById('problemaAtivo').checked = p.ativo !== false;
     document.getElementById('problemaFormTitle').textContent = 'Editar Problema';
@@ -6415,6 +6419,7 @@ function initProblemasPage() {
             descricao: document.getElementById('problemaDescricao').value.trim() || null,
             palavras_chave: parseProblemaKeywords(document.getElementById('problemaPalavras').value),
             mensagem_ia: document.getElementById('problemaMensagemIA').value.trim() || null,
+            dica_cabral: document.getElementById('problemaDicaCabral').value.trim() || null,
             ativo: document.getElementById('problemaAtivo').checked,
             ordem: parseInt(document.getElementById('problemaOrdem').value, 10) || 0
         };
@@ -6434,9 +6439,10 @@ function initProblemasPage() {
 
         try {
             let { problemaId, error: saveErr } = await saveProblemaPayload(payload);
-            if (saveErr && /mensagem_ia/i.test(String(saveErr.message || saveErr.details || ''))) {
+            if (saveErr && /mensagem_ia|dica_cabral/i.test(String(saveErr.message || saveErr.details || ''))) {
                 const fallback = { ...payload };
                 delete fallback.mensagem_ia;
+                delete fallback.dica_cabral;
                 ({ problemaId, error: saveErr } = await saveProblemaPayload(fallback));
                 if (!saveErr) showToast('Problema salvo, mas falta rodar o SQL da mensagem_ia no Supabase.');
             }

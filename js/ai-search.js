@@ -175,7 +175,8 @@
                         produtoId: p.id,
                         problemaId: prob.id || null,
                         titulo: prob.titulo || '',
-                        mensagem_ia: prob.mensagem_ia || prob.mensagemIa || ''
+                        mensagem_ia: prob.mensagem_ia || prob.mensagemIa || '',
+                        dica_cabral: prob.dica_cabral || prob.dicaCabral || ''
                     });
                 }
             }
@@ -364,6 +365,7 @@
                 best = {
                     titulo: entry.titulo || '',
                     mensagem_ia: entry.mensagem_ia || '',
+                    dica_cabral: entry.dica_cabral || '',
                     problemaId: entry.problemaId || null
                 };
             }
