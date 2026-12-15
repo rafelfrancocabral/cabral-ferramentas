@@ -9,6 +9,7 @@ create table if not exists public.problemas (
     titulo text not null unique,
     descricao text,
     palavras_chave text[] not null default '{}',
+    mensagem_ia text,
     ativo boolean not null default true,
     ordem integer not null default 0,
     created_at timestamptz not null default now()
@@ -52,3 +53,7 @@ insert into public.problemas (titulo, descricao, palavras_chave) values
     ('Tinta descascando', 'Parede com tinta soltando ou necessidade de repintura.', array['tinta','descascar','pintura','parede','rolo']),
     ('Parafuso não aperta', 'Parafuso espanado ou rosca danificada.', array['parafuso','rosca','espanado','apertar','chave'])
 on conflict (titulo) do nothing;
+
+
+-- Migração (se a tabela já existe):
+alter table public.problemas add column if not exists mensagem_ia text;

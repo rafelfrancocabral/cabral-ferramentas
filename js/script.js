@@ -234,7 +234,7 @@ function buildSearchCacheKey(query) {
 async function ensureCatalogSearchPool() {
     if (_catalogSearchPool) return _catalogSearchPool;
     const PAGE_SIZE = 1000;
-    const fields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(titulo, descricao, palavras_chave, ativo))';
+    const fields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
     let all = [];
     let from = 0;
     while (true) {
@@ -474,11 +474,20 @@ function performAiSearch(terms, category) {
     addAiMsg('Buscando no catálogo...');
     setTimeout(async () => {
         try {
-            const { products, matchedQuery, total } = await aiProgressiveSearch(query, category);
+            const { products, matchedQuery, total, problem } = await aiProgressiveSearch(query, category);
             logAiSearch(query, category, matchedQuery, total);
             if (products.length > 0) {
                 let text;
-                if (matchedQuery === query) {
+                const problemMsg = problem && (problem.mensagem_ia || problem.mensagemIa || '').trim();
+                if (problemMsg) {
+                    text = escapeHtml(problemMsg);
+                    if (total > 0) {
+                        text += `<br><small style="color:var(--text-muted);">Encontrei ${total} produto(s) relacionado(s).</small>`;
+                    }
+                } else if (problem && problem.titulo) {
+                    text = `Encontrei produtos para <strong>${escapeHtml(problem.titulo.toLowerCase())}</strong> e itens relacionados para a execução do trabalho.`;
+                    text += `<br><small style="color:var(--text-muted);">${total} produto(s) encontrado(s).</small>`;
+                } else if (matchedQuery === query) {
                     text = `Encontrei <strong>${total}</strong> produto(s) para "<strong>${escapeHtml(query)}</strong>".`;
                 } else {
                     text = `Não achei resultado exato para "<strong>${escapeHtml(query)}</strong>".<br>Encontrei <strong>${total}</strong> opção(ões) para "<strong>${escapeHtml(matchedQuery)}</strong>".`;
@@ -511,12 +520,13 @@ async function aiProgressiveSearch(query, category, limit) {
     limit = limit || AI_RESULT_LIMIT;
     const index = await getAiIndex();
     const keywords = AiSearch.extractKeywords(query);
-    if (keywords.length === 0) return { products: [], matchedQuery: query, total: 0 };
+    if (keywords.length === 0) return { products: [], matchedQuery: query, total: 0, problem: null };
 
     const full = await searchCatalog(query, category, limit);
     if (full.length > 0) {
         const total = limit === AI_RESULT_LIMIT ? AiSearch.searchIndex(index, query, category, index.products.length).length : full.length;
-        return { products: full, matchedQuery: query, total };
+        const problem = (typeof AiSearch.matchProblem === 'function') ? AiSearch.matchProblem(index, query, full) : null;
+        return { products: full, matchedQuery: query, total, problem };
     }
 
     // Relaxa: remove os termos mais raros primeiro, mantendo os mais comuns
@@ -526,10 +536,11 @@ async function aiProgressiveSearch(query, category, limit) {
         const res = await searchCatalog(relaxed, category, limit);
         if (res.length > 0) {
             const total = limit === AI_RESULT_LIMIT ? AiSearch.searchIndex(index, relaxed, category, index.products.length).length : res.length;
-            return { products: res, matchedQuery: relaxed, total };
+            const problem = (typeof AiSearch.matchProblem === 'function') ? AiSearch.matchProblem(index, relaxed, res) : null;
+            return { products: res, matchedQuery: relaxed, total, problem };
         }
     }
-    return { products: [], matchedQuery: query, total: 0 };
+    return { products: [], matchedQuery: query, total: 0, problem: null };
 }
 
 function escapeHtml(s) {
@@ -818,7 +829,7 @@ async function fetchAllTagRows(buildQuery) {
 }
 
 async function fetchTagProducts(tag) {
-    const fields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(titulo, descricao, palavras_chave, ativo))';
+    const fields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
     const base = () => db.from(SUPABASE_PRODUCTS_TABLE).select(fields).eq('visivel', true);
 
     const byKeyword = await fetchAllTagRows(() =>
@@ -2067,7 +2078,7 @@ function closePromoPopup() {
     }
 
     async function fetchQuickProducts(kind) {
-        const fields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(titulo, descricao, palavras_chave, ativo))';
+        const fields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
         const query = () => db.from(SUPABASE_PRODUCTS_TABLE).select(fields).eq('visivel', true);
 
         if (kind === 'best') {

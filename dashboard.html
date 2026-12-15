@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="css/dashboard.css?v=55">
+    <link rel="stylesheet" href="css/dashboard.css?v=56">
 </head>
 <body>
     <script>
@@ -1190,6 +1190,12 @@
                         <small style="color:var(--text-muted);font-size:0.75rem;">Termos que o cliente pode digitar. Ex.: “não fura”, “parede difícil”.</small>
                     </div>
 
+                    <div class="form-group">
+                        <label>Mensagem da IA (opcional)</label>
+                        <textarea id="problemaMensagemIA" rows="2" placeholder="Ex: Aqui estão produtos para remover ferrugem de portão e produtos relacionados para a execução do trabalho."></textarea>
+                        <small style="color:var(--text-muted);font-size:0.75rem;">Texto que o assistente mostra quando identificar este problema. Se vazio, usa a mensagem padrão.</small>
+                    </div>
+
                     <div class="problema-form-row">
                         <div class="form-group">
                             <label>Ordem</label>
@@ -1862,6 +1868,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="js/supabase-config.js?v=8"></script>
     <script src="js/r2-config.js"></script>
-    <script src="js/dashboard.js?v=103"></script>
+    <script src="js/dashboard.js?v=104"></script>
 </body>
 </html>

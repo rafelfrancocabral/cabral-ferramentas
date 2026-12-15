@@ -6096,6 +6096,7 @@ function resetProblemaForm() {
     set('problemaTitulo', '');
     set('problemaDescricao', '');
     set('problemaPalavras', '');
+    set('problemaMensagemIA', '');
     set('problemaOrdem', '0');
     set('problemaProdSearch', '');
     const ativo = document.getElementById('problemaAtivo');
@@ -6178,6 +6179,7 @@ window.editProblema = function (id) {
     document.getElementById('problemaTitulo').value = p.titulo || '';
     document.getElementById('problemaDescricao').value = p.descricao || '';
     document.getElementById('problemaPalavras').value = (Array.isArray(p.palavras_chave) ? p.palavras_chave : []).join(', ');
+    document.getElementById('problemaMensagemIA').value = p.mensagem_ia || '';
     document.getElementById('problemaOrdem').value = parseInt(p.ordem, 10) || 0;
     document.getElementById('problemaAtivo').checked = p.ativo !== false;
     document.getElementById('problemaFormTitle').textContent = 'Editar Problema';
@@ -6384,6 +6386,7 @@ function initProblemasPage() {
             titulo,
             descricao: document.getElementById('problemaDescricao').value.trim() || null,
             palavras_chave: parseProblemaKeywords(document.getElementById('problemaPalavras').value),
+            mensagem_ia: document.getElementById('problemaMensagemIA').value.trim() || null,
             ativo: document.getElementById('problemaAtivo').checked,
             ordem: parseInt(document.getElementById('problemaOrdem').value, 10) || 0
         };
@@ -6391,18 +6394,26 @@ function initProblemasPage() {
         const id = parseInt(document.getElementById('problemaId').value, 10);
         const btn = document.getElementById('problemaSubmitBtn');
         if (btn) btn.disabled = true;
-        try {
-            let problemaId = id;
-            if (problemaId) {
-                const { error } = await adminDb(SUPABASE_PROBLEMS_TABLE).update(payload).eq('id', problemaId);
-                if (error) throw error;
-            } else {
-                const { data, error } = await adminDb(SUPABASE_PROBLEMS_TABLE).insert(payload);
-                if (error) throw error;
-                const inserted = Array.isArray(data) ? data[0] : data;
-                problemaId = parseInt(inserted?.id, 10);
-                if (!problemaId) throw new Error('Não foi possível obter o ID do problema');
+        async function saveProblemaPayload(tablePayload) {
+            if (id) {
+                const { error } = await adminDb(SUPABASE_PROBLEMS_TABLE).update(tablePayload).eq('id', id);
+                return { problemaId: id, error };
             }
+            const { data, error } = await adminDb(SUPABASE_PROBLEMS_TABLE).insert(tablePayload);
+            const inserted = Array.isArray(data) ? data[0] : data;
+            return { problemaId: parseInt(inserted?.id, 10), error };
+        }
+
+        try {
+            let { problemaId, error: saveErr } = await saveProblemaPayload(payload);
+            if (saveErr && /mensagem_ia/i.test(String(saveErr.message || saveErr.details || ''))) {
+                const fallback = { ...payload };
+                delete fallback.mensagem_ia;
+                ({ problemaId, error: saveErr } = await saveProblemaPayload(fallback));
+                if (!saveErr) showToast('Problema salvo, mas falta rodar o SQL da mensagem_ia no Supabase.');
+            }
+            if (saveErr) throw saveErr;
+            if (!problemaId) throw new Error('Não foi possível obter o ID do problema');
 
             const { error: errDel } = await adminDb(SUPABASE_PRODUCT_PROBLEMS_TABLE)
                 .delete().eq('problema_id', problemaId);

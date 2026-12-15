@@ -169,7 +169,14 @@
                 }
                 if (prob.titulo) {
                     const phrase = normalize(prob.titulo).replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim();
-                    if (phrase.length >= 5) problemPhrases.push({ text: phrase, id: p.id });
+                    if (phrase.length >= 5) problemPhrases.push({
+                        text: phrase,
+                        id: p.id,
+                        produtoId: p.id,
+                        problemaId: prob.id || null,
+                        titulo: prob.titulo || '',
+                        mensagem_ia: prob.mensagem_ia || prob.mensagemIa || ''
+                    });
                 }
             }
         }
@@ -242,7 +249,9 @@
         const queryNorm = normalize(query).replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim();
         const queryWords = queryNorm.split(/\s+/).filter(w => w.length >= 3 && !STOP_WORDS.includes(w));
         if (Array.isArray(problemPhrases) && queryWords.length) {
-            for (const { text, id } of problemPhrases) {
+            for (const entry of problemPhrases) {
+                const text = entry.text;
+                const id = entry.produtoId || entry.id;
                 const words = text.split(/\s+/).filter(w => w.length >= 3 && !STOP_WORDS.includes(w));
                 if (!words.length) continue;
                 const exact = queryNorm.includes(text);
@@ -299,6 +308,69 @@
         return m ? m.size : 0;
     }
 
+    function matchProblem(index, query, matchedProducts) {
+        const phrases = (index && index.problemPhrases) || [];
+        if (!phrases.length) return null;
+        const queryNorm = normalize(query).replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+        const rawQueryWords = queryNorm.split(/\s+/).filter(w => w.length >= 2 && !STOP_WORDS.includes(w));
+        if (!rawQueryWords.length) return null;
+
+        // Expand query words with stems/synonyms so "pintura" matches "pintar"
+        const qSet = new Set();
+        for (const w of rawQueryWords) {
+            const sw = stemWord(w);
+            qSet.add(sw);
+            qSet.add(w);
+            for (const syn of (SYNONYMS[sw] || SYNONYMS[w] || [])) qSet.add(stemWord(normalize(syn)));
+        }
+
+        const matchedIds = new Set((matchedProducts || []).map(p => p && p.id).filter(Boolean));
+        let best = null;
+        let bestScore = 0;
+
+        for (const entry of phrases) {
+            const phraseNorm = normalize(entry.text || '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+            const words = phraseNorm.split(/\s+/).filter(w => w.length >= 3 && !STOP_WORDS.includes(w));
+            if (!words.length) continue;
+            const exact = queryNorm.includes(phraseNorm);
+            const covered = words.every(w => {
+                const sw = stemWord(w);
+                if (qSet.has(sw) || qSet.has(w)) return true;
+                for (const syn of (SYNONYMS[sw] || SYNONYMS[w] || [])) {
+                    const ss = stemWord(normalize(syn));
+                    if (qSet.has(ss)) return true;
+                }
+                return false;
+            });
+            const overlap = words.filter(w => {
+                const sw = stemWord(w);
+                if (qSet.has(sw) || qSet.has(w)) return true;
+                for (const syn of (SYNONYMS[sw] || SYNONYMS[w] || [])) {
+                    const ss = stemWord(normalize(syn));
+                    if (qSet.has(ss)) return true;
+                }
+                return false;
+            }).length;
+
+            if (!exact && !covered && overlap < Math.min(2, words.length)) continue;
+
+            let score = exact ? 12 : (covered ? 8 : overlap * 2);
+            const pid = entry.produtoId || entry.id;
+            if (matchedIds.has(pid)) score += 3;
+            if (entry.mensagem_ia) score += 1;
+
+            if (score > bestScore) {
+                bestScore = score;
+                best = {
+                    titulo: entry.titulo || '',
+                    mensagem_ia: entry.mensagem_ia || '',
+                    problemaId: entry.problemaId || null
+                };
+            }
+        }
+        return best;
+    }
+
     const AiSearch = {
         normalize,
         stemWord,
@@ -307,6 +379,7 @@
         extractKeywords,
         buildSearchIndex,
         searchIndex,
+        matchProblem,
         termFrequency,
         SYNONYMS,
         STOP_WORDS
