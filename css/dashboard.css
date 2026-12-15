@@ -5317,10 +5317,9 @@ button { cursor: pointer; }
     flex-wrap: wrap;
 }
 
-.problemas-toolbar .btn-secondary-sm:disabled,
-.problemas-toolbar .btn-danger-sm:disabled {
+.problemas-toolbar .btn-secondary-sm.is-disabled,
+.problemas-toolbar .btn-danger-sm.is-disabled {
     opacity: 0.45;
-    cursor: not-allowed;
 }
 
 #problemasTable th:first-child,

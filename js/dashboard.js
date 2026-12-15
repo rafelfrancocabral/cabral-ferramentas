@@ -6010,8 +6010,16 @@ function updateProblemasToolbar() {
 
     const editBtn = document.getElementById('problemaEditSelectedBtn');
     const removeBtn = document.getElementById('problemaRemoveSelectedBtn');
-    if (editBtn) editBtn.disabled = count !== 1;
-    if (removeBtn) removeBtn.disabled = count === 0;
+    if (editBtn) {
+        editBtn.disabled = false;
+        editBtn.classList.toggle('is-disabled', count !== 1);
+        editBtn.title = count === 1 ? 'Editar problema selecionado' : 'Marque 1 problema para editar';
+    }
+    if (removeBtn) {
+        removeBtn.disabled = false;
+        removeBtn.classList.toggle('is-disabled', count === 0);
+        removeBtn.title = count > 0 ? 'Remover problemas selecionados' : 'Marque um ou mais problemas para remover';
+    }
 
     const all = document.getElementById('problemasSelectAll');
     if (all) {
