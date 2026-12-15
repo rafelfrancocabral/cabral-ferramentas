@@ -214,7 +214,7 @@ function normalize(s) {
 const AI_RESULT_LIMIT = 8;
 const AI_CATALOG_LIMIT = 2000;
 const AI_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-const AI_LOCAL_CACHE_KEY = 'cabral_ai_search_v4';
+const AI_LOCAL_CACHE_KEY = 'cabral_ai_search_v5';
 
 let _catalogSearchPool = null;
 let _aiIndex = null;
@@ -228,7 +228,7 @@ async function getAiIndex() {
 }
 
 function buildSearchCacheKey(query) {
-    return 'v4:' + AiSearch.normalize(query);
+    return 'v5:' + AiSearch.normalize(query);
 }
 
 async function ensureCatalogSearchPool() {
