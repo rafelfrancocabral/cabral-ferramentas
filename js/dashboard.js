@@ -6159,7 +6159,7 @@ function addProblemaProduto(id) {
     if (!prodId || _selectedProblemaProdutos.includes(prodId)) return;
     _selectedProblemaProdutos.push(prodId);
     const input = document.getElementById('problemaProdSearch');
-    if (input) { input.value = ''; }
+    if (input) { input.value = ''; input.focus(); }
     const box = document.getElementById('problemaProdResults');
     if (box) { box.innerHTML = ''; box.classList.remove('is-open'); }
     renderSelectedProblemaProdutos();
