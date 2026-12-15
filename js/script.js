@@ -269,8 +269,8 @@ async function ensureCatalogSearchPool() {
         if (data.length < PAGE_SIZE) break;
         from += PAGE_SIZE;
     }
-    _catalogSearchPool = all;
-    return _catalogSearchPool;
+    if (all.length > 0) _catalogSearchPool = all;
+    return all;
 }
 
 // ---- Cache híbrido (localStorage + Supabase) ----
@@ -487,6 +487,25 @@ function logAiSearch(termo, categoria, resultado, total) {
     }
 }
 
+let _activeProblemTip = '';
+
+function setActiveProblemTip(tip) {
+    _activeProblemTip = String(tip || '').trim();
+    renderActiveProblemTip();
+}
+
+function renderActiveProblemTip() {
+    const el = document.getElementById('activeProblemTip');
+    if (!el) return;
+    if (_activeProblemTip) {
+        el.innerHTML = `<span class="active-problem-tip-icon">💡</span><div><strong>Dica do Cabral</strong><p>${escapeHtml(_activeProblemTip)}</p></div>`;
+        el.style.display = '';
+    } else {
+        el.innerHTML = '';
+        el.style.display = 'none';
+    }
+}
+
 function performAiSearch(terms, category) {
     const query = terms.join(' ');
     _aiLastSearch = { query, category };
@@ -518,15 +537,12 @@ function performAiSearch(terms, category) {
                     const text1 = problemMsg
                         ? escapeHtml(problemMsg)
                         : `Aqui estão os produtos principais para <strong>${escapeHtml(titulo)}</strong>.`;
-                    const count1 = principais.length || ordered.length;
-                    const msg = addAiMsg(text1 + `<br><small style="color:var(--text-muted);">${count1} produto(s) principal(is).</small>`);
-
-                    if (complementares.length > 0) {
-                        addAiMsg(`Aqui estão os produtos complementares para realizar essa tarefa.<br><small style="color:var(--text-muted);">${complementares.length} produto(s) complementar(es).</small>`);
-                    }
+                    let msgHtml = text1;
                     if (problemTip) {
-                        addAiMsg(`<span style="display:inline-block;padding:8px 10px;background:rgba(212,175,55,0.10);border:1px solid rgba(212,175,55,0.25);border-radius:8px;color:inherit;"><strong>💡 Dica do Cabral:</strong> ${escapeHtml(problemTip)}</span>`);
+                        msgHtml += `<br><br><span style="display:inline-block;padding:8px 10px;background:rgba(212,175,55,0.10);border:1px solid rgba(212,175,55,0.25);border-radius:8px;color:inherit;"><strong>💡 Dica do Cabral:</strong> ${escapeHtml(problemTip)}</span>`;
                     }
+                    const msg = addAiMsg(msgHtml);
+                    setActiveProblemTip(problemTip);
 
                     appendAiCatalogButton(msg, '<i class="fas fa-th-large"></i> Ver todos no catálogo', async () => {
                         window.scrollToProduct();
@@ -568,6 +584,7 @@ function performAiSearch(terms, category) {
                         text += `<br><br><span style="display:inline-block;padding:8px 10px;background:rgba(212,175,55,0.10);border:1px solid rgba(212,175,55,0.25);border-radius:8px;color:inherit;"><strong>💡 Dica do Cabral:</strong> ${escapeHtml(problemTip)}</span>`;
                     }
                     const msg = addAiMsg(text);
+                    setActiveProblemTip(problemTip);
                     appendAiCatalogButton(msg, '<i class="fas fa-th-large"></i> Ver todos no catálogo', async () => {
                         window.scrollToProduct();
                         try {
@@ -582,6 +599,7 @@ function performAiSearch(terms, category) {
                     });
                 }
             } else {
+                setActiveProblemTip('');
                 const msg = addAiMsg(`Não encontrei nada para "<strong>${escapeHtml(query)}</strong>" no catálogo.<br><br>Você pode reformular a busca com outros termos, ou navegar pelo catálogo completo abaixo.`);
                 appendAiCatalogButton(msg, '<i class="fas fa-th-large"></i> Ver catálogo completo', () => window.scrollToProduct());
             }
@@ -2105,6 +2123,7 @@ function closePromoPopup() {
                     if (problemTip) heroMsg = (heroMsg ? heroMsg + '\n\n' : '') + '💡 Dica do Cabral: ' + problemTip;
                     if (heroMsg) { msgEl.textContent = heroMsg; msgEl.style.display = ''; }
                     else { msgEl.style.display = 'none'; msgEl.textContent = ''; }
+                    setActiveProblemTip(problemTip);
                 }
                 grid.innerHTML = products.map(productCard).join('');
                 seeAllBtn.style.display = '';
