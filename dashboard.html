@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="css/dashboard.css?v=52">
+    <link rel="stylesheet" href="css/dashboard.css?v=53">
 </head>
 <body>
     <script>
@@ -1215,24 +1215,33 @@
                     </div>
                 </form>
 
-                <div class="table-container">
-                    <table class="data-table" id="problemasTable">
-                        <thead>
-                            <tr>
-                                <th style="width:50px;">#</th>
-                                <th>Problema</th>
-                                <th>Palavras-chave</th>
-                                <th style="width:90px;">Produtos</th>
-                                <th style="width:70px;">Ativo</th>
-                                <th style="width:110px;">Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody id="problemasTableBody"></tbody>
-                    </table>
-                    <div class="table-empty" id="problemasEmpty" style="display:none;">
-                        <i class="fas fa-circle-question"></i>
-                        <p>Nenhum problema cadastrado</p>
-                        <span>Cadastre um problema e vincule os produtos que o resolvem.</span>
+                <div class="problemas-list-wrap">
+                    <div class="problemas-toolbar">
+                        <span class="problemas-toolbar-count" id="problemasSelectionCount">0 selecionado(s)</span>
+                        <div class="problemas-toolbar-actions">
+                            <button type="button" class="btn-secondary-sm" id="problemaEditSelectedBtn" disabled><i class="fas fa-pen"></i> Editar</button>
+                            <button type="button" class="btn-danger-sm" id="problemaRemoveSelectedBtn" disabled><i class="fas fa-trash"></i> Remover</button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="problemasTable">
+                            <thead>
+                                <tr>
+                                    <th style="width:44px;"><input type="checkbox" id="problemasSelectAll" onchange="toggleTodosProblemas(this.checked)" title="Selecionar todos"></th>
+                                    <th style="width:40px;">#</th>
+                                    <th>Problema</th>
+                                    <th>Palavras-chave</th>
+                                    <th style="width:90px;">Produtos</th>
+                                    <th style="width:70px;">Ativo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="problemasTableBody"></tbody>
+                        </table>
+                        <div class="table-empty" id="problemasEmpty" style="display:none;">
+                            <i class="fas fa-circle-question"></i>
+                            <p>Nenhum problema cadastrado</p>
+                            <span>Cadastre um problema e vincule os produtos que o resolvem.</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1858,6 +1867,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="js/supabase-config.js?v=8"></script>
     <script src="js/r2-config.js"></script>
-    <script src="js/dashboard.js?v=99"></script>
+    <script src="js/dashboard.js?v=100"></script>
 </body>
 </html>

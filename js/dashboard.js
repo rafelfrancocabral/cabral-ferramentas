@@ -5911,6 +5911,7 @@ let _problemaLinks = new Map();       // problema_id -> Set(produto_id)
 let _produtoProblemas = new Map();    // produto_id -> Set(problema_id)
 let _problemaProdutosCatalog = [];    // { id, codigo, nome }
 let _selectedProblemaProdutos = [];
+const _problemaSelection = new Set();
 
 const SEED_PROBLEMA_TITULOS = [
     'Furadeira não fura concreto',
@@ -5937,17 +5938,27 @@ function parseProblemaKeywords(value) {
         .slice(0, 30);
 }
 
-async function loadProblemaProdutosCatalog() {
-    if (_problemaProdutosCatalog.length) return _problemaProdutosCatalog;
+async function loadProblemaProdutosCatalog(force) {
+    if (_problemaProdutosCatalog.length && !force) return _problemaProdutosCatalog;
+    const PAGE_SIZE = 1000;
+    let all = [];
+    let from = 0;
     try {
-        const { data, error } = await adminDb(SUPABASE_PRODUCTS_TABLE)
-            .select('id, codigo, nome')
-            .order('nome', { ascending: true });
-        if (error) { console.error('Erro ao carregar produtos para problemas:', error); return []; }
-        _problemaProdutosCatalog = data || [];
+        while (true) {
+            const { data, error } = await adminDb(SUPABASE_PRODUCTS_TABLE)
+                .select('id, codigo, nome')
+                .order('nome', { ascending: true })
+                .range(from, from + PAGE_SIZE - 1);
+            if (error) { console.error('Erro ao carregar produtos para problemas:', error); break; }
+            if (!data || data.length === 0) break;
+            all = all.concat(data);
+            if (data.length < PAGE_SIZE) break;
+            from += PAGE_SIZE;
+        }
+        _problemaProdutosCatalog = all;
     } catch (e) {
         console.error('Erro ao carregar produtos para problemas:', e);
-        _problemaProdutosCatalog = [];
+        _problemaProdutosCatalog = all;
     }
     return _problemaProdutosCatalog;
 }
@@ -5992,16 +6003,55 @@ async function loadProblemas(force) {
     return _problemasCache;
 }
 
+function updateProblemasToolbar() {
+    const count = _problemaSelection.size;
+    const label = document.getElementById('problemasSelectionCount');
+    if (label) label.textContent = count + ' selecionado(s)';
+
+    const editBtn = document.getElementById('problemaEditSelectedBtn');
+    const removeBtn = document.getElementById('problemaRemoveSelectedBtn');
+    if (editBtn) editBtn.disabled = count !== 1;
+    if (removeBtn) removeBtn.disabled = count === 0;
+
+    const all = document.getElementById('problemasSelectAll');
+    if (all) {
+        const total = _problemasCache.length;
+        all.checked = total > 0 && count === total;
+        all.indeterminate = count > 0 && count < total;
+    }
+}
+
+window.toggleProblemaSelecionado = function (id, checked) {
+    const num = parseInt(id, 10);
+    if (checked) _problemaSelection.add(num); else _problemaSelection.delete(num);
+    const row = document.querySelector(`#problemasTableBody tr[data-id="${num}"]`);
+    if (row) row.classList.toggle('is-selected', checked);
+    updateProblemasToolbar();
+};
+
+window.toggleTodosProblemas = function (checked) {
+    _problemaSelection.clear();
+    if (checked) _problemasCache.forEach(p => _problemaSelection.add(p.id));
+    renderProblemas();
+};
+
 function renderProblemas() {
     const tbody = document.getElementById('problemasTableBody');
     const empty = document.getElementById('problemasEmpty');
     const table = document.getElementById('problemasTable');
     if (!tbody) return;
 
+    // drop selection ids that no longer exist
+    const existing = new Set(_problemasCache.map(p => p.id));
+    for (const id of Array.from(_problemaSelection)) {
+        if (!existing.has(id)) _problemaSelection.delete(id);
+    }
+
     if (!_problemasCache.length) {
         tbody.innerHTML = '';
         if (table) table.style.display = 'none';
         if (empty) empty.style.display = '';
+        updateProblemasToolbar();
         return;
     }
     if (table) table.style.display = '';
@@ -6011,7 +6061,9 @@ function renderProblemas() {
         const ids = _problemaLinks.get(p.id) || new Set();
         const keywords = Array.isArray(p.palavras_chave) ? p.palavras_chave.join(', ') : String(p.palavras_chave || '');
         const ativo = p.ativo !== false;
-        return `<tr data-id="${p.id}">
+        const checked = _problemaSelection.has(p.id);
+        return `<tr data-id="${p.id}" class="${checked ? 'is-selected' : ''}">
+            <td><input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleProblemaSelecionado(${p.id}, this.checked)"></td>
             <td style="color:var(--text-muted);font-size:0.8rem;">${i + 1}</td>
             <td>
                 <strong style="font-size:0.84rem;">${escapeHtml4(p.titulo || '—')}</strong>
@@ -6025,14 +6077,9 @@ function renderProblemas() {
                     <span class="toggle-slider"></span>
                 </label>
             </td>
-            <td>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <button type="button" class="btn-secondary-sm" onclick="editProblema(${p.id})"><i class="fas fa-pen"></i> Editar</button>
-                    <button type="button" class="btn-danger-sm" onclick="deleteProblema(${p.id})"><i class="fas fa-trash"></i> Remover</button>
-                </div>
-            </td>
         </tr>`;
     }).join('');
+    updateProblemasToolbar();
 }
 
 function resetProblemaForm() {
@@ -6156,12 +6203,44 @@ window.deleteProblema = async function (id) {
         if (error) throw error;
         _problemasCache = _problemasCache.filter(x => x.id !== id);
         _problemaLinks.delete(id);
+        _problemaSelection.delete(id);
         renderProblemas();
         showToast('Problema excluído');
     } catch (e) {
         showToast('Erro ao excluir: ' + profErrorMessage(e));
     }
 };
+
+async function removerProblemasSelecionados() {
+    const ids = Array.from(_problemaSelection);
+    if (!ids.length) { showToast('Selecione pelo menos um problema'); return; }
+    const msg = ids.length === 1
+        ? `Excluir o problema selecionado?`
+        : `Excluir ${ids.length} problemas selecionados?`;
+    if (!confirm(msg)) return;
+
+    try {
+        const { error: errLinks } = await adminDb(SUPABASE_PRODUCT_PROBLEMS_TABLE)
+            .delete().in('problema_id', ids);
+        if (errLinks) throw errLinks;
+        const { error } = await adminDb(SUPABASE_PROBLEMS_TABLE)
+            .delete().in('id', ids);
+        if (error) throw error;
+
+        _problemasCache = _problemasCache.filter(x => !_problemaSelection.has(x.id));
+        ids.forEach(id => { _problemaLinks.delete(id); _problemaSelection.delete(id); });
+        renderProblemas();
+        showToast(ids.length === 1 ? 'Problema excluído' : `${ids.length} problemas excluídos`);
+    } catch (e) {
+        showToast('Erro ao excluir: ' + profErrorMessage(e));
+    }
+}
+
+function editarProblemaSelecionado() {
+    const ids = Array.from(_problemaSelection);
+    if (ids.length !== 1) { showToast('Selecione apenas 1 problema para editar'); return; }
+    editProblema(ids[0]);
+}
 
 async function renderProdutoProblemasReadonly(produtoId) {
     const group = document.getElementById('prodProblemasGroup');
@@ -6257,6 +6336,8 @@ function initProblemasPage() {
 
     document.getElementById('problemaCancelBtn')?.addEventListener('click', resetProblemaForm);
     document.getElementById('problemaLimparExemplosBtn')?.addEventListener('click', abrirModalLimparExemplos);
+    document.getElementById('problemaEditSelectedBtn')?.addEventListener('click', editarProblemaSelecionado);
+    document.getElementById('problemaRemoveSelectedBtn')?.addEventListener('click', removerProblemasSelecionados);
 
     document.getElementById('limparExemplosClose')?.addEventListener('click', fecharModalLimparExemplos);
     document.getElementById('limparExemplosCancel')?.addEventListener('click', fecharModalLimparExemplos);

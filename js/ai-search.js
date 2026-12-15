@@ -134,11 +134,16 @@
                 [(p.palavraschave || p.palavrasChave || []).join(' '), 4],
                 [p.subcategoria, 3],
                 [p.marca, 3],
-                [p.categoria, 2]
+                [p.categoria, 2],
+                [p.codigo, 6]
             ];
             for (const [txt, w] of fields) {
                 if (!txt) continue;
                 for (const tok of tokenizeField(txt)) addToken(tok, p.id, w);
+            }
+            if (p.codigo) {
+                const codeNorm = normalize(String(p.codigo)).replace(/[^a-z0-9]/g, '');
+                if (codeNorm) addToken(codeNorm, p.id, 6);
             }
             if (p.marca) {
                 const bp = normalize(p.marca).replace(/[^a-z0-9]/g, '');
