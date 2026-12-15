@@ -5458,6 +5458,17 @@ ul { list-style: none; }
     color: #0b7a4f;
 }
 
+.qx-results-msg {
+    margin: 0 0 10px;
+    padding: 10px 12px;
+    background: #f3faf6;
+    border: 1px solid #d8ece2;
+    border-radius: 10px;
+    color: #1f5f45;
+    font-size: 0.8rem;
+    line-height: 1.45;
+}
+
 .qx-results-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

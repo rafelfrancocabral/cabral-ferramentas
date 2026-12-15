@@ -1928,6 +1928,7 @@ function closePromoPopup() {
     const panel = document.getElementById('heroAiResults');
     const grid = document.getElementById('heroAiResultsGrid');
     const titleEl = document.getElementById('heroAiResultsTitle');
+    const msgEl = document.getElementById('heroAiResultsMsg');
     const closeBtn = document.getElementById('heroAiResultsClose');
     const seeAllBtn = document.getElementById('heroAiSeeAll');
     const chatBtn = document.getElementById('heroAiChat');
@@ -1963,6 +1964,7 @@ function closePromoPopup() {
         if (!query) { input.focus(); return; }
         lastQuery = query;
         titleEl.innerHTML = 'Buscando por &ldquo;' + escapeHtml(query) + '&rdquo;...';
+        if (msgEl) { msgEl.style.display = 'none'; msgEl.textContent = ''; }
         grid.innerHTML = '<div class="qx-results-loading"><i class="fas fa-spinner fa-spin"></i> Buscando no catálogo...</div>';
         seeAllBtn.style.display = 'none';
         openPanel();
@@ -1974,16 +1976,31 @@ function closePromoPopup() {
                     ? ` <small>resultados para &ldquo;${escapeHtml(result.matchedQuery)}&rdquo;</small>`
                     : '';
                 titleEl.innerHTML = `<strong>${result.total || products.length}</strong> resultado(s) para &ldquo;${escapeHtml(query)}&rdquo;${matched}`;
+                if (msgEl) {
+                    const problemMsg = result.problem && (result.problem.mensagem_ia || result.problem.mensagemIa || '').trim();
+                    if (problemMsg) {
+                        msgEl.textContent = problemMsg;
+                        msgEl.style.display = '';
+                    } else if (result.problem && result.problem.titulo) {
+                        msgEl.textContent = `Encontrei produtos para ${result.problem.titulo.toLowerCase()} e itens relacionados para a execução do trabalho.`;
+                        msgEl.style.display = '';
+                    } else {
+                        msgEl.style.display = 'none';
+                        msgEl.textContent = '';
+                    }
+                }
                 grid.innerHTML = products.map(productCard).join('');
                 seeAllBtn.style.display = '';
             } else {
                 titleEl.innerHTML = 'Nenhum resultado para &ldquo;' + escapeHtml(query) + '&rdquo;';
+                if (msgEl) { msgEl.style.display = 'none'; msgEl.textContent = ''; }
                 grid.innerHTML = '<div class="qx-results-empty"><i class="fas fa-box-open"></i><p>Tente outro nome, marca ou uso do produto.</p></div>';
                 seeAllBtn.style.display = 'none';
             }
         } catch (e) {
             console.error('Erro na busca do hero:', e);
             titleEl.textContent = 'Não foi possível buscar agora';
+            if (msgEl) { msgEl.style.display = 'none'; msgEl.textContent = ''; }
             grid.innerHTML = '<div class="qx-results-empty"><i class="fas fa-triangle-exclamation"></i><p>Tente novamente em instantes.</p></div>';
             seeAllBtn.style.display = 'none';
         }
