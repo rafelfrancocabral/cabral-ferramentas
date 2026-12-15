@@ -960,6 +960,38 @@ button { cursor: pointer; }
     color: var(--bg-primary);
 }
 
+.btn-danger-sm {
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    background: rgba(255, 71, 87, 0.1);
+    border: 1px solid rgba(255, 71, 87, 0.25);
+    color: #ff6b7a;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: var(--transition);
+}
+
+.btn-danger-sm:hover {
+    background: #ff4757;
+    color: #fff;
+}
+
+.btn-danger-sm:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.data-table .btn-secondary-sm,
+.data-table .btn-danger-sm {
+    padding: 6px 10px;
+    font-size: 0.75rem;
+    border-radius: 8px;
+}
+
 /* ===========================
    Data Table
    =========================== */

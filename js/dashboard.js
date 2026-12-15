@@ -5912,6 +5912,15 @@ let _produtoProblemas = new Map();    // produto_id -> Set(problema_id)
 let _problemaProdutosCatalog = [];    // { id, codigo, nome }
 let _selectedProblemaProdutos = [];
 
+const SEED_PROBLEMA_TITULOS = [
+    'Furadeira não fura concreto',
+    'Tomada não funciona',
+    'Porta range ou fecha difícil',
+    'Pneu de carrinho furado',
+    'Tinta descascando',
+    'Parafuso não aperta'
+];
+
 function getProblemas() {
     return _problemasCache;
 }
@@ -6017,9 +6026,9 @@ function renderProblemas() {
                 </label>
             </td>
             <td>
-                <div style="display:flex;gap:6px;">
-                    <button class="action-btn edit-btn" onclick="editProblema(${p.id})" title="Editar"><i class="fas fa-pen"></i></button>
-                    <button class="action-btn delete-btn" onclick="deleteProblema(${p.id})" title="Excluir"><i class="fas fa-trash"></i></button>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" class="btn-secondary-sm" onclick="editProblema(${p.id})"><i class="fas fa-pen"></i> Editar</button>
+                    <button type="button" class="btn-danger-sm" onclick="deleteProblema(${p.id})"><i class="fas fa-trash"></i> Remover</button>
                 </div>
             </td>
         </tr>`;
@@ -6170,11 +6179,46 @@ async function renderProdutoProblemasReadonly(produtoId) {
     chips.innerHTML = list.map(p => `<span class="problema-chip">${escapeHtml4(p.titulo || '')}</span>`).join('');
 }
 
+async function limparProblemasExemplo() {
+    if (!confirm('Remover os problemas de exemplo? Problemas criados por você serão mantidos.')) return;
+
+    const btn = document.getElementById('problemaLimparExemplosBtn');
+    if (btn) btn.disabled = true;
+    try {
+        const { data, error } = await adminDb(SUPABASE_PROBLEMS_TABLE).select('id, titulo');
+        if (error) throw error;
+
+        const alvo = (data || []).filter(p => SEED_PROBLEMA_TITULOS.includes(String(p.titulo || '').trim()));
+        if (!alvo.length) {
+            showToast('Nenhum problema de exemplo encontrado');
+            return;
+        }
+
+        const ids = alvo.map(p => p.id);
+        const { error: errLinks } = await adminDb(SUPABASE_PRODUCT_PROBLEMS_TABLE)
+            .delete().in('problema_id', ids);
+        if (errLinks) throw errLinks;
+
+        const { error: errProblemas } = await adminDb(SUPABASE_PROBLEMS_TABLE)
+            .delete().in('id', ids);
+        if (errProblemas) throw errProblemas;
+
+        showToast(`${ids.length} problema(s) de exemplo removido(s)`);
+        await loadProblemas(true);
+        renderProblemas();
+    } catch (e) {
+        showToast('Erro ao limpar exemplos: ' + profErrorMessage(e));
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
 function initProblemasPage() {
     const form = document.getElementById('problemaForm');
     if (!form) return;
 
     document.getElementById('problemaCancelBtn')?.addEventListener('click', resetProblemaForm);
+    document.getElementById('problemaLimparExemplosBtn')?.addEventListener('click', limparProblemasExemplo);
 
     const searchInput = document.getElementById('problemaProdSearch');
     searchInput?.addEventListener('input', (e) => renderProblemaProdResults(e.target.value));
