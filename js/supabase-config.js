@@ -139,6 +139,8 @@ const SUPABASE_SEARCH_CACHE_TABLE = 'busca_cache';
 const SUPABASE_AI_SEARCHES_TABLE = 'buscas_ia';
 const SUPABASE_COUPONS_TABLE = 'cupons';
 const SUPABASE_PROFISSIONAIS_TABLE = 'profissionais';
+const SUPABASE_PROBLEMS_TABLE = 'problemas';
+const SUPABASE_PRODUCT_PROBLEMS_TABLE = 'produto_problemas';
 
 // Visitors cache
 let _visitorsCache = [];

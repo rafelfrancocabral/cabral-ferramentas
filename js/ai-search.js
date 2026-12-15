@@ -93,6 +93,7 @@
         const tokens = new Set();
         const byId = new Map();
         const byCode = new Map();
+        const problemPhrases = [];
 
         const addToken = (tok, id, w) => {
             if (!tok || tok.length < 2) return;
@@ -121,8 +122,31 @@
                 const bp = normalize(p.marca).replace(/[^a-z0-9]/g, '');
                 if (bp) addToken(bp, p.id, 3);
             }
+
+            // Problemas vinculados: peso alto porque o cliente descreve o problema,
+            // não necessariamente o produto.
+            const links = p.produto_problemas || p.produtoProblemas || [];
+            for (const link of links) {
+                const prob = link && (link.problemas || link.problema || link);
+                if (!prob || prob.ativo === false) continue;
+                const kw = Array.isArray(prob.palavras_chave)
+                    ? prob.palavras_chave.join(' ')
+                    : (prob.palavrasChave || '');
+                for (const [txt, w] of [
+                    [prob.titulo, 6],
+                    [kw, 6],
+                    [prob.descricao, 5]
+                ]) {
+                    if (!txt) continue;
+                    for (const tok of tokenizeField(txt)) addToken(tok, p.id, w);
+                }
+                if (prob.titulo) {
+                    const phrase = normalize(prob.titulo).replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim();
+                    if (phrase.length >= 5) problemPhrases.push({ text: phrase, id: p.id });
+                }
+            }
         }
-        return { byId, byCode, tokenIndex, tokens: [...tokens], products };
+        return { byId, byCode, tokenIndex, tokens: [...tokens], products, problemPhrases };
     }
 
     function matchesCategory(p, catNorm) {
@@ -139,7 +163,7 @@
         const terms = [...new Set(rawTerms.flatMap(t => [t, ...expandToken(t)]))];
         if (terms.length === 0) return [];
 
-        const { byId, tokenIndex, tokens, products } = index;
+        const { byId, tokenIndex, tokens, products, problemPhrases } = index;
 
         const termHits = new Map();
         const required = [];
@@ -185,6 +209,24 @@
 
         if (required.length === 0) return [];
 
+        // Frases de problema: se o cliente descreve o problema, os produtos
+        // vinculados recebem um reforço direto (mesmo com poucos termos).
+        const phraseBoost = new Map();
+        const queryNorm = normalize(query).replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim();
+        const queryWords = queryNorm.split(/\s+/).filter(w => w.length >= 3 && !STOP_WORDS.includes(w));
+        if (Array.isArray(problemPhrases) && queryWords.length) {
+            for (const { text, id } of problemPhrases) {
+                const words = text.split(/\s+/).filter(w => w.length >= 3 && !STOP_WORDS.includes(w));
+                if (!words.length) continue;
+                const exact = queryNorm.includes(text);
+                const covered = words.every(w => queryWords.includes(w));
+                if (exact || covered) {
+                    const boost = exact ? 12 : 8;
+                    if (boost > (phraseBoost.get(id) || 0)) phraseBoost.set(id, boost);
+                }
+            }
+        }
+
         const catBoost = new Map();
         let catNorm = category ? normalize(category) : '';
         if (catNorm.startsWith('_')) catNorm = catNorm.slice(1);
@@ -214,7 +256,9 @@
                     if (t === anchor) anchorOk = true;
                 }
             }
-            if (!anchorOk || matched < need) continue;
+            const problemHit = phraseBoost.get(p.id) || 0;
+            if (!anchorOk || (matched < need && !problemHit)) continue;
+            score += problemHit;
             score += catBoost.get(p.id) || 0;
             scored.push({ p, score, ratio: matched / required.length });
         }

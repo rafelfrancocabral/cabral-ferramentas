@@ -5049,3 +5049,176 @@ button { cursor: pointer; }
         width: auto !important;
     }
 }
+
+/* ===========================
+   Problemas (vinculos com produtos para a busca IA)
+   =========================== */
+.problemas-layout {
+    display: grid;
+    grid-template-columns: minmax(320px, 420px) 1fr;
+    gap: 20px;
+    align-items: start;
+}
+
+.problema-form-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.problema-form-card h3 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 2px;
+}
+
+.problema-form-card h3 i { color: var(--accent); }
+
+.problema-form-card .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.problema-form-row {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 12px;
+    align-items: end;
+}
+
+.problema-produtos-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+
+.problema-produtos-block > label {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.problema-prod-results {
+    display: none;
+    max-height: 210px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-secondary);
+}
+
+.problema-prod-results.is-open { display: block; }
+
+.problema-prod-option {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: none;
+    border-bottom: 1px solid var(--border-light);
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.problema-prod-option:last-child { border-bottom: none; }
+.problema-prod-option:hover { background: rgba(0, 153, 204, 0.06); }
+
+.problema-prod-option code {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.68rem;
+    color: var(--accent);
+    background: rgba(0, 153, 204, 0.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+.problema-prod-selected {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 30px;
+    padding: 6px;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    background: var(--bg-secondary);
+}
+
+.problema-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(0, 153, 204, 0.1);
+    border: 1px solid rgba(0, 153, 204, 0.25);
+    color: var(--text-primary);
+    font-size: 0.72rem;
+    max-width: 100%;
+}
+
+.problema-chip span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.problema-chip button {
+    border: none;
+    background: transparent;
+    color: #ff4757;
+    cursor: pointer;
+    font-size: 0.75rem;
+    padding: 0;
+}
+
+.problema-empty-hint {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}
+
+.prod-problemas-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 24px;
+}
+
+.link-like {
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+}
+
+.problema-keywords {
+    max-width: 320px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+}
+
+@media (max-width: 1100px) {
+    .problemas-layout { grid-template-columns: 1fr; }
+}

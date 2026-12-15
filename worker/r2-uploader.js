@@ -32,7 +32,7 @@ const CORS_HEADERS = {
 const ADMIN_TABLES = new Set([
     'produtos', 'categorias', 'subcategorias', 'cupons', 'popups',
     'orcamentos', 'visitantes', 'visualizacoes_produto', 'buscas_ia',
-    'profissionais'
+    'profissionais', 'problemas', 'produto_problemas'
 ]);
 const ADMIN_ACTIONS = new Set(['select', 'insert', 'update', 'upsert', 'delete', 'count']);
 

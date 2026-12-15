@@ -110,6 +110,7 @@ const pageNames = {
     dashboard: { title: 'Dashboard', subtitle: 'Visão geral do negócio' },
     orcamentos: { title: 'Orçamentos', subtitle: 'Gerenciar orçamentos recebidos' },
     produtos: { title: 'Produtos', subtitle: 'Catálogo de produtos' },
+    problemas: { title: 'Problemas', subtitle: 'Problemas que os produtos resolvem (busca IA)' },
     profissionais: { title: 'Profissionais', subtitle: 'Rede de profissionais da área' },
     categorias: { title: 'Categorias', subtitle: 'Gerenciar categorias' },
     subcategorias: { title: 'Sub-Categorias', subtitle: 'Gerenciar sub-categorias por categoria' },
@@ -166,6 +167,12 @@ sidebarLinks.forEach(link => {
                 renderQuotes();
     updateQuoteBadges();
     _lastQuoteCount = getQuotes().length;
+            }
+
+            // Load problemas lazily
+            if (page === 'problemas') {
+                await loadProblemas();
+                renderProblemas();
             }
 
             // Load professionals lazily
@@ -1846,6 +1853,8 @@ document.getElementById('btnNewProduct').addEventListener('click', () => {
         document.getElementById(input).value = '';
         showUrlPreview(input, preview);
     });
+    const prodProblemasGroup = document.getElementById('prodProblemasGroup');
+    if (prodProblemasGroup) prodProblemasGroup.style.display = 'none';
     productModal.classList.add('active');
     document.body.style.overflow = 'hidden';
 });
@@ -2352,6 +2361,8 @@ window.editProduct = async function(id) {
     const promoVal = product.precopromocional || product.precoPromocional || 0;
     document.getElementById('prodPrecoPromo').value = promoVal ? promoVal.toFixed(2).replace('.', ',') : '';
     document.getElementById('promoPriceGroup').style.display = (product.ispromocao || product.isPromocao) ? '' : 'none';
+
+    await renderProdutoProblemasReadonly(product.id);
 
     productModal.classList.add('active');
     document.body.style.overflow = 'hidden';
@@ -5892,12 +5903,358 @@ function initAvaliacaoModal() {
 }
 
 // ===========================
+// Problemas (vinculos de produtos para a busca IA)
+// ===========================
+let _problemasCache = [];
+let _problemasLoaded = false;
+let _problemaLinks = new Map();       // problema_id -> Set(produto_id)
+let _produtoProblemas = new Map();    // produto_id -> Set(problema_id)
+let _problemaProdutosCatalog = [];    // { id, codigo, nome }
+let _selectedProblemaProdutos = [];
+
+function getProblemas() {
+    return _problemasCache;
+}
+
+function normalizeProblemaText(value) {
+    return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
+function parseProblemaKeywords(value) {
+    return String(value || '')
+        .split(',')
+        .map(x => x.trim().toLowerCase())
+        .filter(Boolean)
+        .slice(0, 30);
+}
+
+async function loadProblemaProdutosCatalog() {
+    if (_problemaProdutosCatalog.length) return _problemaProdutosCatalog;
+    try {
+        const { data, error } = await adminDb(SUPABASE_PRODUCTS_TABLE)
+            .select('id, codigo, nome')
+            .order('nome', { ascending: true });
+        if (error) { console.error('Erro ao carregar produtos para problemas:', error); return []; }
+        _problemaProdutosCatalog = data || [];
+    } catch (e) {
+        console.error('Erro ao carregar produtos para problemas:', e);
+        _problemaProdutosCatalog = [];
+    }
+    return _problemaProdutosCatalog;
+}
+
+async function loadProblemas(force) {
+    if (_problemasLoaded && !force) return _problemasCache;
+    _problemasLoaded = false;
+
+    const [problemasRes, linksRes] = await Promise.all([
+        adminDb(SUPABASE_PROBLEMS_TABLE).select('*').order('ordem', { ascending: true }),
+        adminDb(SUPABASE_PRODUCT_PROBLEMS_TABLE).select('produto_id, problema_id')
+    ]);
+    await loadProblemaProdutosCatalog();
+
+    if (problemasRes.error) {
+        showToast('Erro ao carregar problemas: ' + profErrorMessage(problemasRes.error));
+        _problemasCache = [];
+    } else {
+        _problemasCache = (problemasRes.data || []).slice().sort((a, b) => {
+            const oa = parseInt(a.ordem, 10) || 0;
+            const ob = parseInt(b.ordem, 10) || 0;
+            if (oa !== ob) return oa - ob;
+            return String(a.titulo || '').localeCompare(String(b.titulo || ''), 'pt-BR');
+        });
+    }
+
+    _problemaLinks = new Map();
+    _produtoProblemas = new Map();
+    if (!linksRes.error && Array.isArray(linksRes.data)) {
+        for (const l of linksRes.data) {
+            const pid = parseInt(l.problema_id, 10);
+            const prodId = parseInt(l.produto_id, 10);
+            if (!pid || !prodId) continue;
+            if (!_problemaLinks.has(pid)) _problemaLinks.set(pid, new Set());
+            if (!_produtoProblemas.has(prodId)) _produtoProblemas.set(prodId, new Set());
+            _problemaLinks.get(pid).add(prodId);
+            _produtoProblemas.get(prodId).add(pid);
+        }
+    }
+
+    _problemasLoaded = true;
+    return _problemasCache;
+}
+
+function renderProblemas() {
+    const tbody = document.getElementById('problemasTableBody');
+    const empty = document.getElementById('problemasEmpty');
+    const table = document.getElementById('problemasTable');
+    if (!tbody) return;
+
+    if (!_problemasCache.length) {
+        tbody.innerHTML = '';
+        if (table) table.style.display = 'none';
+        if (empty) empty.style.display = '';
+        return;
+    }
+    if (table) table.style.display = '';
+    if (empty) empty.style.display = 'none';
+
+    tbody.innerHTML = _problemasCache.map((p, i) => {
+        const ids = _problemaLinks.get(p.id) || new Set();
+        const keywords = Array.isArray(p.palavras_chave) ? p.palavras_chave.join(', ') : String(p.palavras_chave || '');
+        const ativo = p.ativo !== false;
+        return `<tr data-id="${p.id}">
+            <td style="color:var(--text-muted);font-size:0.8rem;">${i + 1}</td>
+            <td>
+                <strong style="font-size:0.84rem;">${escapeHtml4(p.titulo || '—')}</strong>
+                ${p.descricao ? `<div style="color:var(--text-muted);font-size:0.73rem;margin-top:2px;max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml4(p.descricao)}</div>` : ''}
+            </td>
+            <td><span class="problema-keywords" title="${escapeHtml4(keywords)}">${escapeHtml4(keywords || '—')}</span></td>
+            <td><span class="product-count-badge">${ids.size}</span></td>
+            <td>
+                <label class="toggle-switch small">
+                    <input type="checkbox" ${ativo ? 'checked' : ''} onchange="toggleProblemaAtivo(${p.id}, this.checked)">
+                    <span class="toggle-slider"></span>
+                </label>
+            </td>
+            <td>
+                <div style="display:flex;gap:6px;">
+                    <button class="action-btn edit-btn" onclick="editProblema(${p.id})" title="Editar"><i class="fas fa-pen"></i></button>
+                    <button class="action-btn delete-btn" onclick="deleteProblema(${p.id})" title="Excluir"><i class="fas fa-trash"></i></button>
+                </div>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+function resetProblemaForm() {
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    set('problemaId', '');
+    set('problemaTitulo', '');
+    set('problemaDescricao', '');
+    set('problemaPalavras', '');
+    set('problemaOrdem', '0');
+    set('problemaProdSearch', '');
+    const ativo = document.getElementById('problemaAtivo');
+    if (ativo) ativo.checked = true;
+    const title = document.getElementById('problemaFormTitle');
+    if (title) title.textContent = 'Novo Problema';
+    const submit = document.getElementById('problemaSubmitBtn');
+    if (submit) submit.innerHTML = '<i class="fas fa-check"></i> Salvar';
+    const cancel = document.getElementById('problemaCancelBtn');
+    if (cancel) cancel.style.display = 'none';
+    const results = document.getElementById('problemaProdResults');
+    if (results) { results.innerHTML = ''; results.classList.remove('is-open'); }
+    _selectedProblemaProdutos = [];
+    renderSelectedProblemaProdutos();
+}
+
+function renderSelectedProblemaProdutos() {
+    const wrap = document.getElementById('problemaProdSelected');
+    if (!wrap) return;
+    const selected = _selectedProblemaProdutos
+        .map(id => _problemaProdutosCatalog.find(p => p.id === id))
+        .filter(Boolean);
+    if (!selected.length) {
+        wrap.innerHTML = '<span class="problema-empty-hint">Nenhum produto selecionado</span>';
+        return;
+    }
+    wrap.innerHTML = selected.map(p => `<span class="problema-chip" title="${escapeHtml4(p.nome || '')}">
+        <code>${escapeHtml4(p.codigo || '')}</code>
+        <span>${escapeHtml4(p.nome || '')}</span>
+        <button type="button" data-remove="${p.id}" title="Remover"><i class="fas fa-xmark"></i></button>
+    </span>`).join('');
+}
+
+function renderProblemaProdResults(term) {
+    const box = document.getElementById('problemaProdResults');
+    if (!box) return;
+    const q = normalizeProblemaText(term);
+    if (!q) {
+        box.innerHTML = '';
+        box.classList.remove('is-open');
+        return;
+    }
+    const list = _problemaProdutosCatalog
+        .filter(p => !_selectedProblemaProdutos.includes(p.id))
+        .filter(p => normalizeProblemaText(p.nome).includes(q) || normalizeProblemaText(p.codigo).includes(q))
+        .slice(0, 20);
+    if (!list.length) {
+        box.innerHTML = '<div class="problema-empty-hint">Nenhum produto encontrado.</div>';
+        box.classList.add('is-open');
+        return;
+    }
+    box.innerHTML = list.map(p => `<button type="button" class="problema-prod-option" data-add="${p.id}">
+        <code>${escapeHtml4(p.codigo || '')}</code>
+        <span>${escapeHtml4(p.nome || '')}</span>
+    </button>`).join('');
+    box.classList.add('is-open');
+}
+
+function addProblemaProduto(id) {
+    const prodId = parseInt(id, 10);
+    if (!prodId || _selectedProblemaProdutos.includes(prodId)) return;
+    _selectedProblemaProdutos.push(prodId);
+    const input = document.getElementById('problemaProdSearch');
+    if (input) { input.value = ''; }
+    const box = document.getElementById('problemaProdResults');
+    if (box) { box.innerHTML = ''; box.classList.remove('is-open'); }
+    renderSelectedProblemaProdutos();
+}
+
+function removeProblemaProduto(id) {
+    const prodId = parseInt(id, 10);
+    _selectedProblemaProdutos = _selectedProblemaProdutos.filter(x => x !== prodId);
+    renderSelectedProblemaProdutos();
+}
+
+window.editProblema = function (id) {
+    const p = getProblemas().find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('problemaId').value = p.id;
+    document.getElementById('problemaTitulo').value = p.titulo || '';
+    document.getElementById('problemaDescricao').value = p.descricao || '';
+    document.getElementById('problemaPalavras').value = (Array.isArray(p.palavras_chave) ? p.palavras_chave : []).join(', ');
+    document.getElementById('problemaOrdem').value = parseInt(p.ordem, 10) || 0;
+    document.getElementById('problemaAtivo').checked = p.ativo !== false;
+    document.getElementById('problemaFormTitle').textContent = 'Editar Problema';
+    document.getElementById('problemaSubmitBtn').innerHTML = '<i class="fas fa-check"></i> Atualizar';
+    document.getElementById('problemaCancelBtn').style.display = '';
+    _selectedProblemaProdutos = Array.from(_problemaLinks.get(p.id) || []);
+    renderSelectedProblemaProdutos();
+    document.getElementById('problemaTitulo')?.focus();
+};
+
+window.toggleProblemaAtivo = async function (id, checked) {
+    const p = getProblemas().find(x => x.id === id);
+    if (!p) return;
+    try {
+        const { error } = await adminDb(SUPABASE_PROBLEMS_TABLE).update({ ativo: !!checked }).eq('id', id);
+        if (error) { showToast('Erro ao atualizar: ' + profErrorMessage(error)); return; }
+        p.ativo = !!checked;
+        showToast(checked ? 'Problema ativado' : 'Problema desativado');
+    } catch (e) {
+        showToast('Erro ao atualizar: ' + e.message);
+    }
+};
+
+window.deleteProblema = async function (id) {
+    const p = getProblemas().find(x => x.id === id);
+    if (!p || !confirm(`Excluir o problema "${p.titulo}"?`)) return;
+    try {
+        const { error: errLinks } = await adminDb(SUPABASE_PRODUCT_PROBLEMS_TABLE).delete().eq('problema_id', id);
+        if (errLinks) throw errLinks;
+        const { error } = await adminDb(SUPABASE_PROBLEMS_TABLE).delete().eq('id', id);
+        if (error) throw error;
+        _problemasCache = _problemasCache.filter(x => x.id !== id);
+        _problemaLinks.delete(id);
+        renderProblemas();
+        showToast('Problema excluído');
+    } catch (e) {
+        showToast('Erro ao excluir: ' + profErrorMessage(e));
+    }
+};
+
+async function renderProdutoProblemasReadonly(produtoId) {
+    const group = document.getElementById('prodProblemasGroup');
+    const chips = document.getElementById('prodProblemasChips');
+    if (!group || !chips) return;
+    await loadProblemas();
+    const ids = _produtoProblemas.get(parseInt(produtoId, 10)) || new Set();
+    const list = _problemasCache.filter(p => ids.has(p.id));
+    if (!list.length) {
+        group.style.display = 'none';
+        chips.innerHTML = '';
+        return;
+    }
+    group.style.display = '';
+    chips.innerHTML = list.map(p => `<span class="problema-chip">${escapeHtml4(p.titulo || '')}</span>`).join('');
+}
+
+function initProblemasPage() {
+    const form = document.getElementById('problemaForm');
+    if (!form) return;
+
+    document.getElementById('problemaCancelBtn')?.addEventListener('click', resetProblemaForm);
+
+    const searchInput = document.getElementById('problemaProdSearch');
+    searchInput?.addEventListener('input', (e) => renderProblemaProdResults(e.target.value));
+
+    document.getElementById('problemaProdResults')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-add]');
+        if (btn) addProblemaProduto(btn.dataset.add);
+    });
+
+    document.getElementById('problemaProdSelected')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-remove]');
+        if (btn) removeProblemaProduto(btn.dataset.remove);
+    });
+
+    document.getElementById('prodProblemasOpenBtn')?.addEventListener('click', () => {
+        const link = document.querySelector('.sidebar-link[data-page="problemas"]');
+        link?.click();
+    });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const titulo = document.getElementById('problemaTitulo').value.trim();
+        if (!titulo) { showToast('Informe o título do problema'); return; }
+
+        const payload = {
+            titulo,
+            descricao: document.getElementById('problemaDescricao').value.trim() || null,
+            palavras_chave: parseProblemaKeywords(document.getElementById('problemaPalavras').value),
+            ativo: document.getElementById('problemaAtivo').checked,
+            ordem: parseInt(document.getElementById('problemaOrdem').value, 10) || 0
+        };
+
+        const id = parseInt(document.getElementById('problemaId').value, 10);
+        const btn = document.getElementById('problemaSubmitBtn');
+        if (btn) btn.disabled = true;
+        try {
+            let problemaId = id;
+            if (problemaId) {
+                const { error } = await adminDb(SUPABASE_PROBLEMS_TABLE).update(payload).eq('id', problemaId);
+                if (error) throw error;
+            } else {
+                const { data, error } = await adminDb(SUPABASE_PROBLEMS_TABLE).insert(payload);
+                if (error) throw error;
+                const inserted = Array.isArray(data) ? data[0] : data;
+                problemaId = parseInt(inserted?.id, 10);
+                if (!problemaId) throw new Error('Não foi possível obter o ID do problema');
+            }
+
+            const { error: errDel } = await adminDb(SUPABASE_PRODUCT_PROBLEMS_TABLE)
+                .delete().eq('problema_id', problemaId);
+            if (errDel) throw errDel;
+
+            if (_selectedProblemaProdutos.length) {
+                const rows = _selectedProblemaProdutos.map(produto_id => ({
+                    produto_id, problema_id: problemaId
+                }));
+                const { error: errIns } = await adminDb(SUPABASE_PRODUCT_PROBLEMS_TABLE).insert(rows);
+                if (errIns) throw errIns;
+            }
+
+            showToast(id ? 'Problema atualizado!' : 'Problema cadastrado!');
+            resetProblemaForm();
+            await loadProblemas(true);
+            renderProblemas();
+        } catch (e) {
+            showToast('Erro ao salvar: ' + profErrorMessage(e));
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    });
+}
+
+// ===========================
 // Init: Load from Supabase
 // ===========================
 (async function initDashboard() {
     // Listeners dos modais são independentes dos dados: registrar antes de
     // qualquer await garante que os botões funcionem mesmo se uma consulta falhar.
     initPopupModal();
+    initProblemasPage();
     initProfissionalModal();
     initAvaliacaoModal();
 

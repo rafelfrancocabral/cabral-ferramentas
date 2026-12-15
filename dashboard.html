@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="css/dashboard.css?v=48">
+    <link rel="stylesheet" href="css/dashboard.css?v=49">
 </head>
 <body>
     <script>
@@ -40,6 +40,10 @@
             <a href="#" class="sidebar-link" data-page="produtos">
                 <i class="fas fa-boxes-stacked"></i>
                 <span>Produtos</span>
+            </a>
+            <a href="#" class="sidebar-link" data-page="problemas">
+                <i class="fas fa-circle-question"></i>
+                <span>Problemas</span>
             </a>
             <a href="#" class="sidebar-link" data-page="profissionais">
                 <i class="fas fa-helmet-safety"></i>
@@ -524,6 +528,14 @@
                                     <div class="tag-list" id="tagList"></div>
                                     <input type="text" id="prodKeywords" placeholder="Digite e pressione Enter para adicionar tag">
                                 </div>
+                            </div>
+                            <div class="form-group full-width" id="prodProblemasGroup" style="display:none;">
+                                <label>Problemas que este produto resolve</label>
+                                <div class="prod-problemas-chips" id="prodProblemasChips"></div>
+                                <small style="color:var(--text-muted);font-size:0.75rem;">
+                                    Gerenciado no menu <strong>Problemas</strong>.
+                                    <button type="button" class="link-like" id="prodProblemasOpenBtn">Abrir cadastro de problemas</button>
+                                </small>
                             </div>
                         </div>
                         <div class="form-section-divider">
@@ -1146,6 +1158,83 @@
             </div>
         </div>
 
+        <!-- Problemas Page (hidden by default) -->
+        <div class="page-content hidden" id="problemasPage">
+            <div class="page-header-row">
+                <h2>Problemas</h2>
+                <div class="page-header-actions">
+                    <span style="color:var(--text-muted);font-size:0.8rem;">Cadastre o problema e vincule os produtos que o resolvem. O agente IA usa estes dados.</span>
+                </div>
+            </div>
+            <div class="problemas-layout">
+                <form class="problema-form-card" id="problemaForm">
+                    <h3><i class="fas fa-circle-question"></i> <span id="problemaFormTitle">Novo Problema</span></h3>
+                    <input type="hidden" id="problemaId">
+
+                    <div class="form-group">
+                        <label>Título do problema *</label>
+                        <input type="text" id="problemaTitulo" placeholder="Ex: Furadeira não fura concreto" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Descrição</label>
+                        <textarea id="problemaDescricao" rows="3" placeholder="Explique quando esse problema acontece..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Palavras-chave (separadas por vírgula)</label>
+                        <input type="text" id="problemaPalavras" placeholder="Ex: furadeira, concreto, broca, perfurar">
+                        <small style="color:var(--text-muted);font-size:0.75rem;">Termos que o cliente pode digitar. Ex.: “não fura”, “parede difícil”.</small>
+                    </div>
+
+                    <div class="problema-form-row">
+                        <div class="form-group">
+                            <label>Ordem</label>
+                            <input type="number" id="problemaOrdem" min="0" step="1" value="0">
+                        </div>
+                        <label class="toggle-label" style="display:flex;align-items:center;gap:8px;padding-top:22px;">
+                            <input type="checkbox" id="problemaAtivo" checked>
+                            <span>Ativo</span>
+                        </label>
+                    </div>
+
+                    <div class="problema-produtos-block">
+                        <label>Produtos que resolvem este problema</label>
+                        <input type="text" id="problemaProdSearch" placeholder="Digite o nome ou código do produto..." autocomplete="off">
+                        <div class="problema-prod-results" id="problemaProdResults"></div>
+                        <div class="problema-prod-selected" id="problemaProdSelected"></div>
+                        <small style="color:var(--text-muted);font-size:0.75rem;">Você pode selecionar vários produtos de uma vez.</small>
+                    </div>
+
+                    <div class="modal-footer" style="justify-content:flex-end;gap:10px;">
+                        <button type="button" class="btn-secondary-sm" id="problemaCancelBtn" style="display:none;"><i class="fas fa-xmark"></i> Cancelar</button>
+                        <button type="submit" class="btn-primary-sm" id="problemaSubmitBtn"><i class="fas fa-check"></i> Salvar</button>
+                    </div>
+                </form>
+
+                <div class="table-container">
+                    <table class="data-table" id="problemasTable">
+                        <thead>
+                            <tr>
+                                <th style="width:50px;">#</th>
+                                <th>Problema</th>
+                                <th>Palavras-chave</th>
+                                <th style="width:90px;">Produtos</th>
+                                <th style="width:70px;">Ativo</th>
+                                <th style="width:110px;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="problemasTableBody"></tbody>
+                    </table>
+                    <div class="table-empty" id="problemasEmpty" style="display:none;">
+                        <i class="fas fa-circle-question"></i>
+                        <p>Nenhum problema cadastrado</p>
+                        <span>Cadastre um problema e vincule os produtos que o resolvem.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Profissionais Page (hidden by default) -->
         <div class="page-content hidden" id="profissionaisPage">
             <div class="page-header-row">
@@ -1743,8 +1832,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <!-- Supabase JS Client -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-    <script src="js/supabase-config.js?v=7"></script>
+    <script src="js/supabase-config.js?v=8"></script>
     <script src="js/r2-config.js"></script>
-    <script src="js/dashboard.js?v=95"></script>
+    <script src="js/dashboard.js?v=96"></script>
 </body>
 </html>

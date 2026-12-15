@@ -214,7 +214,7 @@ function normalize(s) {
 const AI_RESULT_LIMIT = 8;
 const AI_CATALOG_LIMIT = 2000;
 const AI_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-const AI_LOCAL_CACHE_KEY = 'cabral_ai_search_v3';
+const AI_LOCAL_CACHE_KEY = 'cabral_ai_search_v4';
 
 let _catalogSearchPool = null;
 let _aiIndex = null;
@@ -228,13 +228,13 @@ async function getAiIndex() {
 }
 
 function buildSearchCacheKey(query) {
-    return AiSearch.normalize(query);
+    return 'v4:' + AiSearch.normalize(query);
 }
 
 async function ensureCatalogSearchPool() {
     if (_catalogSearchPool) return _catalogSearchPool;
     const PAGE_SIZE = 1000;
-    const fields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional';
+    const fields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(titulo, descricao, palavras_chave, ativo))';
     let all = [];
     let from = 0;
     while (true) {
@@ -818,7 +818,7 @@ async function fetchAllTagRows(buildQuery) {
 }
 
 async function fetchTagProducts(tag) {
-    const fields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional';
+    const fields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(titulo, descricao, palavras_chave, ativo))';
     const base = () => db.from(SUPABASE_PRODUCTS_TABLE).select(fields).eq('visivel', true);
 
     const byKeyword = await fetchAllTagRows(() =>
@@ -2067,7 +2067,7 @@ function closePromoPopup() {
     }
 
     async function fetchQuickProducts(kind) {
-        const fields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional';
+        const fields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(titulo, descricao, palavras_chave, ativo))';
         const query = () => db.from(SUPABASE_PRODUCTS_TABLE).select(fields).eq('visivel', true);
 
         if (kind === 'best') {
