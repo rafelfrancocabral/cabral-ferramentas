@@ -234,8 +234,10 @@ function buildSearchCacheKey(query) {
 async function ensureCatalogSearchPool() {
     if (_catalogSearchPool) return _catalogSearchPool;
     const PAGE_SIZE = 1000;
-    const fieldsWithTip = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, dica_cabral, ativo))';
-    const fieldsFallback = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
+    const fieldsWithTip = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(tipo, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, dica_cabral, ativo))';
+    const fieldsNoDica = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(tipo, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
+    const fieldsNoTipo = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
+    const fieldsFallback = fieldsNoTipo;
     let fields = fieldsWithTip;
     let all = [];
     let from = 0;
@@ -246,14 +248,19 @@ async function ensureCatalogSearchPool() {
             .eq('visivel', true)
             .order('id', { ascending: true })
             .range(from, from + PAGE_SIZE - 1);
-        if (error && fields === fieldsWithTip && /dica_cabral/i.test(String(error.message || ''))) {
-            fields = fieldsFallback;
-            ({ data, error } = await db
-                .from(SUPABASE_PRODUCTS_TABLE)
-                .select(fields)
-                .eq('visivel', true)
-                .order('id', { ascending: true })
-                .range(from, from + PAGE_SIZE - 1));
+        if (error && /dica_cabral|tipo/i.test(String(error.message || ''))) {
+            // tenta sem dica_cabral (mantém tipo), depois sem tipo, depois sem ambos
+            const candidates = [fieldsNoDica, fieldsNoTipo, fieldsFallback].filter(f => f !== fields);
+            for (const f of candidates) {
+                const r = await db
+                    .from(SUPABASE_PRODUCTS_TABLE)
+                    .select(f)
+                    .eq('visivel', true)
+                    .order('id', { ascending: true })
+                    .range(from, from + PAGE_SIZE - 1);
+                if (!r.error) { data = r.data; error = null; fields = f; break; }
+                error = r.error;
+            }
         }
         if (error) { console.error('Erro ao carregar pool de busca:', error); break; }
         if (!data || data.length === 0) break;
@@ -488,34 +495,77 @@ function performAiSearch(terms, category) {
             const { products, matchedQuery, total, problem } = await aiProgressiveSearch(query, category);
             logAiSearch(query, category, matchedQuery, total);
             if (products.length > 0) {
-                let text;
                 const problemMsg = problem && (problem.mensagem_ia || problem.mensagemIa || '').trim();
-                if (problemMsg) {
-                    text = escapeHtml(problemMsg);
-                    if (total > 0) {
-                        text += `<br><small style="color:var(--text-muted);">Encontrei ${total} produto(s) relacionado(s).</small>`;
+                const problemTip = problem && (problem.dica_cabral || problem.dicaCabral || '').trim();
+                const principalSet = new Set((problem && problem.principalIds) || []);
+                const complementarSet = new Set((problem && problem.complementarIds) || []);
+                const hasGroups = (principalSet.size + complementarSet.size) > 0;
+
+                if (hasGroups) {
+                    const principais = products.filter(p => principalSet.has(p.id));
+                    const complementares = products.filter(p => complementarSet.has(p.id));
+                    const outros = products.filter(p => !principalSet.has(p.id) && !complementarSet.has(p.id));
+                    const ordered = [...principais, ...complementares, ...outros];
+                    _aiLastSearch = { query, category, ordered };
+
+                    const titulo = (problem && problem.titulo ? problem.titulo.toLowerCase() : query);
+                    const text1 = problemMsg
+                        ? escapeHtml(problemMsg)
+                        : `Aqui estão os produtos principais para <strong>${escapeHtml(titulo)}</strong>.`;
+                    const count1 = principais.length || ordered.length;
+                    const msg = addAiMsg(text1 + `<br><small style="color:var(--text-muted);">${count1} produto(s) principal(is).</small>`);
+
+                    if (complementares.length > 0) {
+                        addAiMsg(`Aqui estão os produtos complementares para realizar essa tarefa.<br><small style="color:var(--text-muted);">${complementares.length} produto(s) complementar(es).</small>`);
                     }
-                } else if (problem && problem.titulo) {
-                    text = `Encontrei produtos para <strong>${escapeHtml(problem.titulo.toLowerCase())}</strong> e itens relacionados para a execução do trabalho.`;
-                    text += `<br><small style="color:var(--text-muted);">${total} produto(s) encontrado(s).</small>`;
-                } else if (matchedQuery === query) {
-                    text = `Encontrei <strong>${total}</strong> produto(s) para "<strong>${escapeHtml(query)}</strong>".`;
+                    if (problemTip) {
+                        addAiMsg(`<span style="display:inline-block;padding:8px 10px;background:rgba(212,175,55,0.10);border:1px solid rgba(212,175,55,0.25);border-radius:8px;color:inherit;"><strong>💡 Dica do Cabral:</strong> ${escapeHtml(problemTip)}</span>`);
+                    }
+
+                    appendAiCatalogButton(msg, '<i class="fas fa-th-large"></i> Ver todos no catálogo', async () => {
+                        window.scrollToProduct();
+                        try {
+                            const last = _aiLastSearch;
+                            if (last && Array.isArray(last.ordered) && last.ordered.length) {
+                                renderSearchResults(last.ordered);
+                            } else {
+                                const { products: all } = last ? await aiProgressiveSearch(last.query, last.category, AI_CATALOG_LIMIT) : { products: [] };
+                                renderSearchResults(all);
+                            }
+                        } catch (e) {
+                            addAiMsg('Ocorreu um erro ao abrir o catálogo. Tente novamente.');
+                        }
+                    });
                 } else {
-                    text = `Não achei resultado exato para "<strong>${escapeHtml(query)}</strong>".<br>Encontrei <strong>${total}</strong> opção(ões) para "<strong>${escapeHtml(matchedQuery)}</strong>".`;
-                }
-                const msg = addAiMsg(text);
-                appendAiCatalogButton(msg, '<i class="fas fa-th-large"></i> Ver todos no catálogo', async () => {
-                    window.scrollToProduct();
-                    try {
-                        const last = _aiLastSearch;
-                        const { products: all } = last
-                            ? await aiProgressiveSearch(last.query, last.category, AI_CATALOG_LIMIT)
-                            : { products: [] };
-                        renderSearchResults(all);
-                    } catch (e) {
-                        addAiMsg('Ocorreu um erro ao abrir o catálogo. Tente novamente.');
+                    let text;
+                    if (problemMsg) {
+                        text = escapeHtml(problemMsg);
+                        if (total > 0) text += `<br><small style="color:var(--text-muted);">Encontrei ${total} produto(s) relacionado(s).</small>`;
+                    } else if (problem && problem.titulo) {
+                        text = `Encontrei produtos para <strong>${escapeHtml(problem.titulo.toLowerCase())}</strong> e itens relacionados para a execução do trabalho.`;
+                        text += `<br><small style="color:var(--text-muted);">${total} produto(s) encontrado(s).</small>`;
+                    } else if (matchedQuery === query) {
+                        text = `Encontrei <strong>${total}</strong> produto(s) para "<strong>${escapeHtml(query)}</strong>".`;
+                    } else {
+                        text = `Não achei resultado exato para "<strong>${escapeHtml(query)}</strong>".<br>Encontrei <strong>${total}</strong> opção(ões) para "<strong>${escapeHtml(matchedQuery)}</strong>".`;
                     }
-                });
+                    if (problemTip) {
+                        text += `<br><br><span style="display:inline-block;padding:8px 10px;background:rgba(212,175,55,0.10);border:1px solid rgba(212,175,55,0.25);border-radius:8px;color:inherit;"><strong>💡 Dica do Cabral:</strong> ${escapeHtml(problemTip)}</span>`;
+                    }
+                    const msg = addAiMsg(text);
+                    appendAiCatalogButton(msg, '<i class="fas fa-th-large"></i> Ver todos no catálogo', async () => {
+                        window.scrollToProduct();
+                        try {
+                            const last = _aiLastSearch;
+                            const { products: all } = last
+                                ? await aiProgressiveSearch(last.query, last.category, AI_CATALOG_LIMIT)
+                                : { products: [] };
+                            renderSearchResults(all);
+                        } catch (e) {
+                            addAiMsg('Ocorreu um erro ao abrir o catálogo. Tente novamente.');
+                        }
+                    });
+                }
             } else {
                 const msg = addAiMsg(`Não encontrei nada para "<strong>${escapeHtml(query)}</strong>" no catálogo.<br><br>Você pode reformular a busca com outros termos, ou navegar pelo catálogo completo abaixo.`);
                 appendAiCatalogButton(msg, '<i class="fas fa-th-large"></i> Ver catálogo completo', () => window.scrollToProduct());
@@ -840,8 +890,10 @@ async function fetchAllTagRows(buildQuery) {
 }
 
 async function fetchTagProducts(tag) {
-    const fieldsWithTip = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, dica_cabral, ativo))';
-    const fieldsFallback = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
+    const fieldsWithTip = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(tipo, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, dica_cabral, ativo))';
+    const fieldsNoDica = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(tipo, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
+    const fieldsNoTipo = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
+    const fieldsFallback = fieldsNoTipo;
     let fields = fieldsWithTip;
     const base = () => db.from(SUPABASE_PRODUCTS_TABLE).select(fields).eq('visivel', true);
 
@@ -850,9 +902,14 @@ async function fetchTagProducts(tag) {
         let from = 0;
         while (true) {
             let { data, error } = await buildQuery().range(from, from + TAG_QUERY_PAGE - 1);
-            if (error && fields === fieldsWithTip && /dica_cabral/i.test(String(error.message || ''))) {
-                fields = fieldsFallback;
-                ({ data, error } = await buildQuery().range(from, from + TAG_QUERY_PAGE - 1));
+            if (error && /dica_cabral|tipo/i.test(String(error.message || ''))) {
+                const candidates = [fieldsNoDica, fieldsNoTipo, fieldsFallback].filter(f => f !== fields);
+                for (const f of candidates) {
+                    const prev = fields; fields = f;
+                    const r = await buildQuery().range(from, from + TAG_QUERY_PAGE - 1);
+                    if (!r.error) { data = r.data; error = null; break; }
+                    fields = prev; error = r.error;
+                }
             }
             if (error || !data || data.length === 0) break;
             rows.push(...data);
@@ -2000,8 +2057,16 @@ function closePromoPopup() {
         openPanel();
         try {
             const result = await aiProgressiveSearch(query, null, 6);
-            const products = result.products || [];
+            let products = result.products || [];
             if (products.length) {
+                const principalSet = new Set((result.problem && result.problem.principalIds) || []);
+                const complementarSet = new Set((result.problem && result.problem.complementarIds) || []);
+                if (principalSet.size || complementarSet.size) {
+                    const principais = products.filter(p => principalSet.has(p.id));
+                    const complementares = products.filter(p => complementarSet.has(p.id));
+                    const outros = products.filter(p => !principalSet.has(p.id) && !complementarSet.has(p.id));
+                    products = [...principais, ...complementares, ...outros];
+                }
                 const matched = result.matchedQuery && result.matchedQuery !== query
                     ? ` <small>resultados para &ldquo;${escapeHtml(result.matchedQuery)}&rdquo;</small>`
                     : '';
@@ -2010,21 +2075,17 @@ function closePromoPopup() {
                     const problemMsg = result.problem && (result.problem.mensagem_ia || result.problem.mensagemIa || '').trim();
                     const problemTip = result.problem && (result.problem.dica_cabral || result.problem.dicaCabral || '').trim();
                     let heroMsg = '';
-                    if (problemMsg) {
-                        heroMsg = problemMsg;
-                    } else if (result.problem && result.problem.titulo) {
-                        heroMsg = `Encontrei produtos para ${result.problem.titulo.toLowerCase()} e itens relacionados para a execução do trabalho.`;
+                    if (problemMsg) heroMsg = problemMsg;
+                    else if (result.problem && result.problem.titulo) heroMsg = `Aqui estão os produtos principais para ${result.problem.titulo.toLowerCase()}.`;
+                    if (principalSet.size || complementarSet.size) {
+                        const parts = [];
+                        if (principalSet.size) parts.push('principais');
+                        if (complementarSet.size) parts.push('complementares');
+                        heroMsg += (heroMsg ? '\n' : '') + 'Mostrando primeiro os produtos ' + parts.join(' e depois os ') + '.';
                     }
-                    if (problemTip) {
-                        heroMsg = (heroMsg ? heroMsg + '\n\n' : '') + '💡 Dica do Cabral: ' + problemTip;
-                    }
-                    if (heroMsg) {
-                        msgEl.textContent = heroMsg;
-                        msgEl.style.display = '';
-                    } else {
-                        msgEl.style.display = 'none';
-                        msgEl.textContent = '';
-                    }
+                    if (problemTip) heroMsg = (heroMsg ? heroMsg + '\n\n' : '') + '💡 Dica do Cabral: ' + problemTip;
+                    if (heroMsg) { msgEl.textContent = heroMsg; msgEl.style.display = ''; }
+                    else { msgEl.style.display = 'none'; msgEl.textContent = ''; }
                 }
                 grid.innerHTML = products.map(productCard).join('');
                 seeAllBtn.style.display = '';

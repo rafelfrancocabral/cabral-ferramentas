@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="css/dashboard.css?v=58">
+    <link rel="stylesheet" href="css/dashboard.css?v=59">
 </head>
 <body>
     <script>
@@ -1215,12 +1215,22 @@
 
                     <div class="problema-produtos-block">
                         <div class="form-group">
-                            <label>Produtos que resolvem este problema</label>
-                            <input type="text" id="problemaProdSearch" placeholder="Digite o nome ou código do produto..." autocomplete="off">
-                            <small style="color:var(--text-muted);font-size:0.75rem;">Digite o nome ou código e selecione vários produtos.</small>
+                            <label>Produtos principais (solução do problema)</label>
+                            <input type="text" id="problemaProdSearchPrincipal" placeholder="Digite o nome ou código do produto..." autocomplete="off">
+                            <small style="color:var(--text-muted);font-size:0.75rem;">Ex.: removedor de ferrugem, broca para porcelanato.</small>
                         </div>
-                        <div class="problema-prod-results" id="problemaProdResults"></div>
-                        <div class="problema-prod-selected" id="problemaProdSelected"></div>
+                        <div class="problema-prod-results" id="problemaProdResultsPrincipal"></div>
+                        <div class="problema-prod-selected" id="problemaProdSelectedPrincipal"></div>
+                    </div>
+
+                    <div class="problema-produtos-block">
+                        <div class="form-group">
+                            <label>Produtos complementares (apoio à execução)</label>
+                            <input type="text" id="problemaProdSearchComplementar" placeholder="Digite o nome ou código do produto..." autocomplete="off">
+                            <small style="color:var(--text-muted);font-size:0.75rem;">Ex.: lixa, espátula, primer, pincel.</small>
+                        </div>
+                        <div class="problema-prod-results" id="problemaProdResultsComplementar"></div>
+                        <div class="problema-prod-selected" id="problemaProdSelectedComplementar"></div>
                     </div>
 
                     <div class="modal-footer" style="justify-content:flex-end;gap:10px;">
@@ -1239,7 +1249,7 @@
                                     <th>Problema</th>
                                     <th>Palavras-chave</th>
                                     <th>Dica do Cabral</th>
-                                    <th style="width:90px;">Produtos</th>
+                                    <th style="width:90px;" title="Principais / Complementares">Prod. (P/C)</th>
                                     <th style="width:70px;">Ativo</th>
                                 </tr>
                             </thead>
@@ -1875,6 +1885,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="js/supabase-config.js?v=8"></script>
     <script src="js/r2-config.js"></script>
-    <script src="js/dashboard.js?v=107"></script>
+    <script src="js/dashboard.js?v=108"></script>
 </body>
 </html>

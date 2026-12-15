@@ -5910,7 +5910,8 @@ let _problemasLoaded = false;
 let _problemaLinks = new Map();       // problema_id -> Set(produto_id)
 let _produtoProblemas = new Map();    // produto_id -> Set(problema_id)
 let _problemaProdutosCatalog = [];    // { id, codigo, nome }
-let _selectedProblemaProdutos = [];
+let _selectedProblemaProdutosPrincipal = [];
+let _selectedProblemaProdutosComplementar = [];
 const _problemaSelection = new Set();
 let _problemaMsgTouched = false;
 
@@ -5975,10 +5976,13 @@ async function loadProblemas(force) {
     if (_problemasLoaded && !force) return _problemasCache;
     _problemasLoaded = false;
 
-    const [problemasRes, linksRes] = await Promise.all([
+    let [problemasRes, linksRes] = await Promise.all([
         adminDb(SUPABASE_PROBLEMS_TABLE).select('*').order('ordem', { ascending: true }),
-        adminDb(SUPABASE_PRODUCT_PROBLEMS_TABLE).select('produto_id, problema_id')
+        adminDb(SUPABASE_PRODUCT_PROBLEMS_TABLE).select('produto_id, problema_id, tipo')
     ]);
+    if (linksRes.error && /tipo/i.test(String(linksRes.error.message || linksRes.error.details || ''))) {
+        linksRes = await adminDb(SUPABASE_PRODUCT_PROBLEMS_TABLE).select('produto_id, problema_id');
+    }
     await loadProblemaProdutosCatalog();
 
     if (problemasRes.error) {
@@ -6000,9 +6004,10 @@ async function loadProblemas(force) {
             const pid = parseInt(l.problema_id, 10);
             const prodId = parseInt(l.produto_id, 10);
             if (!pid || !prodId) continue;
-            if (!_problemaLinks.has(pid)) _problemaLinks.set(pid, new Set());
+            const tipo = String(l.tipo || 'principal').toLowerCase() === 'complementar' ? 'complementar' : 'principal';
+            if (!_problemaLinks.has(pid)) _problemaLinks.set(pid, { principal: new Set(), complementar: new Set() });
             if (!_produtoProblemas.has(prodId)) _produtoProblemas.set(prodId, new Set());
-            _problemaLinks.get(pid).add(prodId);
+            _problemaLinks.get(pid)[tipo].add(prodId);
             _produtoProblemas.get(prodId).add(pid);
         }
     }
@@ -6074,7 +6079,10 @@ function renderProblemas() {
     if (empty) empty.style.display = 'none';
 
     tbody.innerHTML = _problemasCache.map((p, i) => {
-        const ids = _problemaLinks.get(p.id) || new Set();
+        const link = _problemaLinks.get(p.id) || { principal: new Set(), complementar: new Set() };
+        const principais = link.principal || new Set();
+        const complementares = link.complementar || new Set();
+        const totalProdutos = principais.size + complementares.size;
         const keywords = Array.isArray(p.palavras_chave) ? p.palavras_chave.join(', ') : String(p.palavras_chave || '');
         const ativo = p.ativo !== false;
         const checked = _problemaSelection.has(p.id);
@@ -6088,7 +6096,7 @@ function renderProblemas() {
             </td>
             <td><span class="problema-keywords" title="${escapeHtml4(keywords)}">${escapeHtml4(keywords || '—')}</span></td>
             <td style="font-size:0.78rem;color:var(--text-secondary);white-space:normal;word-break:break-word;">${dica ? escapeHtml4(dica) : '<span style="color:var(--text-muted);">—</span>'}</td>
-            <td><span class="product-count-badge">${ids.size}</span></td>
+            <td><span class="product-count-badge" title="Principais / Complementares">${principais.size}/${complementares.size}</span></td>
             <td>
                 <label class="toggle-switch small">
                     <input type="checkbox" ${ativo ? 'checked' : ''} onchange="toggleProblemaAtivo(${p.id}, this.checked)">
@@ -6110,7 +6118,8 @@ function resetProblemaForm() {
     set('problemaDicaCabral', '');
     _problemaMsgTouched = false;
     set('problemaOrdem', '0');
-    set('problemaProdSearch', '');
+    set('problemaProdSearchPrincipal', '');
+    set('problemaProdSearchComplementar', '');
     const ativo = document.getElementById('problemaAtivo');
     if (ativo) ativo.checked = true;
     const title = document.getElementById('problemaFormTitle');
@@ -6119,31 +6128,44 @@ function resetProblemaForm() {
     if (submit) submit.innerHTML = '<i class="fas fa-check"></i> Salvar';
     const cancel = document.getElementById('problemaCancelBtn');
     if (cancel) cancel.style.display = 'none';
-    const results = document.getElementById('problemaProdResults');
-    if (results) { results.innerHTML = ''; results.classList.remove('is-open'); }
-    _selectedProblemaProdutos = [];
-    renderSelectedProblemaProdutos();
+    ['Principal','Complementar'].forEach(tipo => {
+        const results = document.getElementById('problemaProdResults' + tipo);
+        if (results) { results.innerHTML = ''; results.classList.remove('is-open'); }
+    });
+    _selectedProblemaProdutosPrincipal = [];
+    _selectedProblemaProdutosComplementar = [];
+    renderSelectedProblemaProdutos('principal');
+    renderSelectedProblemaProdutos('complementar');
 }
 
-function renderSelectedProblemaProdutos() {
-    const wrap = document.getElementById('problemaProdSelected');
+function getSelectedProblemaList(tipo) {
+    return tipo === 'complementar' ? _selectedProblemaProdutosComplementar : _selectedProblemaProdutosPrincipal;
+}
+function setSelectedProblemaList(tipo, arr) {
+    if (tipo === 'complementar') _selectedProblemaProdutosComplementar = arr;
+    else _selectedProblemaProdutosPrincipal = arr;
+}
+
+function renderSelectedProblemaProdutos(tipo) {
+    tipo = tipo === 'complementar' ? 'complementar' : 'principal';
+    const wrap = document.getElementById(tipo === 'complementar' ? 'problemaProdSelectedComplementar' : 'problemaProdSelectedPrincipal');
     if (!wrap) return;
-    const selected = _selectedProblemaProdutos
-        .map(id => _problemaProdutosCatalog.find(p => p.id === id))
-        .filter(Boolean);
+    const ids = getSelectedProblemaList(tipo);
+    const selected = ids.map(id => _problemaProdutosCatalog.find(p => p.id === id)).filter(Boolean);
     if (!selected.length) {
-        wrap.innerHTML = '<span class="problema-empty-hint">Nenhum produto selecionado</span>';
+        wrap.innerHTML = `<span class="problema-empty-hint">${tipo === 'complementar' ? 'Nenhum produto complementar selecionado' : 'Nenhum produto principal selecionado'}</span>`;
         return;
     }
     wrap.innerHTML = selected.map(p => `<span class="problema-chip" title="${escapeHtml4(p.nome || '')}">
         <code>${escapeHtml4(p.codigo || '')}</code>
         <span>${escapeHtml4(p.nome || '')}</span>
-        <button type="button" data-remove="${p.id}" title="Remover"><i class="fas fa-xmark"></i></button>
+        <button type="button" data-remove="${p.id}" data-tipo="${tipo}" title="Remover"><i class="fas fa-xmark"></i></button>
     </span>`).join('');
 }
 
-function renderProblemaProdResults(term) {
-    const box = document.getElementById('problemaProdResults');
+function renderProblemaProdResults(tipo, term) {
+    tipo = tipo === 'complementar' ? 'complementar' : 'principal';
+    const box = document.getElementById(tipo === 'complementar' ? 'problemaProdResultsComplementar' : 'problemaProdResultsPrincipal');
     if (!box) return;
     const q = normalizeProblemaText(term);
     if (!q) {
@@ -6151,8 +6173,9 @@ function renderProblemaProdResults(term) {
         box.classList.remove('is-open');
         return;
     }
+    const selectedAll = new Set([..._selectedProblemaProdutosPrincipal, ..._selectedProblemaProdutosComplementar]);
     const list = _problemaProdutosCatalog
-        .filter(p => !_selectedProblemaProdutos.includes(p.id))
+        .filter(p => !selectedAll.has(p.id))
         .filter(p => normalizeProblemaText(p.nome).includes(q) || normalizeProblemaText(p.codigo).includes(q))
         .slice(0, 20);
     if (!list.length) {
@@ -6160,28 +6183,38 @@ function renderProblemaProdResults(term) {
         box.classList.add('is-open');
         return;
     }
-    box.innerHTML = list.map(p => `<button type="button" class="problema-prod-option" data-add="${p.id}">
+    box.innerHTML = list.map(p => `<button type="button" class="problema-prod-option" data-add="${p.id}" data-tipo="${tipo}">
         <code>${escapeHtml4(p.codigo || '')}</code>
         <span>${escapeHtml4(p.nome || '')}</span>
     </button>`).join('');
     box.classList.add('is-open');
 }
 
-function addProblemaProduto(id) {
+function addProblemaProduto(id, tipo) {
+    tipo = tipo === 'complementar' ? 'complementar' : 'principal';
     const prodId = parseInt(id, 10);
-    if (!prodId || _selectedProblemaProdutos.includes(prodId)) return;
-    _selectedProblemaProdutos.push(prodId);
-    const input = document.getElementById('problemaProdSearch');
+    if (!prodId) return;
+    const list = getSelectedProblemaList(tipo);
+    const other = getSelectedProblemaList(tipo === 'complementar' ? 'principal' : 'complementar');
+    // se já está na outra lista, move para esta
+    if (other.includes(prodId)) {
+        setSelectedProblemaList(tipo === 'complementar' ? 'principal' : 'complementar', other.filter(x => x !== prodId));
+        renderSelectedProblemaProdutos(tipo === 'complementar' ? 'principal' : 'complementar');
+    }
+    if (list.includes(prodId)) return;
+    list.push(prodId);
+    const input = document.getElementById(tipo === 'complementar' ? 'problemaProdSearchComplementar' : 'problemaProdSearchPrincipal');
     if (input) { input.value = ''; input.focus(); }
-    const box = document.getElementById('problemaProdResults');
+    const box = document.getElementById(tipo === 'complementar' ? 'problemaProdResultsComplementar' : 'problemaProdResultsPrincipal');
     if (box) { box.innerHTML = ''; box.classList.remove('is-open'); }
-    renderSelectedProblemaProdutos();
+    renderSelectedProblemaProdutos(tipo);
 }
 
-function removeProblemaProduto(id) {
+function removeProblemaProduto(id, tipo) {
+    tipo = tipo === 'complementar' ? 'complementar' : 'principal';
     const prodId = parseInt(id, 10);
-    _selectedProblemaProdutos = _selectedProblemaProdutos.filter(x => x !== prodId);
-    renderSelectedProblemaProdutos();
+    setSelectedProblemaList(tipo, getSelectedProblemaList(tipo).filter(x => x !== prodId));
+    renderSelectedProblemaProdutos(tipo);
 }
 
 window.editProblema = function (id) {
@@ -6206,8 +6239,16 @@ window.editProblema = function (id) {
     document.getElementById('problemaFormTitle').textContent = 'Editar Problema';
     document.getElementById('problemaSubmitBtn').innerHTML = '<i class="fas fa-check"></i> Atualizar';
     document.getElementById('problemaCancelBtn').style.display = '';
-    _selectedProblemaProdutos = Array.from(_problemaLinks.get(p.id) || []);
-    renderSelectedProblemaProdutos();
+    const link = _problemaLinks.get(p.id) || { principal: new Set(), complementar: new Set() };
+    _selectedProblemaProdutosPrincipal = Array.from(link.principal || []);
+    _selectedProblemaProdutosComplementar = Array.from(link.complementar || []);
+    // compat: se veio como Set antigo
+    if (link instanceof Set) {
+        _selectedProblemaProdutosPrincipal = Array.from(link);
+        _selectedProblemaProdutosComplementar = [];
+    }
+    renderSelectedProblemaProdutos('principal');
+    renderSelectedProblemaProdutos('complementar');
     document.getElementById('problemaTitulo')?.focus();
 };
 
@@ -6390,18 +6431,21 @@ function initProblemasPage() {
         }
     });
 
-    const searchInput = document.getElementById('problemaProdSearch');
-    searchInput?.addEventListener('input', (e) => renderProblemaProdResults(e.target.value));
-
-    document.getElementById('problemaProdResults')?.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-add]');
-        if (btn) addProblemaProduto(btn.dataset.add);
-    });
-
-    document.getElementById('problemaProdSelected')?.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-remove]');
-        if (btn) removeProblemaProduto(btn.dataset.remove);
-    });
+    const wireProdutoSearch = (tipo) => {
+        const suffix = tipo === 'complementar' ? 'Complementar' : 'Principal';
+        const searchInput = document.getElementById('problemaProdSearch' + suffix);
+        searchInput?.addEventListener('input', (e) => renderProblemaProdResults(tipo, e.target.value));
+        document.getElementById('problemaProdResults' + suffix)?.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-add]');
+            if (btn) addProblemaProduto(btn.dataset.add, btn.dataset.tipo || tipo);
+        });
+        document.getElementById('problemaProdSelected' + suffix)?.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-remove]');
+            if (btn) removeProblemaProduto(btn.dataset.remove, btn.dataset.tipo || tipo);
+        });
+    };
+    wireProdutoSearch('principal');
+    wireProdutoSearch('complementar');
 
     document.getElementById('prodProblemasOpenBtn')?.addEventListener('click', () => {
         if (typeof closeProductModal === 'function') closeProductModal();
@@ -6453,11 +6497,18 @@ function initProblemasPage() {
                 .delete().eq('problema_id', problemaId);
             if (errDel) throw errDel;
 
-            if (_selectedProblemaProdutos.length) {
-                const rows = _selectedProblemaProdutos.map(produto_id => ({
-                    produto_id, problema_id: problemaId
-                }));
-                const { error: errIns } = await adminDb(SUPABASE_PRODUCT_PROBLEMS_TABLE).insert(rows);
+            const rows = [
+                ..._selectedProblemaProdutosPrincipal.map(produto_id => ({ produto_id, problema_id: problemaId, tipo: 'principal' })),
+                ..._selectedProblemaProdutosComplementar.map(produto_id => ({ produto_id, problema_id: problemaId, tipo: 'complementar' }))
+            ];
+            if (rows.length) {
+                let { error: errIns } = await adminDb(SUPABASE_PRODUCT_PROBLEMS_TABLE).insert(rows);
+                if (errIns && /tipo/i.test(String(errIns.message || errIns.details || ''))) {
+                    // fallback se a coluna tipo ainda não existe
+                    const rowsSemTipo = rows.map(({ produto_id, problema_id }) => ({ produto_id, problema_id }));
+                    ({ error: errIns } = await adminDb(SUPABASE_PRODUCT_PROBLEMS_TABLE).insert(rowsSemTipo));
+                    if (!errIns) showToast('Problema salvo, mas falta rodar o SQL do tipo (principal/complementar) no Supabase.');
+                }
                 if (errIns) throw errIns;
             }
 

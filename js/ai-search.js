@@ -176,7 +176,8 @@
                         problemaId: prob.id || null,
                         titulo: prob.titulo || '',
                         mensagem_ia: prob.mensagem_ia || prob.mensagemIa || '',
-                        dica_cabral: prob.dica_cabral || prob.dicaCabral || ''
+                        dica_cabral: prob.dica_cabral || prob.dicaCabral || '',
+                        tipo: (String(link.tipo || 'principal').toLowerCase() === 'complementar') ? 'complementar' : 'principal'
                     });
                 }
             }
@@ -370,6 +371,21 @@
                 };
             }
         }
+
+        if (best && best.problemaId) {
+            const principalIds = [];
+            const complementarIds = [];
+            for (const entry of phrases) {
+                if (entry.problemaId !== best.problemaId) continue;
+                const pid = entry.produtoId || entry.id;
+                if (!pid) continue;
+                if (String(entry.tipo || 'principal') === 'complementar') complementarIds.push(pid);
+                else principalIds.push(pid);
+            }
+            best.principalIds = [...new Set(principalIds)];
+            best.complementarIds = [...new Set(complementarIds)];
+        }
+
         return best;
     }
 

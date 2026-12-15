@@ -21,6 +21,7 @@ create table if not exists public.problemas (
 create table if not exists public.produto_problemas (
     produto_id bigint not null references public.produtos(id) on delete cascade,
     problema_id bigint not null references public.problemas(id) on delete cascade,
+    tipo text not null default 'principal' check (tipo in ('principal','complementar')),
     created_at timestamptz not null default now(),
     primary key (produto_id, problema_id)
 );
@@ -60,3 +61,11 @@ on conflict (titulo) do nothing;
 alter table public.problemas add column if not exists mensagem_ia text;
 
 alter table public.problemas add column if not exists dica_cabral text;
+
+-- Migração (se a tabela já existe):
+alter table public.produto_problemas add column if not exists tipo text not null default 'principal';
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'produto_problemas_tipo_check') then
+    alter table public.produto_problemas add constraint produto_problemas_tipo_check check (tipo in ('principal','complementar'));
+  end if;
+end $$;
