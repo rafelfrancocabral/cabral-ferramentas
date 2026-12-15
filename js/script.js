@@ -532,12 +532,21 @@ function performAiSearch(terms, category) {
                         window.scrollToProduct();
                         try {
                             const last = _aiLastSearch;
-                            if (last && Array.isArray(last.ordered) && last.ordered.length) {
-                                renderSearchResults(last.ordered);
-                            } else {
-                                const { products: all } = last ? await aiProgressiveSearch(last.query, last.category, AI_CATALOG_LIMIT) : { products: [] };
-                                renderSearchResults(all);
+                            const result = last ? await aiProgressiveSearch(last.query, last.category, AI_CATALOG_LIMIT) : { products: [] };
+                            let all = result.products || [];
+                            const pIds = (result.problem && result.problem.principalIds) || [];
+                            const cIds = (result.problem && result.problem.complementarIds) || [];
+                            if (pIds.length || cIds.length) {
+                                const byId = new Map(all.map(p => [p.id, p]));
+                                const orderBy = (ids) => ids.map(id => byId.get(id)).filter(Boolean);
+                                const principais = orderBy(pIds);
+                                const complementares = orderBy(cIds);
+                                const seen = new Set([...principais, ...complementares].map(p => p.id));
+                                all = [...principais, ...complementares, ...all.filter(p => !seen.has(p.id))];
+                            } else if (last && Array.isArray(last.ordered) && last.ordered.length) {
+                                all = last.ordered;
                             }
+                            renderSearchResults(all);
                         } catch (e) {
                             addAiMsg('Ocorreu um erro ao abrir o catálogo. Tente novamente.');
                         }
