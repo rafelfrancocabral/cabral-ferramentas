@@ -7,12 +7,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@300;400;500;600&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css?v=64">
+    <link rel="stylesheet" href="css/style.css?v=65">
 </head>
 <body class="bn2-page">
-    <!-- Particles Background -->
-    <div class="particles" id="particles"></div>
-    <div class="grid-overlay"></div>
 
     <!-- Navigation -->
     <nav class="navbar" id="navbar">
@@ -88,26 +85,25 @@
         </div>
     </section>
 
-    <!-- Hero rápido de Natal -->
-    <section class="hero hero-quick" id="hero-campaign">
+    <!-- Hero -->
+    <section class="hero hero-quick" id="home">
         <div class="qx-bg" aria-hidden="true">
             <div class="qx-glow qx-glow-a"></div>
             <div class="qx-glow qx-glow-b"></div>
-            <div class="qx-stars"></div>
-            <div class="natal-snow natal-snow-a"></div>
-            <div class="natal-snow natal-snow-b"></div>
-            <canvas class="natal-neve" id="natal-neve"></canvas>
+            <div class="qx-gridlines"></div>
         </div>
 
         <div class="hero-content qx-content">
-            <div class="qx-kicker"><i class="fas fa-snowflake"></i> Especial de Natal • Cabral Ferramentas</div>
-            <h1 class="qx-title">Encontre sua <span class="qx-title-accent">solução</span> em segundos.</h1>
-            <p class="qx-sub">Não sabe exatamente o que comprar? Descreva o serviço, o material ou busque direto pelo produto que nosso agente IA monta a lista certa para você.</p>
+            <p class="qx-kicker"><span class="qx-kicker-line"></span>SOLUÇÃO DIRETA • +10 MIL ITENS</p>
+            <h1 class="qx-title">Tem um serviço pra resolver? <span class="qx-title-accent">A ferramenta certa tá aqui.</span></h1>
+            <p class="qx-sub">Digite o problema, o material ou o produto que você precisa. Encontre a solução exata em segundos.</p>
 
             <div class="qx-search-wrap">
                 <form class="qx-search" id="heroAiForm" role="search" autocomplete="off">
-                    <span class="qx-search-icon"><i class="fas fa-wand-magic-sparkles"></i></span>
-                    <input id="heroAiInput" type="search" placeholder="Ex: furar porcelanato, remover ferrugem, tinta..." aria-label="Buscar produtos no catálogo">
+                    <label class="qx-search-field" for="heroAiInput">
+                        <span class="qx-search-icon"><i class="fas fa-magnifying-glass"></i></span>
+                        <input id="heroAiInput" type="search" placeholder="Ex: furar porcelanato, remover ferrugem, disco para ferro..." aria-label="Buscar produtos no catálogo">
+                    </label>
                     <button type="submit" class="qx-search-btn"><span>Buscar</span><i class="fas fa-arrow-right"></i></button>
                 </form>
 
@@ -126,14 +122,23 @@
             </div>
 
             <div class="qx-chips" aria-label="Buscas rápidas">
-                <button type="button" data-q="furar porcelanato"><i class="fas fa-bolt"></i> Furar porcelanato</button>
-                <button type="button" data-q="tinta"><i class="fas fa-paint-roller"></i> Tinta</button>
-                <button type="button" data-q="parafuso"><i class="fas fa-screwdriver"></i> Parafuso</button>
-                <button type="button" data-q="remover ferrugem"><i class="fas fa-spray-can"></i> Remover ferrugem</button>
-                <button type="button" data-q="disco de corte"><i class="fas fa-circle-notch"></i> Disco de corte</button>
+                <button type="button" data-q="furar porcelanato">Furar porcelanato</button>
+                <button type="button" data-q="remover ferrugem">Remover ferrugem</button>
+                <button type="button" data-q="cortar ferro">Cortar ferro</button>
+                <button type="button" data-q="pintura e acabamento">Pintura e acabamento</button>
             </div>
-            <p class="qx-search-hint"><i class="fas fa-circle-check"></i> Busca inteligente: entende nome, marca e uso do produto.</p>
 
+            <a class="qx-whats-cta" href="https://wa.me/5512997144504?text=Ol%C3%A1%2C%20j%C3%A1%20tenho%20minha%20lista%20de%20materiais%20e%20gostaria%20de%20um%20or%C3%A7amento." target="_blank" rel="noopener">
+                <i class="fab fa-whatsapp"></i>
+                <span>Já tem a lista de materiais? <strong>Envie direto no WhatsApp</strong></span>
+                <i class="fas fa-arrow-right qx-whats-arrow"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- Atalhos rápidos -->
+    <section class="qx-quickstrip" aria-label="Atalhos para o catálogo">
+        <div class="qx-quickstrip-inner">
             <div class="qx-actions" aria-label="Atalhos para o catálogo">
                 <button class="qx-action qx-action-best" type="button" data-quick="best">
                     <span class="qx-action-icon"><i class="fas fa-fire"></i></span>
@@ -152,245 +157,7 @@
                 </button>
             </div>
         </div>
-
-        <div class="hero-visual qx-visual">
-            <div class="qx-visual-badge"><i class="fas fa-gift"></i> Toque no presente</div>
-            <div class="natal-gift" id="natal-gift">
-                <div class="natal-stage" id="natal-stage">
-                    <div class="natal-rays" aria-hidden="true"></div>
-                    <div class="natal-bg-tree" aria-hidden="true">
-                        <div class="natal-bg-tier natal-bg-tier-1"></div>
-                        <div class="natal-bg-tier natal-bg-tier-2"></div>
-                        <div class="natal-bg-tier natal-bg-tier-3"></div>
-                        <div class="natal-bg-tier natal-bg-tier-4"></div>
-                        <div class="natal-bg-trunk"></div>
-                        <i class="fas fa-star natal-bg-star"></i>
-                        <span class="natal-bg-ball natal-bg-ball-1"></span>
-                        <span class="natal-bg-ball natal-bg-ball-2"></span>
-                        <span class="natal-bg-ball natal-bg-ball-3"></span>
-                        <span class="natal-bg-ball natal-bg-ball-4"></span>
-                        <span class="natal-bg-ball natal-bg-ball-5"></span>
-                        <span class="natal-bg-ball natal-bg-ball-6"></span>
-                    </div>
-                    <div class="natal-floor" aria-hidden="true"></div>
-
-                    <div class="natal-pos" aria-hidden="true">
-                        <div class="natal-float">
-                            <div class="natal-tilt">
-                                <div class="natal-p natal-base"><i class="natal-fr"></i><i class="natal-bk"></i><i class="natal-rt"></i><i class="natal-lf"></i><i class="natal-bm"></i><i class="natal-gl"></i></div>
-                                <div class="natal-lid">
-                                    <div class="natal-p natal-lidp"><i class="natal-fr"></i><i class="natal-bk"></i><i class="natal-rt"></i><i class="natal-lf"></i><i class="natal-tp"></i></div>
-                                    <div class="natal-bow"><div class="natal-pl"></div><div class="natal-pl"></div><em></em></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="natal-offer natal-o1" aria-hidden="true"><div><i class="fas fa-fire"></i>Mais Vendidos</div></div>
-                    <div class="natal-offer natal-o2" aria-hidden="true"><div><i class="fas fa-tags"></i>Promoções</div></div>
-                    <div class="natal-offer natal-o3" aria-hidden="true"><div><i class="fas fa-percent"></i>Saldão</div></div>
-
-                    <button class="natal-hit" id="natal-hit" type="button" aria-expanded="false" aria-label="Abrir o presente e ver os atalhos de Natal"></button>
-                    <p class="natal-hint" aria-hidden="true"><span class="m"><i class="fas fa-arrow-down"></i></span><span class="t"><i class="fas fa-hand-pointer"></i></span></p>
-                </div>
-            </div>
-        </div>
     </section>
-
-    <!-- Hero Especial de Natal (01/12 a 31/12) — comentado a pedido -->
-    <!--
-    <section class="hero hero-natal" id="hero-natal" style="display:none;">
-        <div class="natal-snow natal-snow-a"></div>
-        <div class="natal-snow natal-snow-b"></div>
-        <canvas class="natal-neve" id="natal-neve" aria-hidden="true"></canvas>
-        <div class="hero-content">
-            <div class="natal-tagw">
-                <div class="natal-tag">
-                    <b>Especial de Natal</b>
-                    <small>Cabral Ferramentas</small>
-                </div>
-            </div>
-            <h1 class="natal-title">
-                <span class="natal-ln"><span>Natal com preço</span></span>
-                <span class="natal-ln"><span>de presente.</span></span>
-            </h1>
-            <p class="natal-lead">Dezembro é mês de presentear — e de economizar.</p>
-            <p class="natal-sub">Ferramentas ideais para todo tipo de projeto. Aproveite condições especiais de fim de ano, campanhas surpresa e mais de 10 mil itens para escolher.</p>
-            <div class="hero-buttons natal-buttons">
-                <a href="#produtos" class="natal-btn natal-btn-primary"><i class="fas fa-gift"></i> Ver ofertas de Natal</a>
-                <a href="https://wa.me/5512997144504" target="_blank" class="natal-btn natal-btn-ghost"><i class="fab fa-whatsapp"></i> Falar com a gente</a>
-            </div>
-            <p class="natal-note">Faça um orçamento em menos de 1 minuto.</p>
-            <ul class="natal-tkt">
-                <li><b>Ofertas</b><span>de Dezembro</span></li>
-                <li><b>Campanhas</b><span>Surpresa</span></li>
-                <li><b>+10 mil</b><span>itens</span></li>
-            </ul>
-        </div>
-        <div class="hero-visual natal-visual">
-            <div class="natal-gift" id="natal-gift">
-                <div class="natal-stage" id="natal-stage">
-                    <div class="natal-rays" aria-hidden="true"></div>
-                    <div class="natal-bg-tree" aria-hidden="true">
-                        <div class="natal-bg-tier natal-bg-tier-1"></div>
-                        <div class="natal-bg-tier natal-bg-tier-2"></div>
-                        <div class="natal-bg-tier natal-bg-tier-3"></div>
-                        <div class="natal-bg-tier natal-bg-tier-4"></div>
-                        <div class="natal-bg-trunk"></div>
-                        <i class="fas fa-star natal-bg-star"></i>
-                        <span class="natal-bg-ball natal-bg-ball-1"></span>
-                        <span class="natal-bg-ball natal-bg-ball-2"></span>
-                        <span class="natal-bg-ball natal-bg-ball-3"></span>
-                        <span class="natal-bg-ball natal-bg-ball-4"></span>
-                        <span class="natal-bg-ball natal-bg-ball-5"></span>
-                        <span class="natal-bg-ball natal-bg-ball-6"></span>
-                    </div>
-                    <div class="natal-floor" aria-hidden="true"></div>
-
-                    <div class="natal-pos" aria-hidden="true">
-                        <div class="natal-float">
-                            <div class="natal-tilt">
-                                <div class="natal-p natal-base"><i class="natal-fr"></i><i class="natal-bk"></i><i class="natal-rt"></i><i class="natal-lf"></i><i class="natal-bm"></i><i class="natal-gl"></i></div>
-                                <div class="natal-lid">
-                                    <div class="natal-p natal-lidp"><i class="natal-fr"></i><i class="natal-bk"></i><i class="natal-rt"></i><i class="natal-lf"></i><i class="natal-tp"></i></div>
-                                    <div class="natal-bow"><div class="natal-pl"></div><div class="natal-pl"></div><em></em></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="natal-offer natal-o1" aria-hidden="true"><div><i class="fas fa-gift"></i>Ofertas de Dezembro</div></div>
-                    <div class="natal-offer natal-o2" aria-hidden="true"><div><i class="fas fa-star"></i>Campanhas Surpresa</div></div>
-                    <div class="natal-offer natal-o3" aria-hidden="true"><div><i class="fas fa-wrench"></i>+10 mil itens</div></div>
-
-                    <button class="natal-hit" id="natal-hit" type="button" aria-expanded="false" aria-label="Abrir o presente e ver as ofertas de Natal"></button>
-                    <p class="natal-hint" aria-hidden="true"><span class="m"><i class="fas fa-arrow-down"></i></span><span class="t"><i class="fas fa-hand-pointer"></i></span></p>
-                </div>
-            </div>
-        </div>
-    </section>
-    -->
-
-    <script>
-        (function () {
-            var agora = new Date();
-            var inicioNatal = new Date(2026, 11, 1);
-            var fimNatal = new Date(2027, 0, 1);
-            var campanha = document.getElementById('hero-campaign');
-            var natal = document.getElementById('hero-natal');
-            var original = document.getElementById('hero-original');
-
-            function esconder(el) {
-                if (!el) return;
-                el.style.display = 'none';
-                el.removeAttribute('id');
-            }
-
-            if (agora >= inicioNatal && agora < fimNatal && natal) {
-                esconder(campanha);
-                esconder(original);
-                natal.style.display = 'flex';
-                natal.id = 'home';
-                document.body.classList.remove('bn2-page');
-                document.body.classList.add('natal-page');
-            } else if (agora >= fimNatal && original) {
-                esconder(campanha);
-                esconder(natal);
-                original.style.display = 'flex';
-                original.id = 'home';
-                document.body.classList.remove('bn2-page', 'natal-page');
-            } else {
-                esconder(natal);
-                if (campanha) campanha.id = 'home';
-            }
-        })();
-    </script>
-
-    <script>
-        (function () {
-            var gift = document.getElementById('natal-gift');
-            if (!gift) return;
-            var hero = gift.closest('.hero') || document.querySelector('.hero');
-            var hit = document.getElementById('natal-hit');
-            var stage = document.getElementById('natal-stage');
-            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            var canHover = window.matchMedia('(hover: hover)').matches;
-            var hov = false, lock = false, was = false;
-
-            function render() {
-                var open = hov || lock;
-                gift.classList.toggle('open', open);
-                hit.setAttribute('aria-expanded', open);
-                if (open && !was && !reduce) burst();
-                was = open;
-            }
-
-            if (canHover) {
-                hit.addEventListener('pointerenter', function () { hov = true; render(); });
-                hit.addEventListener('pointerleave', function () { hov = false; render(); });
-            }
-            hit.addEventListener('click', function () { lock = !lock; render(); });
-
-            function burst() {
-                var cores = ['#e11d36', '#f5c451', '#3aa17e', '#fff4df'];
-                for (var i = 0; i < 40; i++) {
-                    var c = document.createElement('i');
-                    c.className = 'natal-cf';
-                    c.style.background = cores[i % 4];
-                    stage.appendChild(c);
-                    var a = (Math.random() - .5) * Math.PI * .9;
-                    var v = 160 + Math.random() * 260;
-                    var dx = Math.sin(a) * v * 1.3;
-                    var dy = -Math.cos(a) * v;
-                    c.animate([
-                        { transform: 'translate(0,0) rotate(0)', opacity: 1 },
-                        { transform: 'translate(' + dx * .7 + 'px,' + dy + 'px) rotate(' + (Math.random() * 360) + 'deg)', opacity: 1, offset: .45 },
-                        { transform: 'translate(' + dx + 'px,' + (dy + 300) + 'px) rotate(' + (Math.random() * 720) + 'deg)', opacity: 0 }
-                    ], {
-                        duration: 1500 + Math.random() * 700,
-                        easing: 'cubic-bezier(.2,.7,.4,1)',
-                        delay: Math.random() * 150
-                    }).onfinish = (function (el) { return function () { el.remove(); }; })(c);
-                }
-            }
-
-            if (!reduce) {
-                gift.addEventListener('pointermove', function (e) {
-                    var r = gift.getBoundingClientRect();
-                    gift.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3));
-                    gift.style.setProperty('--my', ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3));
-                });
-            }
-
-            var cv = document.getElementById('natal-neve');
-            if (cv && cv.getContext) {
-                var cx = cv.getContext('2d'), W = 0, H = 0, fl = [];
-                function size() {
-                    var d = Math.min(window.devicePixelRatio || 1, 2);
-                    W = cv.width = (hero.clientWidth || window.innerWidth) * d;
-                    H = cv.height = (hero.clientHeight || window.innerHeight) * d;
-                }
-                size();
-                window.addEventListener('resize', size);
-                for (var k = 0; k < 80; k++) {
-                    fl.push({ x: Math.random(), y: Math.random(), r: Math.random() * 2.4 + .8, v: Math.random() * .5 + .25, o: Math.random() * .6 + .3, p: Math.random() * 6 });
-                }
-                (function loop(t) {
-                    if (reduce) return;
-                    cx.clearRect(0, 0, W, H);
-                    fl.forEach(function (f) {
-                        f.y += f.v * .0012 * (H / 700);
-                        if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); }
-                        cx.beginPath();
-                        cx.fillStyle = 'rgba(255,255,255,' + f.o + ')';
-                        cx.arc((f.x + Math.sin(t / 1800 + f.p) * .012) * W, f.y * H, f.r * (W / 1200 + .6), 0, 6.283);
-                        cx.fill();
-                    });
-                    requestAnimationFrame(loop);
-                })(0);
-            }
-        })();
-    </script>
 
     <!-- Atalhos por profissão (Tags) -->
     <section class="prof segmentos-section" id="segmentos" aria-labelledby="prof-title">
