@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@300;400;500;600&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css?v=67">
+    <link rel="stylesheet" href="css/style.css?v=68">
 </head>
 <body class="bn2-page">
 
@@ -140,29 +140,35 @@
     <section class="qx-quickstrip" aria-label="Atalhos para o catálogo">
         <div class="qx-quickstrip-inner">
             <div class="qx-actions" aria-label="Atalhos para o catálogo">
-                <button class="qx-action qx-action-best" type="button" data-quick="best">
-                    <span class="qx-action-icon qx-3d" aria-hidden="true">
-                        <span class="qx-3d-depth"></span>
-                        <span class="qx-3d-face"><i class="fas fa-fire"></i></span>
-                    </span>
-                    <span class="qx-action-text"><strong>Mais Vendidos</strong><small>Os favoritos dos profissionais</small></span>
-                    <i class="fas fa-arrow-right qx-action-arrow"></i>
+                <button class="pcard qx-action qx-action-best" type="button" data-quick="best">
+                    <div class="pcard__tex" aria-hidden="true"></div>
+                    <svg class="pcard__art" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                        <path d="M32 6c0 10-10 14-10 24a10 10 0 0 0 20 0c0-7-4-10-6-14-1 4-3 6-5 6-3 0-4-4-2-8-5 4-9 10-9 18a14 14 0 0 0 28 0c0-10-6-16-10-20-2-2-4-4-6-6z" fill="currentColor" fill-opacity=".16"/>
+                        <path d="M32 30c-2 3-5 5-5 9a5 5 0 0 0 10 0c0-3-2-5-3-7l-2 2z"/>
+                    </svg>
+                    <h3 class="pcard__name">Mais Vendidos</h3>
+                    <span class="pcard__go">Os favoritos dos profissionais <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></span>
                 </button>
-                <button class="qx-action qx-action-promo" type="button" data-quick="promo">
-                    <span class="qx-action-icon qx-3d" aria-hidden="true">
-                        <span class="qx-3d-depth"></span>
-                        <span class="qx-3d-face"><i class="fas fa-tag"></i></span>
-                    </span>
-                    <span class="qx-action-text"><strong>Promoções</strong><small>Preço especial hoje</small></span>
-                    <i class="fas fa-arrow-right qx-action-arrow"></i>
+
+                <button class="pcard qx-action qx-action-promo" type="button" data-quick="promo">
+                    <div class="pcard__tex" aria-hidden="true"></div>
+                    <svg class="pcard__art" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                        <path d="M12 14h16l18 18-16 16L12 30V14z" fill="currentColor" fill-opacity=".15"/>
+                        <circle cx="22" cy="24" r="2.5" fill="currentColor"/>
+                        <path d="M36 20l8 8M30 26l8 8"/>
+                    </svg>
+                    <h3 class="pcard__name">Promoções</h3>
+                    <span class="pcard__go">Preço especial hoje <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></span>
                 </button>
-                <button class="qx-action qx-action-sale" type="button" data-quick="saldao">
-                    <span class="qx-action-icon qx-3d" aria-hidden="true">
-                        <span class="qx-3d-depth"></span>
-                        <span class="qx-3d-face"><i class="fas fa-bolt"></i></span>
-                    </span>
-                    <span class="qx-action-text"><strong>Saldão</strong><small>Menores preços do catálogo</small></span>
-                    <i class="fas fa-arrow-right qx-action-arrow"></i>
+
+                <button class="pcard qx-action qx-action-sale" type="button" data-quick="saldao">
+                    <div class="pcard__tex" aria-hidden="true"></div>
+                    <svg class="pcard__art" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                        <path d="M20 8l10 0-8 18 12 0-18 30 6-22-10 0z" fill="currentColor" fill-opacity=".16"/>
+                        <path d="M20 8l10 0-8 18 12 0-18 30 6-22-10 0z"/>
+                    </svg>
+                    <h3 class="pcard__name">Saldão</h3>
+                    <span class="pcard__go">Menores preços do catálogo <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></span>
                 </button>
             </div>
         </div>
