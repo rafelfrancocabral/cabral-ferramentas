@@ -2166,17 +2166,32 @@ function closePromoPopup() {
         try {
             const result = await aiProgressiveSearch(query, null, 6);
             let products = result.products || [];
-            if (products.length) {
+            if (products.length || (result.problem && ((result.problem.principalIds || []).length || (result.problem.complementarIds || []).length))) {
                 const principalIds = (result.problem && result.problem.principalIds) || [];
                 const complementarIds = (result.problem && result.problem.complementarIds) || [];
                 if (principalIds.length || complementarIds.length) {
+                    const wantedIds = [...principalIds, ...complementarIds];
                     const byId = new Map(products.map(p => [p.id, p]));
+                    const missingIds = wantedIds.filter(id => !byId.has(id));
+                    if (missingIds.length && typeof db !== 'undefined' && typeof SUPABASE_PRODUCTS_TABLE !== 'undefined') {
+                        try {
+                            const { data: extra } = await db
+                                .from(SUPABASE_PRODUCTS_TABLE)
+                                .select('*')
+                                .in('id', missingIds.slice(0, 12))
+                                .eq('visivel', true);
+                            (extra || []).forEach(p => byId.set(p.id, p));
+                        } catch (_) { /* fallback: usa só os retornados */ }
+                    }
                     const orderBy = (ids) => ids.map(id => byId.get(id)).filter(Boolean);
                     const principais = orderBy(principalIds);
                     const complementares = orderBy(complementarIds);
                     const seen = new Set([...principais, ...complementares].map(p => p.id));
                     const outros = products.filter(p => !seen.has(p.id));
-                    products = [...principais, ...complementares, ...outros];
+                    // Para problemas: 6 primeiros são os prioritários (principais)
+                    products = [...principais, ...complementares, ...outros].slice(0, 6);
+                } else {
+                    products = products.slice(0, 6);
                 }
                 const matched = result.matchedQuery && result.matchedQuery !== query
                     ? ` <small>resultados para &ldquo;${escapeHtml(result.matchedQuery)}&rdquo;</small>`
