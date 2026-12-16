@@ -2057,6 +2057,80 @@ function closePromoPopup() {
 
     let lastQuery = '';
 
+    // Placeholder animado: exemplos de busca
+    (function initSearchExamples() {
+        const examples = [
+            'Ex: furar porcelanato sem quebrar',
+            'Ex: remover ferrugem de portão',
+            'Ex: disco de corte para ferro',
+            'Ex: tinta para pintura externa',
+            'Ex: parafuso para madeira',
+            'Ex: furadeira Bosch profissional'
+        ];
+        const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce) return;
+        let i = 0;
+        let char = 0;
+        let deleting = false;
+        let timer = null;
+
+        function tick() {
+            if (document.activeElement === input || input.value.trim()) {
+                timer = setTimeout(tick, 400);
+                return;
+            }
+            const text = examples[i];
+            if (!deleting) {
+                char++;
+                input.setAttribute('placeholder', text.slice(0, char));
+                if (char >= text.length) {
+                    deleting = true;
+                    timer = setTimeout(tick, 1700);
+                    return;
+                }
+                timer = setTimeout(tick, 38 + Math.random() * 28);
+            } else {
+                char--;
+                input.setAttribute('placeholder', text.slice(0, Math.max(0, char)));
+                if (char <= 0) {
+                    deleting = false;
+                    i = (i + 1) % examples.length;
+                    timer = setTimeout(tick, 260);
+                    return;
+                }
+                timer = setTimeout(tick, 18);
+            }
+        }
+
+        function start() {
+            if (timer) clearTimeout(timer);
+            timer = setTimeout(tick, 700);
+        }
+        function stopAndReset() {
+            if (timer) clearTimeout(timer);
+            timer = null;
+            // mantém placeholder padrão quando focado/vazio
+            if (!input.value.trim()) input.setAttribute('placeholder', 'Ex: furar porcelanato, remover ferrugem, disco para ferro...');
+        }
+
+        input.addEventListener('focus', () => {
+            if (timer) { clearTimeout(timer); timer = null; }
+            if (!input.value.trim()) input.setAttribute('placeholder', 'Ex: furar porcelanato, remover ferrugem, disco para ferro...');
+        });
+        input.addEventListener('blur', () => {
+            if (!input.value.trim()) start();
+        });
+        input.addEventListener('input', () => {
+            if (input.value.trim()) {
+                if (timer) { clearTimeout(timer); timer = null; }
+            } else if (document.activeElement !== input) {
+                start();
+            }
+        });
+
+        start();
+    })();
+
     function openPanel() { panel.classList.add('is-open'); }
     function closePanel() { panel.classList.remove('is-open'); }
 
