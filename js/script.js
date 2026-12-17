@@ -1870,19 +1870,34 @@ async function loadCouponsAsync() {
 }
 
 (async function initCatalog() {
-    await fetchCatalogCategories();
-    await Promise.all([fetchCatalogProducts(true), fetchCategoryCounts(), loadCouponsAsync()]);
-    const urlTag = new URLSearchParams(location.search).get('tag');
-    _activeCatalogTag = (SEGMENT_TAGS.includes(urlTag) ? urlTag : null);
-    await renderCatalog('all', _activeCatalogTag);
-    renderFooterCategories();
-    updateCartBadge();
-    renderCartSidebar();
+    try {
+        await fetchCatalogCategories().catch(e => console.error('Categorias:', e));
+        await Promise.all([
+            fetchCatalogProducts(true).catch(e => console.error('Produtos:', e)),
+            fetchCategoryCounts().catch(e => console.error('Contagens:', e)),
+            loadCouponsAsync().catch(e => console.error('Cupons:', e))
+        ]);
+    } catch (e) {
+        console.error('Erro no init do catálogo:', e);
+    }
+
+    try {
+        const urlTag = new URLSearchParams(location.search).get('tag');
+        _activeCatalogTag = (SEGMENT_TAGS.includes(urlTag) ? urlTag : null);
+        await renderCatalog('all', _activeCatalogTag);
+    } catch (e) {
+        console.error('Erro ao renderizar catálogo:', e);
+        const allGrid = document.getElementById('gridAll');
+        if (allGrid) allGrid.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted);grid-column:1/-1;">Não foi possível carregar os produtos agora. Recarregue a página.</div>';
+    }
+
+    try { renderFooterCategories(); } catch (e) {}
+    try { updateCartBadge(); renderCartSidebar(); } catch (e) {}
     const loader = document.getElementById('catalogLoadMore');
     if (loader) loader.style.display = _catalogAllLoaded ? 'none' : '';
-    trackVisitor();
-    initPromoPopup();
-    restoreAiSearchResults();
+    try { trackVisitor(); } catch (e) {}
+    try { initPromoPopup(); } catch (e) {}
+    try { restoreAiSearchResults(); } catch (e) {}
 })();
 
 async function restoreAiSearchResults() {
