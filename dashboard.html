@@ -482,21 +482,20 @@
                                     <option value="">Nenhuma</option>
                                 </select>
                             </div>
-                            <div class="form-group">
-                                <label>Tag (segmento)</label>
-                                <select id="prodTag">
-                                    <option value="">Sem tag</option>
-                                    <option value="Carpinteiro">Carpinteiro</option>
-                                    <option value="Eletricista">Eletricista</option>
-                                    <option value="Encanador">Encanador</option>
-                                    <option value="Jardineiro">Jardineiro</option>
-                                    <option value="Marceneiro">Marceneiro</option>
-                                    <option value="Mecânico">Mecânico</option>
-                                    <option value="Pedreiro">Pedreiro</option>
-                                    <option value="Pintor">Pintor</option>
-                                    <option value="Serralheiro">Serralheiro</option>
-                                </select>
-                                <small style="color:var(--text-muted);font-size:.75rem;">Teste: aparece nos atalhos por profissão do site.</small>
+                            <div class="form-group full-width">
+                                <label>Tags (segmentos)</label>
+                                <div id="prodTagGroup" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 14px;padding:10px 0 4px;">
+                                    <label style="display:flex;align-items:center;gap:8px;font-size:.86rem;"><input type="checkbox" name="prodTag" value="Carpinteiro"> Carpinteiro</label>
+                                    <label style="display:flex;align-items:center;gap:8px;font-size:.86rem;"><input type="checkbox" name="prodTag" value="Eletricista"> Eletricista</label>
+                                    <label style="display:flex;align-items:center;gap:8px;font-size:.86rem;"><input type="checkbox" name="prodTag" value="Encanador"> Encanador</label>
+                                    <label style="display:flex;align-items:center;gap:8px;font-size:.86rem;"><input type="checkbox" name="prodTag" value="Jardineiro"> Jardineiro</label>
+                                    <label style="display:flex;align-items:center;gap:8px;font-size:.86rem;"><input type="checkbox" name="prodTag" value="Marceneiro"> Marceneiro</label>
+                                    <label style="display:flex;align-items:center;gap:8px;font-size:.86rem;"><input type="checkbox" name="prodTag" value="Mecânico"> Mecânico</label>
+                                    <label style="display:flex;align-items:center;gap:8px;font-size:.86rem;"><input type="checkbox" name="prodTag" value="Pedreiro"> Pedreiro</label>
+                                    <label style="display:flex;align-items:center;gap:8px;font-size:.86rem;"><input type="checkbox" name="prodTag" value="Pintor"> Pintor</label>
+                                    <label style="display:flex;align-items:center;gap:8px;font-size:.86rem;"><input type="checkbox" name="prodTag" value="Serralheiro"> Serralheiro</label>
+                                </div>
+                                <small style="color:var(--text-muted);font-size:.75rem;">Pode marcar mais de uma tag (ex.: Trena pode ser Marceneiro, Pedreiro, Serralheiro etc.).</small>
                             </div>
                             <div class="form-group">
                                 <label>Preço (R$)</label>
@@ -1910,6 +1909,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="js/supabase-config.js?v=8"></script>
     <script src="js/r2-config.js"></script>
-    <script src="js/dashboard.js?v=111"></script>
+    <script src="js/dashboard.js?v=112"></script>
 </body>
 </html>

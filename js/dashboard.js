@@ -1475,7 +1475,7 @@ async function filterProducts(query) {
         const eyeClass = isVisivel ? 'vis-btn-on' : 'vis-btn-off';
         const eyeTitle = isVisivel ? 'Visível no site — clique para ocultar' : 'Oculto no site — clique para tornar visível';
         const kw = (p.palavraschave || p.palavrasChave || []).filter(k => !/^tag:/i.test(String(k)));
-        const segTag = getProductTag(p);
+        const segTags = getProductTags(p);
         return `
         <tr data-id="${p.id}" ${!isVisivel ? 'style="opacity:0.45;"' : ''}>
             <td class="col-check"><input type="checkbox" class="row-check" data-id="${p.id}" ${_productSelection.has(p.id) ? 'checked' : ''}></td>
@@ -1485,7 +1485,7 @@ async function filterProducts(query) {
             <td>${escapeHtml4(p.unidade)}</td>
             <td>${escapeHtml4(p.marca)}</td>
             <td>${escapeHtml4(p.categoria)}</td>
-            <td>${segTag ? `<span style="display:inline-block;padding:3px 9px;border-radius:50px;font-size:.75rem;font-weight:600;background:rgba(245,196,81,.12);color:var(--accent);border:1px solid rgba(245,196,81,.3);">${escapeHtml4(segTag)}</span>` : '<span style="color:var(--text-muted)">—</span>'}</td>
+            <td>${segTags.length ? segTags.map(t => `<span style="display:inline-block;margin:2px 4px 2px 0;padding:3px 9px;border-radius:50px;font-size:.72rem;font-weight:600;background:rgba(245,196,81,.12);color:var(--accent);border:1px solid rgba(245,196,81,.3);">${escapeHtml4(t)}</span>`).join('') : '<span style="color:var(--text-muted)">—</span>'}</td>
             <td>R$ ${p.preco.toFixed(2).replace('.', ',')}</td>
             <td><span class="stock-badge ${estoqueClass}">${p.estoque}</span></td>
             <td>${kw.length > 0 ? kw.join(', ') : '<span style="color:var(--text-muted)">—</span>'}</td>
@@ -1572,35 +1572,39 @@ function normTagCat(s) {
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
 
-function getProductTag(p) {
-    if (!p) return '';
+function getProductTags(p) {
+    if (!p) return [];
     const kws = p.palavraschave || p.palavrasChave || [];
-    const found = kws.find(k => /^tag:/i.test(String(k)));
-    if (found) return String(found).slice(4).trim();
+    const explicit = kws
+        .filter(k => /^tag:/i.test(String(k)))
+        .map(k => String(k).slice(4).trim())
+        .filter(Boolean);
+    if (explicit.length) return [...new Set(explicit)];
 
+    // fallback legado: inferir uma tag quando não houver tag explícita
     const nome = normTagCat(p.nome);
     const marca = normTagCat(p.marca);
     const cat = normTagCat(p.categoria);
-
-    // Regras por nome/marca são mais específicas (ex.: chipboard, Sayerlack)
-    // e por isso vêm antes das categorias amplas.
+    const inferred = [];
     for (const tag of SEGMENT_TAGS) {
         const rules = SEGMENT_TAG_NAMES[tag] || [];
-        if (rules.some(words => words.every(w => nome.includes(normTagCat(w))))) return tag;
-    }
-    for (const tag of SEGMENT_TAGS) {
+        if (rules.some(words => words.every(w => nome.includes(normTagCat(w))))) { inferred.push(tag); continue; }
         const brands = SEGMENT_TAG_BRANDS[tag] || [];
-        if (brands.some(b => marca.includes(normTagCat(b)))) return tag;
+        if (brands.some(b => marca.includes(normTagCat(b)))) { inferred.push(tag); continue; }
+        if ((SEGMENT_TAG_CATS[tag] || []).some(c => normTagCat(c) === cat)) { inferred.push(tag); }
     }
-    for (const tag of SEGMENT_TAGS) {
-        if ((SEGMENT_TAG_CATS[tag] || []).some(c => normTagCat(c) === cat)) return tag;
-    }
-    return '';
+    return [...new Set(inferred)];
 }
 
-function keywordsWithTag(kws, tag) {
+function getProductTag(p) {
+    return getProductTags(p)[0] || '';
+}
+
+function keywordsWithTag(kws, tags) {
     const limpos = (kws || []).filter(k => !/^tag:/i.test(String(k)));
-    return tag ? [...limpos, 'tag:' + tag] : limpos;
+    const list = Array.isArray(tags) ? tags : (tags ? [tags] : []);
+    const cleanTags = [...new Set(list.map(t => String(t || '').trim()).filter(Boolean))];
+    return [...limpos, ...cleanTags.map(t => 'tag:' + t)];
 }
 
 function renderProducts() {
@@ -1841,7 +1845,7 @@ document.getElementById('btnNewProduct').addEventListener('click', () => {
     productSubmitText.textContent = 'Salvar';
     productIdInput.value = '';
     productForm.reset();
-    document.getElementById('prodTag').value = '';
+    document.querySelectorAll('input[name="prodTag"]').forEach(cb => { cb.checked = false; });
     updateSubcategorySelects();
     document.getElementById('prodDescricao').innerHTML = '';
     document.getElementById('promoPriceGroup').style.display = 'none';
@@ -2400,7 +2404,8 @@ window.editProduct = async function(id) {
     // New fields
     document.getElementById('prodDescricao').innerHTML = product.descricao || '';
     pendingTags = (product.palavraschave || product.palavrasChave || []).filter(k => !/^tag:/i.test(String(k)));
-    document.getElementById('prodTag').value = getProductTag(product);
+    const selectedTags = new Set(getProductTags(product));
+    document.querySelectorAll('input[name="prodTag"]').forEach(cb => { cb.checked = selectedTags.has(cb.value); });
     renderTags();
     const imgs = product.imagens || [];
     const urlImgs = imgs.filter(i => !i.startsWith('data:'));
@@ -2511,7 +2516,7 @@ productForm.addEventListener('submit', async (e) => {
             preco: preco,
             estoque: estoque,
             descricao: document.getElementById('prodDescricao').innerHTML.trim(),
-            palavraschave: keywordsWithTag(pendingTags, document.getElementById('prodTag').value),
+            palavraschave: keywordsWithTag(pendingTags, Array.from(document.querySelectorAll('input[name="prodTag"]:checked')).map(cb => cb.value)),
             imagens: uploadedImages.map(u => u.main || u),
             video: document.getElementById('prodVideo').value.trim(),
             visivel: true,
