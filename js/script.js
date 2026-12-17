@@ -1095,6 +1095,16 @@ async function renderCatalog(filter = 'all', tag = null) {
     _searchResultsActive = false;
     _quickFilterActive = false;
 
+    const allSubtitle = secAll ? secAll.querySelector('.catalog-subtitle') : null;
+    if (allSubtitle) {
+        allSubtitle.innerHTML = '<i class="fas fa-boxes-stacked"></i> Todos os Produtos';
+        allSubtitle.style.display = '';
+        allSubtitle.style.alignItems = '';
+        allSubtitle.style.justifyContent = '';
+        allSubtitle.style.gap = '';
+        allSubtitle.style.flexWrap = '';
+    }
+
     const activeChip = document.getElementById('catalogActiveFilters');
     if (activeChip) {
         activeChip.innerHTML = tag
@@ -2308,24 +2318,34 @@ function closePromoPopup() {
         const loader = document.getElementById('catalogLoadMore');
         if (loader) loader.style.display = 'none';
 
+        const backBtn = `<button type="button" id="quickFilterBack" style="margin-left:auto;background:none;border:1px solid #d8e1dc;color:#3b5a4c;padding:6px 12px;border-radius:999px;font:600 0.78rem Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px;"><i class="fas fa-arrow-left"></i> Ver todos os produtos</button>`;
         if (!products.length) {
             allGrid.innerHTML = '';
             if (empty) {
                 empty.style.display = '';
                 empty.querySelector('p').textContent = title === 'Promoções'
                     ? 'Nenhuma promoção ativa agora'
-                    : 'Nenhum produto encontrado';
-                empty.querySelector('span').textContent = title === 'Promoções'
-                    ? 'Fale com a gente no WhatsApp e receba uma condição especial.'
-                    : 'Tente outros atalhos ou use a busca.';
+                    : title === 'Saldão'
+                        ? 'Nenhum produto em saldo agora'
+                        : 'Nenhum produto encontrado';
+                empty.querySelector('span').textContent = 'Volte ao catálogo para ver todos os produtos.';
             }
-            secAll.querySelector('.catalog-subtitle').innerHTML = `<i class="${icon}"></i> ${escapeHtml(title)}`;
+            secAll.querySelector('.catalog-subtitle').innerHTML = `<span style="display:inline-flex;align-items:center;gap:10px;"><i class="${icon}"></i> ${escapeHtml(title)}</span>${backBtn}`;
         } else {
             if (empty) empty.style.display = 'none';
             secAll.querySelector('.catalog-subtitle').innerHTML =
-                `<i class="${icon}"></i> ${escapeHtml(title)} <span class="catalog-quick-count">${products.length} itens</span>`;
+                `<span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;"><i class="${icon}"></i> ${escapeHtml(title)} <span class="catalog-quick-count">${products.length} itens</span></span>${backBtn}`;
             renderProductGrid(products, allGrid);
         }
+
+        const subtitle = secAll.querySelector('.catalog-subtitle');
+        if (subtitle) { subtitle.style.display = 'flex'; subtitle.style.alignItems = 'center'; subtitle.style.justifyContent = 'space-between'; subtitle.style.gap = '12px'; subtitle.style.flexWrap = 'wrap'; }
+        document.getElementById('quickFilterBack')?.addEventListener('click', async () => {
+            _quickFilterActive = false;
+            try { sessionStorage.removeItem('cabral_search_state'); } catch (e) {}
+            await renderCatalog('all');
+            document.getElementById('produtos')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
 
         document.getElementById('produtos')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
