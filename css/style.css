@@ -5166,6 +5166,12 @@ ul { list-style: none; }
 .pcard--serralheiro .pcard__tex {
     background: repeating-linear-gradient(60deg, transparent 0 16px, rgba(195, 204, 214, .07) 16px 17px);
 }
+.pcard--jardineiro { --bg: #1a2a1a; --accent: #8bcf7a; --cta-ink: #1a2a1a; }
+.pcard--jardineiro .pcard__tex {
+    background:
+        radial-gradient(60% 50% at 80% 20%, rgba(139, 207, 122, 0.16), transparent 70%),
+        repeating-linear-gradient(120deg, transparent 0 16px, rgba(139, 207, 122, 0.05) 16px 18px);
+}
 
 /* entrada única da grade */
 @media (prefers-reduced-motion: no-preference) {
@@ -5175,6 +5181,7 @@ ul { list-style: none; }
     .pcard:nth-child(4) { animation-delay: .18s; }
     .pcard:nth-child(5) { animation-delay: .24s; }
     .pcard:nth-child(6) { animation-delay: .30s; }
+    .pcard:nth-child(7) { animation-delay: .36s; }
     @keyframes pcard-in { from { opacity: 0; transform: translateY(22px); } }
 }
 @media (prefers-reduced-motion: reduce) {
