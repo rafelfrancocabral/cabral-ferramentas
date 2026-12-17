@@ -785,27 +785,32 @@ async function fetchCatalogProducts(initial = false) {
         const usedIds = new Set(promoProducts.map(p => p.id));
         const usedCats = new Set(promoProducts.map(p => p.categoria).filter(Boolean));
 
-        // 2) 1 representative per missing category (with photo preferred) - em paralelo
+        // 2) 1 representative per missing category (with photo preferred) - em lotes
         const missingCats = _catalogCategories.filter(c => !usedCats.has(c.nome));
-        const catResults = await Promise.all(missingCats.map(async (cat) => {
-            let { data } = await db
-                .from(SUPABASE_PRODUCTS_TABLE)
-                .select(selectFields)
-                .eq('visivel', true)
-                .eq('categoria', cat.nome)
-                .not('imagens', 'eq', '{}')
-                .not('imagens', 'is', null)
-                .limit(1);
-            if (!data || data.length === 0) {
-                ({ data } = await db
+        const catResults = [];
+        for (let i = 0; i < missingCats.length; i += 6) {
+            const batch = missingCats.slice(i, i + 6);
+            const batchResults = await Promise.all(batch.map(async (cat) => {
+                let { data } = await db
                     .from(SUPABASE_PRODUCTS_TABLE)
                     .select(selectFields)
                     .eq('visivel', true)
                     .eq('categoria', cat.nome)
-                    .limit(1));
-            }
-            return (data && data.length > 0) ? data[0] : null;
-        }));
+                    .not('imagens', 'eq', '{}')
+                    .not('imagens', 'is', null)
+                    .limit(1);
+                if (!data || data.length === 0) {
+                    ({ data } = await db
+                        .from(SUPABASE_PRODUCTS_TABLE)
+                        .select(selectFields)
+                        .eq('visivel', true)
+                        .eq('categoria', cat.nome)
+                        .limit(1));
+                }
+                return (data && data.length > 0) ? data[0] : null;
+            }));
+            catResults.push(...batchResults);
+        }
         const catRepresentatives = [];
         for (const item of catResults) {
             if (item && !usedIds.has(item.id)) {
