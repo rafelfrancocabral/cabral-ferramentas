@@ -933,6 +933,23 @@ async function fetchAllTagRows(buildQuery) {
 }
 
 async function fetchTagProducts(tag) {
+    const needle = `tag:${String(tag).toLowerCase()}`;
+
+    function hasTag(p) {
+        const kws = p.palavraschave || p.palavrasChave || [];
+        return Array.isArray(kws) && kws.some(k => String(k).toLowerCase().trim() === needle);
+    }
+
+    // Fonte principal: catálogo já carregado (confiável, sem depender de contains/jsonb)
+    try {
+        const catalog = await fetchCatalogProducts(false);
+        const fromCatalog = (catalog || []).filter(hasTag);
+        if (fromCatalog.length > 0) return fromCatalog;
+    } catch (e) {
+        console.warn('Fallback tag via catálogo falhou:', e);
+    }
+
+    // Fallback: busca direta no banco
     const fieldsWithTip = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, issaldo, precosaldo, produto_problemas(tipo, ordem, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, dica_cabral, ativo))';
     const fieldsNoDica = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, issaldo, precosaldo, produto_problemas(tipo, ordem, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
     const fieldsNoOrdem = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, issaldo, precosaldo, produto_problemas(tipo, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
@@ -948,7 +965,7 @@ async function fetchTagProducts(tag) {
             let { data, error } = await buildQuery().range(from, from + TAG_QUERY_PAGE - 1);
             if (error && /dica_cabral|tipo|issaldo|precosaldo|ordem/i.test(String(error.message || ''))) {
                 const fieldsNoSaldo = fields.replace(', issaldo, precosaldo', '');
-    const candidates = [fieldsNoDica, fieldsNoOrdem, fieldsNoTipo, fieldsFallback, fieldsNoSaldo].filter((f, i, arr) => f !== fields && arr.indexOf(f) === i);
+                const candidates = [fieldsNoDica, fieldsNoOrdem, fieldsNoTipo, fieldsFallback, fieldsNoSaldo].filter((f, i, arr) => f !== fields && arr.indexOf(f) === i);
                 for (const f of candidates) {
                     const prev = fields; fields = f;
                     const r = await buildQuery().range(from, from + TAG_QUERY_PAGE - 1);
@@ -964,10 +981,11 @@ async function fetchTagProducts(tag) {
         return rows;
     }
 
-    // Regra: cards de segmento mostram somente produtos conectados à tag.
-    const byKeyword = await fetchAllTagRowsSafe(() =>
-        base().contains('palavraschave', ['tag:' + tag])
-    );
+    let byKeyword = await fetchAllTagRowsSafe(() => base().contains('palavraschave', [`tag:${tag}`]));
+    if (!byKeyword.length) {
+        // fallback amplo: varre e filtra localmente
+        byKeyword = (await fetchAllTagRowsSafe(() => base())).filter(hasTag);
+    }
 
     const map = new Map();
     byKeyword.forEach(p => map.set(p.id, p));
