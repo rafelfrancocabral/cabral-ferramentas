@@ -969,9 +969,17 @@ async function fetchTagProducts(tag) {
     );
 
     const cats = SEGMENT_TAG_CATS[tag] || [];
-    const byCategory = cats.length
-        ? await fetchAllTagRowsSafe(() => base().in('categoria', cats))
-        : [];
+    let byCategory = [];
+    if (cats.length) {
+        byCategory = await fetchAllTagRowsSafe(() => base().in('categoria', cats));
+        // fallback tolerante por nome de categoria (ex.: Jardinagem/Jardim)
+        if (!byCategory.length || tag === 'Jardineiro') {
+            const catPatterns = cats.map(c => `categoria.ilike.%${c}%`).join(',');
+            const byCatLike = await fetchAllTagRowsSafe(() => base().or(catPatterns));
+            const seen = new Set(byCategory.map(p => p.id));
+            byCatLike.forEach(p => { if (!seen.has(p.id)) byCategory.push(p); });
+        }
+    }
 
     const nameRules = SEGMENT_TAG_NAMES[tag] || [];
     const nameFilter = nameRules
