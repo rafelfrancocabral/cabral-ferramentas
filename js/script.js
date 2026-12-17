@@ -968,15 +968,10 @@ async function fetchTagProducts(tag) {
         let from = 0;
         while (true) {
             let { data, error } = await buildQuery().range(from, from + TAG_QUERY_PAGE - 1);
-            if (error) {
-                const msg = String(error.message || error.details || '');
-                if (/issaldo|precosaldo|dica_cabral|tipo|ordem|relationship|produto_problemas/i.test(msg) && fields !== fieldsFallback) {
-                    const prev = fields;
-                    fields = fieldsFallback;
-                    const r = await buildQuery().range(from, from + TAG_QUERY_PAGE - 1);
-                    if (!r.error) { data = r.data; error = null; }
-                    else { fields = prev; }
-                }
+            if (error && fields !== fieldsFallback) {
+                // qualquer erro: tenta fallback simples
+                fields = fieldsFallback;
+                ({ data, error } = await buildQuery().range(from, from + TAG_QUERY_PAGE - 1));
             }
             if (error) { console.warn('fetchTagProducts erro:', error); break; }
             if (!data || data.length === 0) break;
