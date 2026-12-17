@@ -785,11 +785,9 @@ async function fetchCatalogProducts(initial = false) {
         const usedIds = new Set(promoProducts.map(p => p.id));
         const usedCats = new Set(promoProducts.map(p => p.categoria).filter(Boolean));
 
-        // 2) 1 representative per missing category (with photo preferred)
+        // 2) 1 representative per missing category (with photo preferred) - em paralelo
         const missingCats = _catalogCategories.filter(c => !usedCats.has(c.nome));
-        const catRepresentatives = [];
-        for (const cat of missingCats) {
-            // Try with photo first
+        const catResults = await Promise.all(missingCats.map(async (cat) => {
             let { data } = await db
                 .from(SUPABASE_PRODUCTS_TABLE)
                 .select(selectFields)
@@ -799,7 +797,6 @@ async function fetchCatalogProducts(initial = false) {
                 .not('imagens', 'is', null)
                 .limit(1);
             if (!data || data.length === 0) {
-                // Fallback: any product from this category
                 ({ data } = await db
                     .from(SUPABASE_PRODUCTS_TABLE)
                     .select(selectFields)
@@ -807,9 +804,13 @@ async function fetchCatalogProducts(initial = false) {
                     .eq('categoria', cat.nome)
                     .limit(1));
             }
-            if (data && data.length > 0 && !usedIds.has(data[0].id)) {
-                catRepresentatives.push(data[0]);
-                usedIds.add(data[0].id);
+            return (data && data.length > 0) ? data[0] : null;
+        }));
+        const catRepresentatives = [];
+        for (const item of catResults) {
+            if (item && !usedIds.has(item.id)) {
+                catRepresentatives.push(item);
+                usedIds.add(item.id);
             }
         }
 
@@ -1864,7 +1865,8 @@ async function loadCouponsAsync() {
 }
 
 (async function initCatalog() {
-    await Promise.all([fetchCatalogProducts(true), fetchCatalogCategories(), fetchCategoryCounts(), loadCouponsAsync()]);
+    await fetchCatalogCategories();
+    await Promise.all([fetchCatalogProducts(true), fetchCategoryCounts(), loadCouponsAsync()]);
     const urlTag = new URLSearchParams(location.search).get('tag');
     _activeCatalogTag = (SEGMENT_TAGS.includes(urlTag) ? urlTag : null);
     await renderCatalog('all', _activeCatalogTag);
