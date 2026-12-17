@@ -6220,20 +6220,19 @@ function renderProblemas() {
 }
 
 function openProblemaForm() {
-    const form = document.getElementById('problemaForm');
-    const layout = form?.closest('.problemas-layout');
-    if (layout) layout.classList.add('form-open');
-    if (form) {
-        form.style.display = '';
-        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const modal = document.getElementById('problemaFormModal');
+    if (modal) {
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
     }
 }
 
 function closeProblemaForm() {
-    const form = document.getElementById('problemaForm');
-    const layout = form?.closest('.problemas-layout');
-    if (layout) layout.classList.remove('form-open');
-    if (form) form.style.display = 'none';
+    const modal = document.getElementById('problemaFormModal');
+    if (modal) {
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
 }
 
 function resetProblemaForm() {
@@ -6533,13 +6532,16 @@ function initProblemasPage() {
 
     document.getElementById('problemaNovaDorBtn')?.addEventListener('click', () => {
         resetProblemaForm();
-        // resetProblemaForm hides; reopen as fresh
         const title = document.getElementById('problemaFormTitle');
         if (title) title.textContent = 'Nova dor';
         openProblemaForm();
         document.getElementById('problemaTitulo')?.focus();
     });
     document.getElementById('problemaCancelBtn')?.addEventListener('click', resetProblemaForm);
+    document.getElementById('problemaFormClose')?.addEventListener('click', resetProblemaForm);
+    document.getElementById('problemaFormModal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'problemaFormModal') resetProblemaForm();
+    });
     document.getElementById('problemaLimparExemplosBtn')?.addEventListener('click', abrirModalLimparExemplos);
     document.getElementById('problemaEditSelectedBtn')?.addEventListener('click', editarProblemaSelecionado);
     document.getElementById('problemaRemoveSelectedBtn')?.addEventListener('click', removerProblemasSelecionados);
