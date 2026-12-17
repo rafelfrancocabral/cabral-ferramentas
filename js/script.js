@@ -178,6 +178,7 @@ let aiSearchContext = null;
 let _aiLastSearch = null;
 let _searchResultsActive = false;
 let _quickFilterActive = false;
+let _activeCatalogTag = null;
 
 function addAiMsg(text, isUser = false) {
     const div = document.createElement('div');
@@ -1850,7 +1851,8 @@ async function loadCouponsAsync() {
 (async function initCatalog() {
     await Promise.all([fetchCatalogProducts(true), fetchCatalogCategories(), fetchCategoryCounts(), loadCouponsAsync()]);
     const urlTag = new URLSearchParams(location.search).get('tag');
-    renderCatalog('all', SEGMENT_TAGS.includes(urlTag) ? urlTag : null);
+    _activeCatalogTag = (SEGMENT_TAGS.includes(urlTag) ? urlTag : null);
+    await renderCatalog('all', _activeCatalogTag);
     renderFooterCategories();
     updateCartBadge();
     renderCartSidebar();
@@ -2306,6 +2308,7 @@ function closePromoPopup() {
         const secDestaques = document.getElementById('catalogDestaques');
         const secPromos = document.getElementById('catalogPromos');
         const empty = document.getElementById('catalogEmpty');
+        const activeFilters = document.getElementById('catalogActiveFilters');
         if (!secAll || !allGrid) return;
 
         secDestaques.style.display = 'none';
@@ -2313,6 +2316,11 @@ function closePromoPopup() {
         secAll.style.display = '';
         _searchResultsActive = false;
         _quickFilterActive = true;
+        _activeCatalogTag = null;
+        if (activeFilters) activeFilters.innerHTML = '';
+        const dropdownLabel = document.getElementById('catalogDropdownLabel');
+        if (dropdownLabel) dropdownLabel.textContent = 'Todas as Categorias';
+        document.querySelectorAll('#catalogDropdownList .catalog-dropdown-item').forEach(i => i.classList.toggle('active', i.dataset.cat === 'all'));
         try { sessionStorage.removeItem('cabral_search_state'); } catch (e) {}
 
         const loader = document.getElementById('catalogLoadMore');
