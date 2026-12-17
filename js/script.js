@@ -946,7 +946,7 @@ async function fetchTagProducts(tag) {
         let from = 0;
         while (true) {
             let { data, error } = await buildQuery().range(from, from + TAG_QUERY_PAGE - 1);
-            if (error && /dica_cabral|tipo/i.test(String(error.message || ''))) {
+            if (error && /dica_cabral|tipo|issaldo|precosaldo|ordem/i.test(String(error.message || ''))) {
                 const fieldsNoSaldo = fields.replace(', issaldo, precosaldo', '');
     const candidates = [fieldsNoDica, fieldsNoOrdem, fieldsNoTipo, fieldsFallback, fieldsNoSaldo].filter((f, i, arr) => f !== fields && arr.indexOf(f) === i);
                 for (const f of candidates) {
@@ -964,38 +964,13 @@ async function fetchTagProducts(tag) {
         return rows;
     }
 
+    // Regra: cards de segmento mostram somente produtos conectados à tag.
     const byKeyword = await fetchAllTagRowsSafe(() =>
-        base().contains('palavraschave', JSON.stringify(['tag:' + tag]))
+        base().contains('palavraschave', ['tag:' + tag])
     );
 
-    const cats = SEGMENT_TAG_CATS[tag] || [];
-    let byCategory = [];
-    if (cats.length) {
-        byCategory = await fetchAllTagRowsSafe(() => base().in('categoria', cats));
-        // fallback tolerante por nome de categoria (ex.: Jardinagem/Jardim)
-        if (!byCategory.length || tag === 'Jardineiro') {
-            const catPatterns = cats.map(c => `categoria.ilike.%${c}%`).join(',');
-            const byCatLike = await fetchAllTagRowsSafe(() => base().or(catPatterns));
-            const seen = new Set(byCategory.map(p => p.id));
-            byCatLike.forEach(p => { if (!seen.has(p.id)) byCategory.push(p); });
-        }
-    }
-
-    const nameRules = SEGMENT_TAG_NAMES[tag] || [];
-    const nameFilter = nameRules
-        .map(words => 'nome.ilike.' + words.map(w => '%' + w + '%').join(''))
-        .join(',');
-    const byName = nameFilter
-        ? await fetchAllTagRowsSafe(() => base().or(nameFilter))
-        : [];
-
-    const brands = SEGMENT_TAG_BRANDS[tag] || [];
-    const byBrand = brands.length
-        ? await fetchAllTagRowsSafe(() => base().in('marca', brands))
-        : [];
-
     const map = new Map();
-    [...byKeyword, ...byCategory, ...byName, ...byBrand].forEach(p => map.set(p.id, p));
+    byKeyword.forEach(p => map.set(p.id, p));
     return [...map.values()];
 }
 
