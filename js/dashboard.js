@@ -3403,7 +3403,10 @@ function countProductsByCategory(catName) {
     return products.filter(p => p.categoria === catName).length;
 }
 
-function renderCategories() {
+async function renderCategories() {
+    if (!_productsLoaded) {
+        try { await loadProducts(); } catch (e) { console.error('Erro ao carregar produtos para categorias:', e); }
+    }
     const cats = [...getCategories()].sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
     const tbody = document.getElementById('categoryTableBody');
     const empty = document.getElementById('categoryListEmpty');
