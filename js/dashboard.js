@@ -6086,7 +6086,7 @@ async function loadProblemas(force) {
     _problemasLoaded = false;
 
     let [problemasRes, linksRes] = await Promise.all([
-        adminDb(SUPABASE_PROBLEMS_TABLE).select('*').order('ordem', { ascending: true }),
+        adminDb(SUPABASE_PROBLEMS_TABLE).select('*').order('titulo', { ascending: true }),
         adminDb(SUPABASE_PRODUCT_PROBLEMS_TABLE).select('produto_id, problema_id, tipo, ordem')
     ]);
     if (linksRes.error && /tipo|ordem/i.test(String(linksRes.error.message || linksRes.error.details || ''))) {
@@ -6101,12 +6101,9 @@ async function loadProblemas(force) {
         showToast('Erro ao carregar problemas: ' + profErrorMessage(problemasRes.error));
         _problemasCache = [];
     } else {
-        _problemasCache = (problemasRes.data || []).slice().sort((a, b) => {
-            const oa = parseInt(a.ordem, 10) || 0;
-            const ob = parseInt(b.ordem, 10) || 0;
-            if (oa !== ob) return oa - ob;
-            return String(a.titulo || '').localeCompare(String(b.titulo || ''), 'pt-BR');
-        });
+        _problemasCache = (problemasRes.data || []).slice().sort((a, b) =>
+            String(a.titulo || '').localeCompare(String(b.titulo || ''), 'pt-BR', { sensitivity: 'base' })
+        );
     }
 
     _problemaLinks = new Map();
@@ -6222,6 +6219,23 @@ function renderProblemas() {
     updateProblemasToolbar();
 }
 
+function openProblemaForm() {
+    const form = document.getElementById('problemaForm');
+    const layout = form?.closest('.problemas-layout');
+    if (layout) layout.classList.add('form-open');
+    if (form) {
+        form.style.display = '';
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+
+function closeProblemaForm() {
+    const form = document.getElementById('problemaForm');
+    const layout = form?.closest('.problemas-layout');
+    if (layout) layout.classList.remove('form-open');
+    if (form) form.style.display = 'none';
+}
+
 function resetProblemaForm() {
     const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
     set('problemaId', '');
@@ -6231,17 +6245,14 @@ function resetProblemaForm() {
     set('problemaMensagemIA', '');
     set('problemaDicaCabral', '');
     _problemaMsgTouched = false;
-    set('problemaOrdem', '0');
     set('problemaProdSearchPrincipal', '');
     set('problemaProdSearchComplementar', '');
     const ativo = document.getElementById('problemaAtivo');
     if (ativo) ativo.checked = true;
     const title = document.getElementById('problemaFormTitle');
-    if (title) title.textContent = 'Novo Problema';
+    if (title) title.textContent = 'Nova dor';
     const submit = document.getElementById('problemaSubmitBtn');
     if (submit) submit.innerHTML = '<i class="fas fa-check"></i> Salvar';
-    const cancel = document.getElementById('problemaCancelBtn');
-    if (cancel) cancel.style.display = 'none';
     ['Principal','Complementar'].forEach(tipo => {
         const results = document.getElementById('problemaProdResults' + tipo);
         if (results) { results.innerHTML = ''; results.classList.remove('is-open'); }
@@ -6250,6 +6261,7 @@ function resetProblemaForm() {
     _selectedProblemaProdutosComplementar = [];
     renderSelectedProblemaProdutos('principal');
     renderSelectedProblemaProdutos('complementar');
+    closeProblemaForm();
 }
 
 function getSelectedProblemaList(tipo) {
@@ -6348,11 +6360,9 @@ window.editProblema = function (id) {
         _problemaMsgTouched = false;
     }
     document.getElementById('problemaDicaCabral').value = p.dica_cabral || '';
-    document.getElementById('problemaOrdem').value = parseInt(p.ordem, 10) || 0;
     document.getElementById('problemaAtivo').checked = p.ativo !== false;
-    document.getElementById('problemaFormTitle').textContent = 'Editar Problema';
+    document.getElementById('problemaFormTitle').textContent = 'Editar dor';
     document.getElementById('problemaSubmitBtn').innerHTML = '<i class="fas fa-check"></i> Atualizar';
-    document.getElementById('problemaCancelBtn').style.display = '';
     const link = _problemaLinks.get(p.id) || { principal: [], complementar: [] };
     if (link instanceof Set || Array.isArray(link)) {
         _selectedProblemaProdutosPrincipal = Array.from(link);
@@ -6363,6 +6373,7 @@ window.editProblema = function (id) {
     }
     renderSelectedProblemaProdutos('principal');
     renderSelectedProblemaProdutos('complementar');
+    openProblemaForm();
     document.getElementById('problemaTitulo')?.focus();
 };
 
@@ -6520,10 +6531,22 @@ function initProblemasPage() {
     const form = document.getElementById('problemaForm');
     if (!form) return;
 
+    document.getElementById('problemaNovaDorBtn')?.addEventListener('click', () => {
+        resetProblemaForm();
+        // resetProblemaForm hides; reopen as fresh
+        const title = document.getElementById('problemaFormTitle');
+        if (title) title.textContent = 'Nova dor';
+        openProblemaForm();
+        document.getElementById('problemaTitulo')?.focus();
+    });
     document.getElementById('problemaCancelBtn')?.addEventListener('click', resetProblemaForm);
     document.getElementById('problemaLimparExemplosBtn')?.addEventListener('click', abrirModalLimparExemplos);
     document.getElementById('problemaEditSelectedBtn')?.addEventListener('click', editarProblemaSelecionado);
     document.getElementById('problemaRemoveSelectedBtn')?.addEventListener('click', removerProblemasSelecionados);
+
+    document.querySelector('.sidebar-link[data-page="problemas"]')?.addEventListener('click', () => {
+        resetProblemaForm();
+    });
 
     document.getElementById('limparExemplosClose')?.addEventListener('click', fecharModalLimparExemplos);
     document.getElementById('limparExemplosCancel')?.addEventListener('click', fecharModalLimparExemplos);
@@ -6578,8 +6601,7 @@ function initProblemasPage() {
             palavras_chave: parseProblemaKeywords(document.getElementById('problemaPalavras').value),
             mensagem_ia: document.getElementById('problemaMensagemIA').value.trim() || null,
             dica_cabral: document.getElementById('problemaDicaCabral').value.trim() || null,
-            ativo: document.getElementById('problemaAtivo').checked,
-            ordem: parseInt(document.getElementById('problemaOrdem').value, 10) || 0
+            ativo: document.getElementById('problemaAtivo').checked
         };
 
         const id = parseInt(document.getElementById('problemaId').value, 10);

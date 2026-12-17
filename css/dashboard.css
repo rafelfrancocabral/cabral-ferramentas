@@ -5087,9 +5087,13 @@ button { cursor: pointer; }
    =========================== */
 .problemas-layout {
     display: grid;
-    grid-template-columns: minmax(320px, 420px) 1fr;
+    grid-template-columns: 1fr;
     gap: 20px;
     align-items: start;
+}
+
+.problemas-layout.form-open {
+    grid-template-columns: minmax(320px, 420px) 1fr;
 }
 
 .problema-form-card {
@@ -5122,10 +5126,9 @@ button { cursor: pointer; }
 }
 
 .problema-form-row {
-    display: grid;
-    grid-template-columns: 100px 1fr;
+    display: flex;
     gap: 12px;
-    align-items: end;
+    align-items: center;
 }
 
 .problema-produtos-block {
@@ -5342,5 +5345,6 @@ button { cursor: pointer; }
 }
 
 @media (max-width: 1100px) {
-    .problemas-layout { grid-template-columns: 1fr; }
+    .problemas-layout,
+    .problemas-layout.form-open { grid-template-columns: 1fr; }
 }
