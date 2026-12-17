@@ -958,12 +958,9 @@ async function fetchTagProducts(tag) {
     }
 
     // 2) Busca direta no banco (fonte confiável) - varre e filtra localmente
-    const fieldsWithTip = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, issaldo, precosaldo, produto_problemas(tipo, ordem, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, dica_cabral, ativo))';
-    const fieldsNoDica = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, issaldo, precosaldo, produto_problemas(tipo, ordem, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
-    const fieldsNoOrdem = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, issaldo, precosaldo, produto_problemas(tipo, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
-    const fieldsNoTipo = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, issaldo, precosaldo, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
-    const fieldsFallback = fieldsNoTipo;
-    let fields = fieldsWithTip;
+    const fieldsFull = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, issaldo, precosaldo';
+    const fieldsFallback = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional';
+    let fields = fieldsFull;
     const base = () => db.from(SUPABASE_PRODUCTS_TABLE).select(fields).eq('visivel', true);
 
     async function fetchAllTagRowsSafe(buildQuery) {
@@ -971,14 +968,14 @@ async function fetchTagProducts(tag) {
         let from = 0;
         while (true) {
             let { data, error } = await buildQuery().range(from, from + TAG_QUERY_PAGE - 1);
-            if (error && /dica_cabral|tipo|issaldo|precosaldo|ordem|palavraschave/i.test(String(error.message || ''))) {
-                const fieldsNoSaldo = fields.replace(', issaldo, precosaldo', '');
-                const candidates = [fieldsNoDica, fieldsNoOrdem, fieldsNoTipo, fieldsFallback, fieldsNoSaldo].filter((f, i, arr) => f !== fields && arr.indexOf(f) === i);
-                for (const f of candidates) {
-                    const prev = fields; fields = f;
+            if (error) {
+                const msg = String(error.message || error.details || '');
+                if (/issaldo|precosaldo|dica_cabral|tipo|ordem|relationship|produto_problemas/i.test(msg) && fields !== fieldsFallback) {
+                    const prev = fields;
+                    fields = fieldsFallback;
                     const r = await buildQuery().range(from, from + TAG_QUERY_PAGE - 1);
-                    if (!r.error) { data = r.data; error = null; break; }
-                    fields = prev; error = r.error;
+                    if (!r.error) { data = r.data; error = null; }
+                    else { fields = prev; }
                 }
             }
             if (error) { console.warn('fetchTagProducts erro:', error); break; }
