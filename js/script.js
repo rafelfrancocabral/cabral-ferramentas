@@ -1209,7 +1209,7 @@ function renderProductGrid(products, container, append = false) {
         const stockClass = product.estoque <= 0 ? 'out' : '';
 
         const badges = [];
-        if (product.isDestaque) badges.push('<span class="catalog-badge destaque"><i class="fas fa-star"></i> Destaque</span>');
+        if (product.isDestaque) badges.push('<span class="catalog-badge destaque"><i class="fas fa-fire"></i> Mais Vendido</span>');
         if (product.isPromocao) badges.push('<span class="catalog-badge promo"><i class="fas fa-fire"></i> Promoção</span>');
         else if (product.isSaldo && product.precoSaldo > 0) badges.push('<span class="catalog-badge promo" style="background:#f59e0b;"><i class="fas fa-bolt"></i> Saldo</span>');
 
