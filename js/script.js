@@ -234,10 +234,10 @@ function buildSearchCacheKey(query) {
 async function ensureCatalogSearchPool() {
     if (_catalogSearchPool) return _catalogSearchPool;
     const PAGE_SIZE = 1000;
-    const fieldsWithTip = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(tipo, ordem, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, dica_cabral, ativo))';
-    const fieldsNoDica = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(tipo, ordem, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
-    const fieldsNoOrdem = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(tipo, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
-    const fieldsNoTipo = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
+    const fieldsWithTip = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, issaldo, precosaldo, produto_problemas(tipo, ordem, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, dica_cabral, ativo))';
+    const fieldsNoDica = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, issaldo, precosaldo, produto_problemas(tipo, ordem, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
+    const fieldsNoOrdem = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, issaldo, precosaldo, produto_problemas(tipo, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
+    const fieldsNoTipo = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, issaldo, precosaldo, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
     const fieldsFallback = fieldsNoTipo;
     let fields = fieldsWithTip;
     let all = [];
@@ -251,7 +251,8 @@ async function ensureCatalogSearchPool() {
             .range(from, from + PAGE_SIZE - 1);
         if (error && /dica_cabral|tipo/i.test(String(error.message || ''))) {
             // tenta sem dica_cabral (mantém tipo), depois sem tipo, depois sem ambos
-            const candidates = [fieldsNoDica, fieldsNoOrdem, fieldsNoTipo, fieldsFallback].filter(f => f !== fields);
+            const fieldsNoSaldo = fields.replace(', issaldo, precosaldo', '');
+    const candidates = [fieldsNoDica, fieldsNoOrdem, fieldsNoTipo, fieldsFallback, fieldsNoSaldo].filter((f, i, arr) => f !== fields && arr.indexOf(f) === i);
             for (const f of candidates) {
                 const r = await db
                     .from(SUPABASE_PRODUCTS_TABLE)
@@ -769,7 +770,7 @@ async function fetchCatalogProducts(initial = false) {
     if (_catalogAllLoaded && !initial) return _catalogProducts;
 
     if (initial) {
-        const selectFields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional';
+        const selectFields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, issaldo, precosaldo';
 
         // 1) All destaque + promo
         const { data: promoData } = await db
@@ -835,7 +836,7 @@ async function fetchCatalogProducts(initial = false) {
         const from = _catalogPage * CATALOG_PAGE_SIZE;
         const { data, error } = await db
             .from(SUPABASE_PRODUCTS_TABLE)
-            .select('id, codigo, nome, marca, categoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional')
+            .select('id, codigo, nome, marca, categoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, issaldo, precosaldo')
             .eq('visivel', true)
             .order('id', { ascending: true })
             .range(from, from + CATALOG_PAGE_SIZE - 1);
@@ -923,10 +924,10 @@ async function fetchAllTagRows(buildQuery) {
 }
 
 async function fetchTagProducts(tag) {
-    const fieldsWithTip = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(tipo, ordem, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, dica_cabral, ativo))';
-    const fieldsNoDica = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(tipo, ordem, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
-    const fieldsNoOrdem = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(tipo, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
-    const fieldsNoTipo = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
+    const fieldsWithTip = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, issaldo, precosaldo, produto_problemas(tipo, ordem, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, dica_cabral, ativo))';
+    const fieldsNoDica = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, issaldo, precosaldo, produto_problemas(tipo, ordem, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
+    const fieldsNoOrdem = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, issaldo, precosaldo, produto_problemas(tipo, problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
+    const fieldsNoTipo = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, issaldo, precosaldo, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, ativo))';
     const fieldsFallback = fieldsNoTipo;
     let fields = fieldsWithTip;
     const base = () => db.from(SUPABASE_PRODUCTS_TABLE).select(fields).eq('visivel', true);
@@ -937,7 +938,8 @@ async function fetchTagProducts(tag) {
         while (true) {
             let { data, error } = await buildQuery().range(from, from + TAG_QUERY_PAGE - 1);
             if (error && /dica_cabral|tipo/i.test(String(error.message || ''))) {
-                const candidates = [fieldsNoDica, fieldsNoOrdem, fieldsNoTipo, fieldsFallback].filter(f => f !== fields);
+                const fieldsNoSaldo = fields.replace(', issaldo, precosaldo', '');
+    const candidates = [fieldsNoDica, fieldsNoOrdem, fieldsNoTipo, fieldsFallback, fieldsNoSaldo].filter((f, i, arr) => f !== fields && arr.indexOf(f) === i);
                 for (const f of candidates) {
                     const prev = fields; fields = f;
                     const r = await buildQuery().range(from, from + TAG_QUERY_PAGE - 1);
@@ -1008,7 +1010,7 @@ async function fetchCategoryProducts(category) {
     while (true) {
         const { data, error } = await db
             .from(SUPABASE_PRODUCTS_TABLE)
-            .select('id, codigo, nome, marca, categoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional')
+            .select('id, codigo, nome, marca, categoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, issaldo, precosaldo')
             .eq('categoria', category)
             .order('id', { ascending: true })
             .range(from, from + PAGE_SIZE - 1);
@@ -1028,7 +1030,9 @@ function normalizeProduct(p) {
         palavrasChave: p.palavraschave || p.palavrasChave || [],
         isDestaque: p.isdestaque || p.isDestaque || false,
         isPromocao: p.ispromocao || p.isPromocao || false,
-        precoPromocional: p.precopromocional || p.precoPromocional || 0
+        precoPromocional: p.precopromocional || p.precoPromocional || 0,
+        isSaldo: p.issaldo || p.isSaldo || false,
+        precoSaldo: p.precosaldo || p.precoSaldo || 0
     };
 }
 
@@ -1163,8 +1167,8 @@ async function renderCatalog(filter = 'all', tag = null) {
 
     empty.style.display = 'none';
     filtered.sort((a, b) => {
-        const aPriority = (a.isdestaque || a.isDestaque) ? 2 : (a.ispromocao || a.isPromocao) ? 1 : 0;
-        const bPriority = (b.isdestaque || b.isDestaque) ? 2 : (b.ispromocao || b.isPromocao) ? 1 : 0;
+        const aPriority = (a.isdestaque || a.isDestaque) ? 3 : (a.ispromocao || a.isPromocao) ? 2 : ((a.issaldo || a.isSaldo) ? 1 : 0);
+        const bPriority = (b.isdestaque || b.isDestaque) ? 3 : (b.ispromocao || b.isPromocao) ? 2 : ((b.issaldo || b.isSaldo) ? 1 : 0);
         if (bPriority !== aPriority) return bPriority - aPriority;
         const aHasImg = a.imagens && a.imagens.length > 0 ? 1 : 0;
         const bHasImg = b.imagens && b.imagens.length > 0 ? 1 : 0;
@@ -1207,6 +1211,7 @@ function renderProductGrid(products, container, append = false) {
         const badges = [];
         if (product.isDestaque) badges.push('<span class="catalog-badge destaque"><i class="fas fa-star"></i> Destaque</span>');
         if (product.isPromocao) badges.push('<span class="catalog-badge promo"><i class="fas fa-fire"></i> Promoção</span>');
+        else if (product.isSaldo && product.precoSaldo > 0) badges.push('<span class="catalog-badge promo" style="background:#f59e0b;"><i class="fas fa-bolt"></i> Saldo</span>');
 
         const card = document.createElement('div');
         card.className = 'catalog-card';
@@ -1267,7 +1272,7 @@ window.addToCart = function(productId, btnEl) {
         existing.qty += qty;
     } else {
         const img = (product.imagens && product.imagens.length > 0) ? product.imagens[0].replace('.webp', '_thumb.webp') : '';
-        const hasPromo = product.isPromocao && product.precoPromocional;
+        const hasPromo = (product.isPromocao && product.precoPromocional) || (product.isSaldo && product.precoSaldo && Number(product.precoSaldo) < Number(product.preco));
         cart.push({
             id: product.id,
             codigo: product.codigo || '',
@@ -2326,54 +2331,57 @@ function closePromoPopup() {
     }
 
     async function fetchQuickProducts(kind) {
-        const fields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, dica_cabral, ativo))';
-        const query = () => db.from(SUPABASE_PRODUCTS_TABLE).select(fields).eq('visivel', true);
+        const fields = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, issaldo, precosaldo, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, dica_cabral, ativo))';
+        const fieldsFallback = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, issaldo, precosaldo, produto_problemas(problemas(id, titulo, descricao, palavras_chave, mensagem_ia, dica_cabral, ativo))';
+        const query = (f = fields) => db.from(SUPABASE_PRODUCTS_TABLE).select(f).eq('visivel', true);
 
         if (kind === 'best') {
-            const { data, error } = await query().eq('isdestaque', true).order('id', { ascending: true }).limit(120);
+            let { data, error } = await query().eq('isdestaque', true).order('id', { ascending: true }).limit(120);
+            if (error) ({ data, error } = await query(fieldsFallback).eq('isdestaque', true).order('id', { ascending: true }).limit(120));
             if (error) throw error;
             return { products: data || [], title: 'Mais Vendidos', icon: 'fas fa-fire' };
         }
 
         if (kind === 'promo') {
-            const { data, error } = await query()
+            let { data, error } = await query()
                 .eq('ispromocao', true)
                 .gt('precopromocional', 0)
                 .order('precopromocional', { ascending: true })
                 .limit(120);
+            if (error) ({ data, error } = await query(fieldsFallback).eq('ispromocao', true).gt('precopromocional', 0).order('precopromocional', { ascending: true }).limit(120));
             if (error) throw error;
-            if (data && data.length) return { products: data, title: 'Promoções', icon: 'fas fa-tags' };
-
-            // Sem produtos marcados como promoção no painel: mostra a seleção de destaques.
-            const fallback = await query().eq('isdestaque', true).order('id', { ascending: true }).limit(120);
-            if (fallback.error) throw fallback.error;
-            return { products: fallback.data || [], title: 'Ofertas de Natal', icon: 'fas fa-tags' };
+            return { products: data || [], title: 'Promoções', icon: 'fas fa-tags' };
         }
 
-        // Saldão: maiores descontos. Se não houver promoções, menores preços com foto.
-        const { data: promoRows, error: promoError } = await query()
-            .eq('ispromocao', true)
-            .gt('precopromocional', 0)
-            .limit(1000);
-        if (promoError) throw promoError;
-
-        const discounted = (promoRows || []).filter(p => Number(p.precopromocional) < Number(p.preco));
-        if (discounted.length) {
-            discounted.sort((a, b) => {
-                const da = (Number(a.preco) - Number(a.precopromocional)) / Number(a.preco);
-                const dbDiscount = (Number(b.preco) - Number(b.precopromocional)) / Number(b.preco);
-                return dbDiscount - da;
-            });
-            return { products: discounted.slice(0, 120), title: 'Saldão', icon: 'fas fa-percent' };
+        // Saldão: produtos marcados como saldo
+        let { data, error } = await query()
+            .eq('issaldo', true)
+            .order('id', { ascending: true })
+            .limit(120);
+        if (error) {
+            // fallback: se coluna issaldo não existe ainda, usa lógica antiga
+            const { data: promoRows, error: promoError } = await query(fieldsFallback)
+                .eq('ispromocao', true)
+                .gt('precopromocional', 0)
+                .limit(1000);
+            if (promoError) throw promoError;
+            const discounted = (promoRows || []).filter(p => Number(p.precopromocional) < Number(p.preco));
+            if (discounted.length) {
+                discounted.sort((a, b) => {
+                    const da = (Number(a.preco) - Number(a.precopromocional)) / Number(a.preco);
+                    const dbDiscount = (Number(b.preco) - Number(b.precopromocional)) / Number(b.preco);
+                    return dbDiscount - da;
+                });
+                return { products: discounted.slice(0, 120), title: 'Saldão', icon: 'fas fa-percent' };
+            }
+            return { products: [], title: 'Saldão', icon: 'fas fa-percent' };
         }
-
-        const { data: cheap, error: cheapError } = await query()
-            .gt('preco', 4.99)
-            .order('preco', { ascending: true })
-            .limit(400);
-        if (cheapError) throw cheapError;
-        const withImage = (cheap || []).filter(p => p.imagens && p.imagens.length).slice(0, 120);
-        return { products: withImage, title: 'Saldão — menores preços', icon: 'fas fa-percent' };
+        const saldoProducts = (data || []).filter(p => {
+            const preco = Number(p.preco) || 0;
+            const ps = Number(p.precosaldo) || 0;
+            return ps > 0 ? ps < preco : true;
+        });
+        return { products: saldoProducts, title: 'Saldão', icon: 'fas fa-percent' };
     }
 
     async function openQuickFilter(kind) {

@@ -1845,6 +1845,11 @@ document.getElementById('btnNewProduct').addEventListener('click', () => {
     updateSubcategorySelects();
     document.getElementById('prodDescricao').innerHTML = '';
     document.getElementById('promoPriceGroup').style.display = 'none';
+    document.getElementById('saldoPriceGroup').style.display = 'none';
+    const saldoChk = document.getElementById('prodSaldo'); if (saldoChk) saldoChk.checked = false;
+    const pSaldo = document.getElementById('prodPrecoSaldo'); if (pSaldo) pSaldo.value = '';
+    const pPct = document.getElementById('prodSaldoPercent'); if (pPct) pPct.value = '';
+    updateSaldoPreview();
     pendingUploadedImages = [];
     renderImagePreviews();
     pendingTags = [];
@@ -2270,6 +2275,59 @@ document.getElementById('prodPromocao')?.addEventListener('change', (e) => {
     document.getElementById('promoPriceGroup').style.display = e.target.checked ? '' : 'none';
 });
 
+// Saldo toggle
+document.getElementById('prodSaldo')?.addEventListener('change', (e) => {
+    document.getElementById('saldoPriceGroup').style.display = e.target.checked ? '' : 'none';
+    if (e.target.checked) updateSaldoPreview();
+});
+
+function _parseMoneyInput(v) {
+    return parseFloat(String(v || '').replace(/\./g, '').replace(',', '.')) || 0;
+}
+
+function updateSaldoPreview() {
+    const preco = _parseMoneyInput(document.getElementById('prodPreco').value);
+    const saldo = _parseMoneyInput(document.getElementById('prodPrecoSaldo').value);
+    const pct = _parseMoneyInput(document.getElementById('prodSaldoPercent').value);
+    const el = document.getElementById('saldoPreview');
+    if (!el) return;
+    if (preco > 0 && saldo > 0 && saldo < preco) {
+        const disc = ((preco - saldo) / preco * 100).toFixed(1).replace('.', ',');
+        el.innerHTML = `<strong style="color:#166534;">${disc}% OFF</strong>&nbsp; <span style="color:#888;">de R$ ${preco.toFixed(2).replace('.', ',')} por R$ ${saldo.toFixed(2).replace('.', ',')}</span>`;
+    } else if (preco > 0 && pct > 0 && pct < 100) {
+        const novo = preco * (1 - pct / 100);
+        el.innerHTML = `<strong style="color:#166534;">R$ ${novo.toFixed(2).replace('.', ',')}</strong>&nbsp; <span style="color:#888;">(${pct.toFixed(1).replace('.', ',')}% OFF)</span>`;
+    } else {
+        el.textContent = 'Informe preço ou %';
+    }
+}
+
+document.getElementById('prodPrecoSaldo')?.addEventListener('input', (e) => {
+    const preco = _parseMoneyInput(document.getElementById('prodPreco').value);
+    const saldo = _parseMoneyInput(e.target.value);
+    if (preco > 0 && saldo > 0 && saldo < preco) {
+        const pct = ((preco - saldo) / preco * 100).toFixed(2).replace('.', ',');
+        const pctEl = document.getElementById('prodSaldoPercent');
+        if (pctEl && document.activeElement === e.target) pctEl.value = pct;
+    }
+    updateSaldoPreview();
+});
+
+document.getElementById('prodSaldoPercent')?.addEventListener('input', (e) => {
+    const preco = _parseMoneyInput(document.getElementById('prodPreco').value);
+    const pct = _parseMoneyInput(e.target.value);
+    if (preco > 0 && pct > 0 && pct < 100) {
+        const novo = (preco * (1 - pct / 100)).toFixed(2).replace('.', ',');
+        const saldoEl = document.getElementById('prodPrecoSaldo');
+        if (saldoEl && document.activeElement === e.target) saldoEl.value = novo;
+    }
+    updateSaldoPreview();
+});
+
+document.getElementById('prodPreco')?.addEventListener('input', () => {
+    if (document.getElementById('prodSaldo')?.checked) updateSaldoPreview();
+});
+
 // ===========================
 // Tag Input (Palavras-chave)
 // ===========================
@@ -2359,8 +2417,21 @@ window.editProduct = async function(id) {
     document.getElementById('prodDestaque').checked = product.isdestaque || product.isDestaque || false;
     document.getElementById('prodPromocao').checked = product.ispromocao || product.isPromocao || false;
     const promoVal = product.precopromocional || product.precoPromocional || 0;
-    document.getElementById('prodPrecoPromo').value = promoVal ? promoVal.toFixed(2).replace('.', ',') : '';
+    document.getElementById('prodPrecoPromo').value = promoVal ? Number(promoVal).toFixed(2).replace('.', ',') : '';
     document.getElementById('promoPriceGroup').style.display = (product.ispromocao || product.isPromocao) ? '' : 'none';
+
+    const isSaldo = product.issaldo || product.isSaldo || false;
+    document.getElementById('prodSaldo').checked = isSaldo;
+    const saldoVal = parseFloat(product.precosaldo || product.precoSaldo) || 0;
+    document.getElementById('prodPrecoSaldo').value = saldoVal ? saldoVal.toFixed(2).replace('.', ',') : '';
+    const precoBase = parseFloat(product.preco) || 0;
+    if (precoBase > 0 && saldoVal > 0 && saldoVal < precoBase) {
+        document.getElementById('prodSaldoPercent').value = (((precoBase - saldoVal) / precoBase) * 100).toFixed(2).replace('.', ',');
+    } else {
+        document.getElementById('prodSaldoPercent').value = '';
+    }
+    document.getElementById('saldoPriceGroup').style.display = isSaldo ? '' : 'none';
+    updateSaldoPreview();
 
     await renderProdutoProblemasReadonly(product.id);
 
@@ -2448,21 +2519,51 @@ productForm.addEventListener('submit', async (e) => {
             ispromocao: document.getElementById('prodPromocao').checked,
             precopromocional: document.getElementById('prodPromocao').checked
                 ? parseFloat(document.getElementById('prodPrecoPromo').value.replace('.', '').replace(',', '.')) || 0
+                : 0,
+            issaldo: document.getElementById('prodSaldo')?.checked || false,
+            precosaldo: document.getElementById('prodSaldo')?.checked
+                ? (parseFloat(document.getElementById('prodPrecoSaldo').value.replace('.', '').replace(',', '.')) || 0)
                 : 0
         };
 
         let savedId = null;
+        const saveProduct = async (data, isUpdate, id) => {
+            if (isUpdate) return await updateProductDB(id, data);
+            return await insertProduct(data);
+        };
+
         if (existingId) {
             const id = parseInt(existingId);
             const existing = getProducts().find(p => p.id === id);
             productData.visivel = existing ? existing.visivel : true;
             delete productData.id;
-            await updateProductDB(id, productData);
+            try {
+                await saveProduct(productData, true, id);
+            } catch (err) {
+                if (/issaldo|precosaldo/i.test(String(err.message || err.details || ''))) {
+                    const { issaldo, precosaldo, ...fallbackData } = productData;
+                    await saveProduct(fallbackData, true, id);
+                    showToast('Produto salvo, mas falta rodar o SQL de "Produto em Saldo" no Supabase.');
+                } else {
+                    throw err;
+                }
+            }
             savedId = id;
             showToast('Produto atualizado com sucesso!');
         } else {
             delete productData.id;
-            const inserted = await insertProduct(productData);
+            let inserted = null;
+            try {
+                inserted = await saveProduct(productData, false, null);
+            } catch (err) {
+                if (/issaldo|precosaldo/i.test(String(err.message || err.details || ''))) {
+                    const { issaldo, precosaldo, ...fallbackData } = productData;
+                    inserted = await saveProduct(fallbackData, false, null);
+                    showToast('Produto salvo, mas falta rodar o SQL de "Produto em Saldo" no Supabase.');
+                } else {
+                    throw err;
+                }
+            }
             if (inserted && inserted.id) savedId = inserted.id;
             showToast('Produto cadastrado com sucesso!');
         }

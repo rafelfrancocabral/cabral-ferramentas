@@ -613,9 +613,32 @@
                                     Produto em Promoção
                                 </label>
                             </div>
-                            <div class="form-group" id="promoPriceGroup" style="display:none;">
+                            <div class="form-group">
+                                <label class="toggle-label">
+                                    <input type="checkbox" id="prodSaldo">
+                                    <span class="toggle-slider"></span>
+                                    Produto em Saldo
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-grid cols-3" id="promoPriceGroup" style="display:none;">
+                            <div class="form-group">
                                 <label>Preço Promocional (R$)</label>
                                 <input type="text" id="prodPrecoPromo" placeholder="0,00">
+                            </div>
+                        </div>
+                        <div class="form-grid cols-3" id="saldoPriceGroup" style="display:none;">
+                            <div class="form-group">
+                                <label>Preço de Saldo (R$)</label>
+                                <input type="text" id="prodPrecoSaldo" placeholder="0,00">
+                            </div>
+                            <div class="form-group">
+                                <label>Desconto (%)</label>
+                                <input type="text" id="prodSaldoPercent" placeholder="Ex: 15">
+                            </div>
+                            <div class="form-group">
+                                <label style="opacity:.7;">Prévia</label>
+                                <div id="saldoPreview" style="padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;background:#fafafa;font-size:0.85rem;color:#555;min-height:42px;display:flex;align-items:center;">Informe preço ou %</div>
                             </div>
                         </div>
                         <div class="form-actions">
@@ -1885,6 +1908,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="js/supabase-config.js?v=8"></script>
     <script src="js/r2-config.js"></script>
-    <script src="js/dashboard.js?v=109"></script>
+    <script src="js/dashboard.js?v=110"></script>
 </body>
 </html>
