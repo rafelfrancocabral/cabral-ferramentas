@@ -5296,7 +5296,7 @@ button { cursor: pointer; }
 
 .problemas-page-actions {
     align-items: center;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 10px;
 }
 
@@ -5310,6 +5310,12 @@ button { cursor: pointer; }
 .problemas-page-actions .btn-secondary-sm.is-disabled,
 .problemas-page-actions .btn-danger-sm.is-disabled {
     opacity: 0.45;
+}
+
+@media (max-width: 700px) {
+    .problemas-page-actions {
+        flex-wrap: wrap;
+    }
 }
 
 #problemasPage .table-container {
