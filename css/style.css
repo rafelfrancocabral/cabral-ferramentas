@@ -5174,6 +5174,13 @@ ul { list-style: none; }
         repeating-linear-gradient(120deg, transparent 0 16px, rgba(139, 207, 122, 0.05) 16px 18px);
 }
 
+.pcard--higienizador-ar { --bg: #162a33; --accent: #7fd3e8; --cta-ink: #162a33; }
+.pcard--higienizador-ar .pcard__tex {
+    background:
+        radial-gradient(60% 50% at 80% 20%, rgba(127, 211, 232, 0.18), transparent 70%),
+        repeating-linear-gradient(120deg, transparent 0 16px, rgba(127, 211, 232, 0.05) 16px 18px);
+}
+
 /* entrada única da grade */
 @media (prefers-reduced-motion: no-preference) {
     .pcard { animation: pcard-in .6s cubic-bezier(.2, .8, .2, 1) both; }
@@ -5183,6 +5190,7 @@ ul { list-style: none; }
     .pcard:nth-child(5) { animation-delay: .24s; }
     .pcard:nth-child(6) { animation-delay: .30s; }
     .pcard:nth-child(7) { animation-delay: .36s; }
+    .pcard:nth-child(8) { animation-delay: .42s; }
     @keyframes pcard-in { from { opacity: 0; transform: translateY(22px); } }
 }
 @media (prefers-reduced-motion: reduce) {

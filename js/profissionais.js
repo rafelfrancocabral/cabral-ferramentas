@@ -4,7 +4,7 @@
 (function () {
     'use strict';
 
-    const SEGMENTS = ['Carpinteiro', 'Eletricista', 'Encanador', 'Marceneiro', 'Mecânico', 'Pedreiro', 'Pintor', 'Serralheiro'];
+    const SEGMENTS = ['Carpinteiro', 'Eletricista', 'Encanador', 'Higienizador de Ar', 'Marceneiro', 'Mecânico', 'Pedreiro', 'Pintor', 'Serralheiro'];
 
     function segmentSlug(segmento) {
         return String(segmento || '')
