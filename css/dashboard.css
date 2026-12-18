@@ -5297,7 +5297,11 @@ button { cursor: pointer; }
 .problemas-page-actions {
     align-items: center;
     flex-wrap: nowrap;
-    gap: 10px;
+    gap: 8px;
+}
+
+.problemas-page-actions > * {
+    flex: 0 0 auto;
 }
 
 .problemas-toolbar-count {
@@ -5321,7 +5325,8 @@ button { cursor: pointer; }
     font-size: 0.85rem;
     font-family: 'Inter', sans-serif;
     width: 220px;
-    min-width: 160px;
+    min-width: 140px;
+    flex: 0 1 220px;
     outline: none;
     transition: var(--transition);
 }
