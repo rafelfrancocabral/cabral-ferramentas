@@ -6147,9 +6147,11 @@ function updateProblemasToolbar() {
 
     const all = document.getElementById('problemasSelectAll');
     if (all) {
-        const total = _problemasCache.length;
-        all.checked = total > 0 && count === total;
-        all.indeterminate = count > 0 && count < total;
+        const visible = getProblemasFiltrados();
+        const total = visible.length;
+        const selectedVisible = visible.filter(p => _problemaSelection.has(p.id)).length;
+        all.checked = total > 0 && selectedVisible === total;
+        all.indeterminate = selectedVisible > 0 && selectedVisible < total;
     }
 }
 
@@ -6161,9 +6163,20 @@ window.toggleProblemaSelecionado = function (id, checked) {
     updateProblemasToolbar();
 };
 
+function getProblemasFiltrados() {
+    const q = normalizeProblemaText(document.getElementById('problemaSearch')?.value || '');
+    if (!q) return _problemasCache.slice();
+    return _problemasCache.filter(p => {
+        const keywords = Array.isArray(p.palavras_chave) ? p.palavras_chave.join(' ') : String(p.palavras_chave || '');
+        const hay = [p.titulo, p.descricao, keywords, p.dica_cabral, p.mensagem_ia].map(x => normalizeProblemaText(x)).join(' ');
+        return hay.includes(q);
+    });
+}
+
 window.toggleTodosProblemas = function (checked) {
-    _problemaSelection.clear();
-    if (checked) _problemasCache.forEach(p => _problemaSelection.add(p.id));
+    const visible = getProblemasFiltrados();
+    if (checked) visible.forEach(p => _problemaSelection.add(p.id));
+    else visible.forEach(p => _problemaSelection.delete(p.id));
     renderProblemas();
 };
 
@@ -6179,17 +6192,31 @@ function renderProblemas() {
         if (!existing.has(id)) _problemaSelection.delete(id);
     }
 
-    if (!_problemasCache.length) {
+    const q = normalizeProblemaText(document.getElementById('problemaSearch')?.value || '');
+    const list = getProblemasFiltrados();
+
+    if (!list.length) {
         tbody.innerHTML = '';
         if (table) table.style.display = 'none';
-        if (empty) empty.style.display = '';
+        if (empty) {
+            empty.style.display = '';
+            const p = empty.querySelector('p');
+            const span = empty.querySelector('span');
+            if (q && _problemasCache.length) {
+                if (p) p.textContent = 'Nenhum problema encontrado';
+                if (span) span.textContent = 'Tente outro termo na busca.';
+            } else {
+                if (p) p.textContent = 'Nenhum problema cadastrado';
+                if (span) span.textContent = 'Cadastre um problema e vincule os produtos que o resolvem.';
+            }
+        }
         updateProblemasToolbar();
         return;
     }
     if (table) table.style.display = '';
     if (empty) empty.style.display = 'none';
 
-    tbody.innerHTML = _problemasCache.map((p, i) => {
+    tbody.innerHTML = list.map((p, i) => {
         const link = _problemaLinks.get(p.id) || { principal: [], complementar: [] };
         const principais = Array.isArray(link.principal) ? link.principal : Array.from(link.principal || []);
         const complementares = Array.isArray(link.complementar) ? link.complementar : Array.from(link.complementar || []);
@@ -6545,6 +6572,7 @@ function initProblemasPage() {
     document.getElementById('problemaLimparExemplosBtn')?.addEventListener('click', abrirModalLimparExemplos);
     document.getElementById('problemaEditSelectedBtn')?.addEventListener('click', editarProblemaSelecionado);
     document.getElementById('problemaRemoveSelectedBtn')?.addEventListener('click', removerProblemasSelecionados);
+    document.getElementById('problemaSearch')?.addEventListener('input', () => renderProblemas());
 
     document.querySelector('.sidebar-link[data-page="problemas"]')?.addEventListener('click', () => {
         resetProblemaForm();
