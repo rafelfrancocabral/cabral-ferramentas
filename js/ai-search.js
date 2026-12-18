@@ -263,6 +263,19 @@
         const phraseBoost = new Map();
         const queryNorm = normalize(query).replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim();
         const queryWords = queryNorm.split(/\s+/).filter(w => w.length >= 3 && !STOP_WORDS.includes(w));
+        const qSet = new Set();
+        for (const w of queryWords) { qSet.add(w); qSet.add(stemWord(w)); }
+        // mapa problema -> produtos vinculados (para reforçar todos do problema)
+        const problemToProducts = new Map();
+        if (Array.isArray(problemPhrases)) {
+            for (const entry of problemPhrases) {
+                const pid = entry.problemaId || null;
+                const prodId = entry.produtoId || entry.id;
+                if (!pid || !prodId) continue;
+                if (!problemToProducts.has(pid)) problemToProducts.set(pid, new Set());
+                problemToProducts.get(pid).add(prodId);
+            }
+        }
         if (Array.isArray(problemPhrases) && queryWords.length) {
             for (const entry of problemPhrases) {
                 const text = entry.text;
@@ -270,10 +283,17 @@
                 const words = text.split(/\s+/).filter(w => w.length >= 3 && !STOP_WORDS.includes(w));
                 if (!words.length) continue;
                 const exact = queryNorm.includes(text);
-                const covered = words.every(w => queryWords.includes(w));
+                const covered = words.every(w => qSet.has(w) || qSet.has(stemWord(w)));
                 if (exact || covered) {
-                    const boost = exact ? 12 : 8;
+                    const boost = exact ? 14 : 10;
                     if (boost > (phraseBoost.get(id) || 0)) phraseBoost.set(id, boost);
+                    // reforça todos os produtos vinculados ao mesmo problema
+                    const linked = problemToProducts.get(entry.problemaId);
+                    if (linked) {
+                        for (const linkedId of linked) {
+                            if (boost > (phraseBoost.get(linkedId) || 0)) phraseBoost.set(linkedId, boost);
+                        }
+                    }
                 }
             }
         }
@@ -308,7 +328,7 @@
                 }
             }
             const problemHit = phraseBoost.get(p.id) || 0;
-            if (!anchorOk || (matched < need && !problemHit)) continue;
+            if (!problemHit && (!anchorOk || matched < need)) continue;
             score += problemHit;
             score += catBoost.get(p.id) || 0;
             scored.push({ p, score, ratio: matched / required.length });
