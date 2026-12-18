@@ -167,19 +167,31 @@
                     if (!txt) continue;
                     for (const tok of tokenizeField(txt)) addToken(tok, p.id, w);
                 }
+                const problemBase = {
+                    id: p.id,
+                    produtoId: p.id,
+                    problemaId: prob.id || null,
+                    titulo: prob.titulo || '',
+                    mensagem_ia: prob.mensagem_ia || prob.mensagemIa || '',
+                    dica_cabral: prob.dica_cabral || prob.dicaCabral || '',
+                    tipo: (String(link.tipo || 'principal').toLowerCase() === 'complementar') ? 'complementar' : 'principal',
+                    ordem: parseInt(link.ordem, 10) || 0
+                };
                 if (prob.titulo) {
                     const phrase = normalize(prob.titulo).replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim();
-                    if (phrase.length >= 5) problemPhrases.push({
-                        text: phrase,
-                        id: p.id,
-                        produtoId: p.id,
-                        problemaId: prob.id || null,
-                        titulo: prob.titulo || '',
-                        mensagem_ia: prob.mensagem_ia || prob.mensagemIa || '',
-                        dica_cabral: prob.dica_cabral || prob.dicaCabral || '',
-                        tipo: (String(link.tipo || 'principal').toLowerCase() === 'complementar') ? 'complementar' : 'principal',
-                        ordem: parseInt(link.ordem, 10) || 0
-                    });
+                    if (phrase.length >= 5) problemPhrases.push({ ...problemBase, text: phrase, source: 'titulo' });
+                }
+                // Palavras-chave do problema também disparam a mensagem/dica no hero
+                const kwList = Array.isArray(prob.palavras_chave)
+                    ? prob.palavras_chave
+                    : String(prob.palavrasChave || prob.palavras_chave || '').split(',');
+                for (const rawKw of kwList) {
+                    const kwPhrase = normalize(String(rawKw || '')).replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim();
+                    if (kwPhrase.length < 3) continue;
+                    // evita duplicar quando keyword é igual ao título
+                    const titleNorm = normalize(prob.titulo || '').replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim();
+                    if (kwPhrase === titleNorm) continue;
+                    problemPhrases.push({ ...problemBase, text: kwPhrase, source: 'keyword' });
                 }
             }
         }
