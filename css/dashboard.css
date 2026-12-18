@@ -5294,6 +5294,11 @@ button { cursor: pointer; }
     gap: 12px;
 }
 
+#problemasPage .page-header-row {
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
 .problemas-page-actions {
     align-items: center;
     flex-wrap: nowrap;
