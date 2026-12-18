@@ -5312,6 +5312,24 @@ button { cursor: pointer; }
     opacity: 0.45;
 }
 
+.problema-search-input {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    font-family: 'Inter', sans-serif;
+    width: 220px;
+    min-width: 160px;
+    outline: none;
+    transition: var(--transition);
+}
+
+.problema-search-input:focus {
+    border-color: var(--accent);
+}
+
 @media (max-width: 700px) {
     .problemas-page-actions {
         flex-wrap: wrap;
