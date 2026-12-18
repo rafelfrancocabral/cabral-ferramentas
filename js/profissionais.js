@@ -284,5 +284,64 @@
         }
     } catch (e) {}
 
+    // Cadastro de profissional (modal -> WhatsApp)
+    const cadModal = document.getElementById('prosCadastroModal');
+    const cadBtn = document.getElementById('btnQueroCadastrar');
+    const cadClose = document.getElementById('prosCadastroClose');
+    const cadCancel = document.getElementById('prosCadastroCancel');
+    const cadForm = document.getElementById('prosCadastroForm');
+    const cadSegmento = document.getElementById('cadSegmento');
+
+    function fillCadastroSegments() {
+        if (!cadSegmento) return;
+        const extras = [...new Set(all.map(p => (p.segmento || '').trim()).filter(Boolean))].filter(s => !SEGMENTS.includes(s));
+        const options = SEGMENTS.concat(extras);
+        cadSegmento.innerHTML = '<option value="">Selecione o segmento</option>' +
+            options.map(seg => `<option value="${escapeHtml(seg)}">${escapeHtml(seg)}</option>`).join('');
+    }
+
+    function openCadastroModal() {
+        fillCadastroSegments();
+        if (cadModal) {
+            cadModal.classList.add('active');
+            cadModal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+    }
+    function closeCadastroModal() {
+        if (cadModal) {
+            cadModal.classList.remove('active');
+            cadModal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+    }
+
+    cadBtn?.addEventListener('click', (e) => { e.preventDefault(); openCadastroModal(); });
+    cadClose?.addEventListener('click', closeCadastroModal);
+    cadCancel?.addEventListener('click', closeCadastroModal);
+    cadModal?.addEventListener('click', (e) => { if (e.target === cadModal) closeCadastroModal(); });
+
+    cadForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nome = (document.getElementById('cadNome')?.value || '').trim();
+        const telefone = (document.getElementById('cadTelefone')?.value || '').trim();
+        const segmento = (document.getElementById('cadSegmento')?.value || '').trim();
+        const experiencia = (document.getElementById('cadExperiencia')?.value || '').trim();
+        const local = (document.getElementById('cadLocal')?.value || '').trim();
+        if (!nome || !telefone || !segmento || !experiencia || !local) return;
+
+        const msg = `Olá! Quero me cadastrar como profissional na Cabral Ferramentas.\n\n` +
+            `Nome: ${nome}\n` +
+            `Telefone: ${telefone}\n` +
+            `Segmento: ${segmento}\n` +
+            `Anos de experiência: ${experiencia}\n` +
+            `Local que atende: ${local}`;
+
+        const url = 'https://wa.me/5512997144504?text=' + encodeURIComponent(msg);
+        window.open(url, '_blank');
+        closeCadastroModal();
+        cadForm.reset();
+    });
+
     load();
 })();

@@ -9,6 +9,25 @@
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="css/style.css?v=60">
+    <style>
+        .pros-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;padding:20px;z-index:1200}
+        .pros-modal-overlay.active{display:flex}
+        .pros-modal{width:min(620px,100%);max-height:calc(100vh - 40px);overflow:auto;background:#11161c;border:1px solid rgba(255,255,255,.08);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+        .pros-modal-header{display:flex;justify-content:space-between;gap:16px;padding:22px 22px 10px;border-bottom:1px solid rgba(255,255,255,.08)}
+        .pros-modal-header h3{margin:6px 0 6px;font:700 1.5rem/1.1 'Rajdhani',sans-serif;color:#fff}
+        .pros-modal-header p{margin:0;color:#b7c0c8;font-size:.92rem}
+        .pros-modal-close{background:transparent;border:1px solid rgba(255,255,255,.12);color:#fff;width:38px;height:38px;border-radius:10px;cursor:pointer;flex:0 0 auto}
+        .pros-modal-form{padding:18px 22px 22px;display:grid;gap:14px}
+        .pros-form-group{display:flex;flex-direction:column;gap:6px}
+        .pros-form-group label{color:#e8ecef;font-size:.86rem;font-weight:600}
+        .pros-form-group input,.pros-form-group select{width:100%;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#0c1015;color:#fff;font:500 .94rem/1.2 Inter,sans-serif;outline:none}
+        .pros-form-group input:focus,.pros-form-group select:focus{border-color:#d6a94a}
+        .pros-modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:6px;flex-wrap:wrap}
+        .pros-btn-secondary,.pros-btn-primary{padding:11px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.14);font:600 .9rem/1 Inter,sans-serif;cursor:pointer}
+        .pros-btn-secondary{background:transparent;color:#fff}
+        .pros-btn-primary{background:#1f8f4e;border-color:#1f8f4e;color:#fff;display:inline-flex;align-items:center;gap:8px}
+        @media (max-width:640px){.pros-modal-header,.pros-modal-form{padding-left:16px;padding-right:16px}.pros-modal-actions{flex-direction:column}.pros-modal-actions button{width:100%}}
+    </style>
 </head>
 <body class="bn2-page">
     <!-- Navigation -->
@@ -99,9 +118,9 @@
                     <h2>É profissional e quer aparecer aqui?</h2>
                     <p>Fale com a Cabral Ferramentas e cadastre seu perfil na nossa rede.</p>
                 </div>
-                <a href="https://wa.me/5512997144504?text=Quero%20cadastrar%20meu%20perfil%20de%20profissional%20na%20Cabral%20Ferramentas" target="_blank" class="pros-cta-btn">
+                <button type="button" class="pros-cta-btn" id="btnQueroCadastrar">
                     <i class="fab fa-whatsapp"></i> Quero me cadastrar
-                </a>
+                </button>
             </section>
         </div>
     </main>
@@ -145,12 +164,54 @@
         </div>
     </footer>
 
+    <!-- Modal cadastro profissional -->
+    <div class="pros-modal-overlay" id="prosCadastroModal" aria-hidden="true">
+        <div class="pros-modal" role="dialog" aria-modal="true" aria-labelledby="prosCadastroTitle">
+            <div class="pros-modal-header">
+                <div>
+                    <span class="pros-kicker">Cadastro de profissional</span>
+                    <h3 id="prosCadastroTitle">Quero me cadastrar</h3>
+                    <p>Preencha os dados para enviar seu cadastro pelo WhatsApp.</p>
+                </div>
+                <button type="button" class="pros-modal-close" id="prosCadastroClose" aria-label="Fechar"><i class="fas fa-xmark"></i></button>
+            </div>
+            <form id="prosCadastroForm" class="pros-modal-form">
+                <div class="pros-form-group">
+                    <label for="cadNome">Nome *</label>
+                    <input type="text" id="cadNome" required placeholder="Seu nome completo">
+                </div>
+                <div class="pros-form-group">
+                    <label for="cadTelefone">Telefone *</label>
+                    <input type="tel" id="cadTelefone" required placeholder="(12) 99999-9999">
+                </div>
+                <div class="pros-form-group">
+                    <label for="cadSegmento">Segmento *</label>
+                    <select id="cadSegmento" required>
+                        <option value="">Selecione o segmento</option>
+                    </select>
+                </div>
+                <div class="pros-form-group">
+                    <label for="cadExperiencia">Anos de experiência *</label>
+                    <input type="text" id="cadExperiencia" required placeholder="Ex: 5 anos">
+                </div>
+                <div class="pros-form-group">
+                    <label for="cadLocal">Local que atende *</label>
+                    <input type="text" id="cadLocal" required placeholder="Ex: Taubaté e região">
+                </div>
+                <div class="pros-modal-actions">
+                    <button type="button" class="pros-btn-secondary" id="prosCadastroCancel">Cancelar</button>
+                    <button type="submit" class="pros-btn-primary"><i class="fab fa-whatsapp"></i> Enviar no WhatsApp</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <a href="https://wa.me/5512997144504" target="_blank" class="whatsapp-float" title="Fale conosco no WhatsApp">
         <i class="fab fa-whatsapp"></i>
     </a>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="js/supabase-config.js?v=8"></script>
-    <script src="js/profissionais.js?v=10"></script>
+    <script src="js/profissionais.js?v=11"></script>
 </body>
 </html>
