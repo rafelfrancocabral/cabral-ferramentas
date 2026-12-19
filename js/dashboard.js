@@ -1549,7 +1549,13 @@ const SEGMENT_TAG_CATS = {
     Pedreiro: ['Argamassas e Rejuntes', 'Argamassas & Rejuntes', 'Massas e Rejuntes', 'Impermeabilizantes', 'Escadas', 'EPI'],
     Serralheiro: ['Solda', 'Ferragens', 'Discos & Serras', 'Lixas', 'Parafusos', 'Brocas'],
     Mecânico: ['Ferramentas Manuais', 'Ferramentas Elétricas', 'Parafusos', 'Lubrificantes'],
-    Carpinteiro: ['Ferramentas Manuais', 'Brocas', 'Discos & Serras', 'Ferragens', 'Lixas', 'Verniz', 'Serras & Discos']
+    Carpinteiro: ['Ferramentas Manuais', 'Brocas', 'Discos & Serras', 'Ferragens', 'Lixas', 'Verniz', 'Serras & Discos'],
+    Borracheiro: [],
+    Funileiro: [],
+    Calheiro: [],
+    Vidraceiro: [],
+    Gesseiro: [],
+    'Higienizador de Ar': []
 };
 
 // Regras extras por nome: cada item é uma lista de trechos que precisam
@@ -1560,12 +1566,20 @@ const SEGMENT_TAG_NAMES = {
         ['massa', 'madeira'],
         ['verniz'],
         ['serra']
-    ]
+    ],
+    'Higienizador de Ar': [['higienizacao'], ['higienização'], ['ar condicionado'], ['ar-condicionado'], ['limpeza ar']],
+    Mecânico: [['mecanico'], ['mecânico'], ['oficina'], ['automotivo']],
+    Funileiro: [['funilaria'], ['funileiro'], ['lataria'], ['automotivo']],
+    Calheiro: [['calha'], ['calheiro'], ['rufo'], ['rufos']],
+    Borracheiro: [['pneu'], ['borracharia'], ['borracheiro'], ['camara', 'ar'], ['câmara', 'ar'], ['remendo'], ['vipal']],
+    Vidraceiro: [['vidro'], ['vidraceiro'], ['esquadria'], ['aluminio'], ['alumínio'], ['silicone']],
+    Gesseiro: [['gesso'], ['gesseiro'], ['drywall'], ['sanca'], ['moldura'], ['forro']]
 };
 
 // Regras extras por marca.
 const SEGMENT_TAG_BRANDS = {
-    Marceneiro: ['sayerlack']
+    Marceneiro: ['sayerlack'],
+    Borracheiro: ['vipal']
 };
 
 function normTagCat(s) {
