@@ -2362,8 +2362,8 @@ function closePromoPopup() {
                 empty.style.display = '';
                 empty.querySelector('p').textContent = title === 'Promoções'
                     ? 'Nenhuma promoção ativa agora'
-                    : title === 'Saldão'
-                        ? 'Nenhum produto em saldo agora'
+                    : title === 'Novidades'
+                        ? 'Nenhuma novidade no momento'
                         : 'Nenhum produto encontrado';
                 empty.querySelector('span').textContent = 'Volte ao catálogo para ver todos os produtos.';
             }
@@ -2410,35 +2410,16 @@ function closePromoPopup() {
             return { products: data || [], title: 'Promoções', icon: 'fas fa-tags' };
         }
 
-        // Saldão: produtos marcados como saldo
+        // Novidades: produtos mais recentes
         let { data, error } = await query()
-            .eq('issaldo', true)
-            .order('id', { ascending: true })
+            .order('id', { ascending: false })
             .limit(120);
         if (error) {
-            // fallback: se coluna issaldo não existe ainda, usa lógica antiga
-            const { data: promoRows, error: promoError } = await query(fieldsFallback)
-                .eq('ispromocao', true)
-                .gt('precopromocional', 0)
-                .limit(1000);
-            if (promoError) throw promoError;
-            const discounted = (promoRows || []).filter(p => Number(p.precopromocional) < Number(p.preco));
-            if (discounted.length) {
-                discounted.sort((a, b) => {
-                    const da = (Number(a.preco) - Number(a.precopromocional)) / Number(a.preco);
-                    const dbDiscount = (Number(b.preco) - Number(b.precopromocional)) / Number(b.preco);
-                    return dbDiscount - da;
-                });
-                return { products: discounted.slice(0, 120), title: 'Saldão', icon: 'fas fa-percent' };
-            }
-            return { products: [], title: 'Saldão', icon: 'fas fa-percent' };
+            const r = await query(fieldsFallback).order('id', { ascending: false }).limit(120);
+            data = r.data; error = r.error;
         }
-        const saldoProducts = (data || []).filter(p => {
-            const preco = Number(p.preco) || 0;
-            const ps = Number(p.precosaldo) || 0;
-            return ps > 0 ? ps < preco : true;
-        });
-        return { products: saldoProducts, title: 'Saldão', icon: 'fas fa-percent' };
+        if (error) throw error;
+        return { products: data || [], title: 'Novidades', icon: 'fas fa-sparkles' };
     }
 
     async function openQuickFilter(kind) {
