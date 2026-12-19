@@ -887,7 +887,7 @@ function getCatalogCategories() {
 // ===== Tags/segmentos (teste) =====
 // A tag fica em palavraschave como "tag:Nome". A regra por categoria abaixo
 // é apenas para o teste inicial: toda a linha "Pintura" aparece como Pintor.
-const SEGMENT_TAGS = ['Marceneiro', 'Pintor', 'Eletricista', 'Encanador', 'Pedreiro', 'Serralheiro', 'Jardineiro'];
+const SEGMENT_TAGS = ['Borracheiro', 'Calheiro', 'Carpinteiro', 'Eletricista', 'Encanador', 'Funileiro', 'Gesseiro', 'Higienizador de Ar', 'Jardineiro', 'Marceneiro', 'Mecânico', 'Pedreiro', 'Pintor', 'Serralheiro', 'Vidraceiro'];
 const SEGMENT_TAG_CATS = {
     Marceneiro: ['Ferramentas Manuais', 'Brocas', 'Discos & Serras', 'Ferragens', 'Lixas', 'Verniz', 'Serras & Discos'],
     Pintor: ['Pintura'],
