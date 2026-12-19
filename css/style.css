@@ -5174,11 +5174,12 @@ ul { list-style: none; }
         repeating-linear-gradient(120deg, transparent 0 16px, rgba(139, 207, 122, 0.05) 16px 18px);
 }
 
-.pcard--higienizador-ar { --bg: #162a33; --accent: #7fd3e8; --cta-ink: #162a33; }
-.pcard--higienizador-ar .pcard__tex {
+.pcard--azulejista { --bg: #1a2a33; --accent: #7fd3e8; --cta-ink: #1a2a33; }
+.pcard--azulejista .pcard__tex {
     background:
         radial-gradient(60% 50% at 80% 20%, rgba(127, 211, 232, 0.18), transparent 70%),
-        repeating-linear-gradient(120deg, transparent 0 16px, rgba(127, 211, 232, 0.05) 16px 18px);
+        repeating-linear-gradient(90deg, transparent 0 22px, rgba(127,211,232,.06) 22px 23px),
+        repeating-linear-gradient(0deg, transparent 0 22px, rgba(127,211,232,.06) 22px 23px);
 }
 
 .pcard--mecanico { --bg: #23262b; --accent: #f0b35a; --cta-ink: #23262b; }

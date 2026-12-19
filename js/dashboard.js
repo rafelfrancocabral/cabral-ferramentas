@@ -1540,7 +1540,7 @@ function getCurrentSearchQuery() {
 }
 
 // Tags de segmento (teste) — gravadas em palavraschave como "tag:Nome"
-const SEGMENT_TAGS = ['Borracheiro', 'Calheiro', 'Carpinteiro', 'Eletricista', 'Encanador', 'Funileiro', 'Gesseiro', 'Higienizador de Ar', 'Jardineiro', 'Marceneiro', 'Mecânico', 'Pedreiro', 'Pintor', 'Serralheiro', 'Vidraceiro'];
+const SEGMENT_TAGS = ['Azulejista', 'Borracheiro', 'Calheiro', 'Carpinteiro', 'Eletricista', 'Encanador', 'Funileiro', 'Gesseiro', 'Jardineiro', 'Marceneiro', 'Mecânico', 'Pedreiro', 'Pintor', 'Serralheiro', 'Vidraceiro'];
 const SEGMENT_TAG_CATS = {
     Marceneiro: ['Ferramentas Manuais', 'Brocas', 'Discos & Serras', 'Ferragens', 'Lixas', 'Verniz', 'Serras & Discos'],
     Pintor: ['Pintura'],
@@ -1555,7 +1555,7 @@ const SEGMENT_TAG_CATS = {
     Calheiro: [],
     Vidraceiro: [],
     Gesseiro: [],
-    'Higienizador de Ar': []
+    Azulejista: []
 };
 
 // Regras extras por nome: cada item é uma lista de trechos que precisam
@@ -1567,7 +1567,7 @@ const SEGMENT_TAG_NAMES = {
         ['verniz'],
         ['serra']
     ],
-    'Higienizador de Ar': [['higienizacao'], ['higienização'], ['ar condicionado'], ['ar-condicionado'], ['limpeza ar']],
+    Azulejista: [['azulejo'], ['azulejista'], ['rejunte'], ['argamassa'], ['pastilha'], ['porcelanato'], ['ceramica'], ['cerâmica']],
     Mecânico: [['mecanico'], ['mecânico'], ['oficina'], ['automotivo']],
     Funileiro: [['funilaria'], ['funileiro'], ['lataria'], ['automotivo']],
     Calheiro: [['calha'], ['calheiro'], ['rufo'], ['rufos']],
@@ -5255,7 +5255,7 @@ async function migrateImagesToR2() {
 // ===========================
 // Profissionais CRUD
 // ===========================
-const PROF_SEGMENTOS = ['Borracheiro', 'Calheiro', 'Carpinteiro', 'Eletricista', 'Encanador', 'Funileiro', 'Gesseiro', 'Higienizador de Ar', 'Jardineiro', 'Marceneiro', 'Mecânico', 'Pedreiro', 'Pintor', 'Serralheiro', 'Vidraceiro'];
+const PROF_SEGMENTOS = ['Azulejista', 'Borracheiro', 'Calheiro', 'Carpinteiro', 'Eletricista', 'Encanador', 'Funileiro', 'Gesseiro', 'Higienizador de Ar', 'Jardineiro', 'Marceneiro', 'Mecânico', 'Pedreiro', 'Pintor', 'Serralheiro', 'Vidraceiro'];
 let _profissionaisCache = [];
 
 async function loadProfissionais() {
