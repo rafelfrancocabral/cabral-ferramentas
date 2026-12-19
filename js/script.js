@@ -951,7 +951,7 @@ async function fetchTagProducts(tag) {
         const catalog = await fetchCatalogProducts(false);
         const allLoaded = (typeof _catalogAllLoaded !== 'undefined') ? _catalogAllLoaded : false;
         if (allLoaded && catalog && catalog.length) {
-            return (catalog || []).filter(hasTag);
+            return (catalog || []).filter(p => p.visivel !== false && hasTag(p));
         }
     } catch (e) {
         console.warn('Filtro tag via catálogo falhou:', e);
@@ -993,7 +993,7 @@ async function fetchTagProducts(tag) {
         byKeyword.filter(hasTag).forEach(p => map.set(p.id, p));
     }
 
-    return [...map.values()];
+    return [...map.values()].filter(p => p.visivel !== false);
 }
 
 async function fetchCategoryCounts() {
