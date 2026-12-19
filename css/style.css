@@ -5181,6 +5181,43 @@ ul { list-style: none; }
         repeating-linear-gradient(120deg, transparent 0 16px, rgba(127, 211, 232, 0.05) 16px 18px);
 }
 
+.pcard--mecanico { --bg: #23262b; --accent: #f0b35a; --cta-ink: #23262b; }
+.pcard--mecanico .pcard__tex {
+    background:
+        radial-gradient(60% 50% at 80% 20%, rgba(240,179,90,.16), transparent 70%),
+        repeating-linear-gradient(135deg, transparent 0 14px, rgba(240,179,90,.05) 14px 16px);
+}
+.pcard--funileiro { --bg: #2a2320; --accent: #d7a07a; --cta-ink: #2a2320; }
+.pcard--funileiro .pcard__tex {
+    background:
+        radial-gradient(60% 50% at 80% 20%, rgba(215,160,122,.16), transparent 70%),
+        repeating-linear-gradient(0deg, transparent 0 18px, rgba(215,160,122,.05) 18px 20px);
+}
+.pcard--calheiro { --bg: #20262a; --accent: #9bc5d6; --cta-ink: #20262a; }
+.pcard--calheiro .pcard__tex {
+    background:
+        radial-gradient(60% 50% at 80% 20%, rgba(155,197,214,.16), transparent 70%),
+        repeating-linear-gradient(90deg, transparent 0 20px, rgba(155,197,214,.05) 20px 22px);
+}
+.pcard--borracheiro { --bg: #1e2222; --accent: #a8d07a; --cta-ink: #1e2222; }
+.pcard--borracheiro .pcard__tex {
+    background:
+        radial-gradient(60% 50% at 80% 20%, rgba(168,208,122,.16), transparent 70%),
+        repeating-linear-gradient(45deg, transparent 0 16px, rgba(168,208,122,.05) 16px 18px);
+}
+.pcard--vidraceiro { --bg: #1a2630; --accent: #8fd6ff; --cta-ink: #1a2630; }
+.pcard--vidraceiro .pcard__tex {
+    background:
+        radial-gradient(60% 50% at 80% 20%, rgba(143,214,255,.16), transparent 70%),
+        repeating-linear-gradient(135deg, transparent 0 18px, rgba(143,214,255,.05) 18px 20px);
+}
+.pcard--gesseiro { --bg: #2a2926; --accent: #e6d7b2; --cta-ink: #2a2926; }
+.pcard--gesseiro .pcard__tex {
+    background:
+        radial-gradient(60% 50% at 80% 20%, rgba(230,215,178,.16), transparent 70%),
+        repeating-linear-gradient(0deg, transparent 0 18px, rgba(230,215,178,.05) 18px 20px);
+}
+
 /* entrada única da grade */
 @media (prefers-reduced-motion: no-preference) {
     .pcard { animation: pcard-in .6s cubic-bezier(.2, .8, .2, 1) both; }
@@ -5191,6 +5228,12 @@ ul { list-style: none; }
     .pcard:nth-child(6) { animation-delay: .30s; }
     .pcard:nth-child(7) { animation-delay: .36s; }
     .pcard:nth-child(8) { animation-delay: .42s; }
+    .pcard:nth-child(9) { animation-delay: .48s; }
+    .pcard:nth-child(10) { animation-delay: .54s; }
+    .pcard:nth-child(11) { animation-delay: .60s; }
+    .pcard:nth-child(12) { animation-delay: .66s; }
+    .pcard:nth-child(13) { animation-delay: .72s; }
+    .pcard:nth-child(14) { animation-delay: .78s; }
     @keyframes pcard-in { from { opacity: 0; transform: translateY(22px); } }
 }
 @media (prefers-reduced-motion: reduce) {
