@@ -5330,14 +5330,24 @@ function profErrorMessage(err) {
 
 function updateProfSegmentFilter() {
     const filter = document.getElementById('profSegmentoFilter');
-    if (!filter) return;
-    const current = filter.value || 'all';
+    const formSelect = document.getElementById('profSegmento');
     const extras = [...new Set(getProfissionais().map(p => (p.segmento || '').trim()).filter(Boolean))]
         .filter(s => !PROF_SEGMENTOS.includes(s));
     const options = PROF_SEGMENTOS.concat(extras);
-    filter.innerHTML = '<option value="all">Todos os segmentos</option>' +
-        options.map(s => `<option value="${escapeHtml4(s)}">${escapeHtml4(s)}</option>`).join('');
-    filter.value = options.includes(current) || current === 'all' ? current : 'all';
+
+    if (filter) {
+        const current = filter.value || 'all';
+        filter.innerHTML = '<option value="all">Todos os segmentos</option>' +
+            options.map(s => `<option value="${escapeHtml4(s)}">${escapeHtml4(s)}</option>`).join('');
+        filter.value = options.includes(current) || current === 'all' ? current : 'all';
+    }
+
+    if (formSelect) {
+        const current = formSelect.value || '';
+        formSelect.innerHTML = '<option value="">Selecione...</option>' +
+            options.map(s => `<option value="${escapeHtml4(s)}">${escapeHtml4(s)}</option>`).join('');
+        formSelect.value = options.includes(current) ? current : '';
+    }
 }
 
 function renderProfissionais() {
