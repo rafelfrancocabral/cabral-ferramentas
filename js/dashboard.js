@@ -3164,9 +3164,14 @@ function showCSVPreview(fileName, errorCount) {
 document.getElementById('csvBack').addEventListener('click', () => {
     csvStep1.style.display = '';
     csvStep2.style.display = 'none';
+    const csvFileInput = document.getElementById('csvFileInput');
+    if (csvFileInput) csvFileInput.value = '';
 });
 
 document.getElementById('csvConfirmImport').addEventListener('click', async () => {
+  const btn = document.getElementById('csvConfirmImport');
+  if (btn) { btn.disabled = true; btn.dataset.loading = '1'; }
+  try {
     const validRows = csvParsedData.filter(r => r.errors.length === 0);
     if (validRows.length === 0) {
         showToast('Nenhum registo válido para importar');
@@ -3201,7 +3206,7 @@ const { data } = await adminDb
             const subName = sep >= 0 ? key.slice(sep + 1) : key;
             if (subName && !existingKeys.has(`${catName.toLowerCase()}|${subName.toLowerCase()}`)) {
                 try {
-                    const { data } = await db
+                    const { data } = await adminDb
                         .from(SUPABASE_SUBCATEGORIES_TABLE)
                         .insert({ nome: subName, categoria: catName })
                         .select();
@@ -3308,6 +3313,13 @@ const { data } = await adminDb
             }, 500);
         }
     }
+  } catch (err) {
+    console.error('Erro na importação:', err);
+    showToast('Erro ao importar: ' + (err && (err.message || err.error_description) || err), 6000);
+  } finally {
+    const btn = document.getElementById('csvConfirmImport');
+    if (btn) { btn.disabled = false; btn.dataset.loading = ''; }
+  }
 });
 
 document.getElementById('csvDownloadTemplate').addEventListener('click', () => {
