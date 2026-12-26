@@ -2926,7 +2926,7 @@ function parseAndValidateCSV(text, fileName) {
     csvParsedData = [];
     let errorCount = 0;
 
-    const dataLines = lines.slice(1, 501);
+    const dataLines = lines.slice(1, 1001); // até 1000 produtos
     const kwColIndex = headerMap['Palavras Chaves - (separar com virgula)'];
 
     for (let i = 0; i < dataLines.length; i++) {
