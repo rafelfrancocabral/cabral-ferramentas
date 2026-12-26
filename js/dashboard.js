@@ -2926,7 +2926,7 @@ function parseAndValidateCSV(text, fileName) {
     csvParsedData = [];
     let errorCount = 0;
 
-    const dataLines = lines.slice(1, 1001); // até 1000 produtos
+    const dataLines = lines.slice(1, 1501); // até 1500 produtos
     const kwColIndex = headerMap['Palavras Chaves - (separar com virgula)'];
 
     for (let i = 0; i < dataLines.length; i++) {
@@ -3337,13 +3337,13 @@ document.getElementById('csvDownloadTemplate').addEventListener('click', () => {
         ['P001', 'Furadeira Bosch GSB 20-2RE', 'UN', 'Bosch', 'Elétricas', 'Furadeiras', '489,90', '48', 'furadeira, bosch, elétrica, parafusar']
     ];
 
-    for (let i = 0; i < 999; i++) {
+    for (let i = 0; i < 1499; i++) {
         sheetData.push(['', '', '', '', '', '', '', '', '']);
     }
 
     const ws = XLSX.utils.aoa_to_sheet(sheetData);
 
-    for (let r = 1; r <= 1000; r++) {
+    for (let r = 1; r <= 1500; r++) {
         const addr = XLSX.utils.encode_cell({ r, c: 6 });
         if (ws[addr]) {
             ws[addr].t = 's';
