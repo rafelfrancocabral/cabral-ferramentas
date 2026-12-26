@@ -1432,7 +1432,14 @@ async function filterProducts(query) {
     if (_productSortKey) {
         const key = _productSortKey;
         const dir = _productSortDir;
+        const hasImage = (p) => {
+            const imgs = Array.isArray(p.imagens) ? p.imagens.filter(Boolean) : [];
+            return imgs.length > 0 ? 1 : 0;
+        };
         filtered.sort((a, b) => {
+            if (key === 'imagem') {
+                return (hasImage(a) - hasImage(b)) * dir;
+            }
             const va = a[key];
             const vb = b[key];
             if (typeof va === 'number' && typeof vb === 'number') {
@@ -1698,6 +1705,7 @@ async function deleteProductsDB(ids) {
 document.getElementById('thSortCodigo')?.addEventListener('click', () => sortProductsBy('codigo'));
 document.getElementById('thSortNome')?.addEventListener('click', () => sortProductsBy('nome'));
 document.getElementById('thSortPreco')?.addEventListener('click', () => sortProductsBy('preco'));
+document.getElementById('thSortImagem')?.addEventListener('click', () => sortProductsBy('imagem'));
 
 document.getElementById('checkAllProducts')?.addEventListener('change', (e) => {
     const checked = e.target.checked;
