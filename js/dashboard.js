@@ -3117,7 +3117,13 @@ function showCSVPreview(fileName, errorCount) {
     statusEl.innerHTML = statusHTML;
 
     const tbody = document.getElementById('csvPreviewBody');
-    tbody.innerHTML = csvParsedData.map(row => {
+    const previewRows = [...csvParsedData].sort((a, b) => {
+        const ea = a.errors && a.errors.length ? 0 : 1;
+        const eb = b.errors && b.errors.length ? 0 : 1;
+        if (ea !== eb) return ea - eb;
+        return (a.line || 0) - (b.line || 0);
+    });
+    tbody.innerHTML = previewRows.map(row => {
         const hasError = row.errors.length > 0;
         const hasChanges = row.changes && row.changes.length > 0;
         const isUnchanged = row.isUnchanged;
