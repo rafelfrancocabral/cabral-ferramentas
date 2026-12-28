@@ -957,7 +957,7 @@ async function fetchTagProducts(tag) {
         console.warn('Filtro tag via catálogo falhou:', e);
     }
 
-    // 2) Busca direta no banco (fonte confiável) - varre e filtra localmente
+    // 2) Busca direta no banco (rápida): filtra por tag no servidor primeiro
     const fieldsFull = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional, issaldo, precosaldo';
     const fieldsFallback = 'id, codigo, nome, marca, categoria, subcategoria, preco, unidade, imagens, palavraschave, visivel, estoque, isdestaque, ispromocao, precopromocional';
     let fields = fieldsFull;
@@ -966,6 +966,7 @@ async function fetchTagProducts(tag) {
     async function fetchAllTagRowsSafe(buildQuery) {
         const rows = [];
         let from = 0;
+        let hadError = false;
         while (true) {
             let { data, error } = await buildQuery().range(from, from + TAG_QUERY_PAGE - 1);
             if (error && fields !== fieldsFallback) {
@@ -973,24 +974,23 @@ async function fetchTagProducts(tag) {
                 fields = fieldsFallback;
                 ({ data, error } = await buildQuery().range(from, from + TAG_QUERY_PAGE - 1));
             }
-            if (error) { console.warn('fetchTagProducts erro:', error); break; }
+            if (error) { console.warn('fetchTagProducts erro:', error); hadError = true; break; }
             if (!data || data.length === 0) break;
             rows.push(...data);
             if (data.length < TAG_QUERY_PAGE) break;
             from += TAG_QUERY_PAGE;
         }
-        return rows;
+        return { rows, hadError };
     }
 
-    // varredura completa (confiável)
-    const allRows = await fetchAllTagRowsSafe(() => base());
+    // tenta contains direto (rápido). Fallback: varredura completa.
     const map = new Map();
-    allRows.filter(hasTag).forEach(p => map.set(p.id, p));
+    const byKeyword = await fetchAllTagRowsSafe(() => base().contains('palavraschave', [`tag:${tag}`]));
+    byKeyword.rows.filter(hasTag).forEach(p => map.set(p.id, p));
 
-    // Se varredura falhou por algum motivo, tenta contains direto
-    if (map.size === 0) {
-        let byKeyword = await fetchAllTagRowsSafe(() => base().contains('palavraschave', [`tag:${tag}`]));
-        byKeyword.filter(hasTag).forEach(p => map.set(p.id, p));
+    if (map.size === 0 && byKeyword.hadError) {
+        const allRows = await fetchAllTagRowsSafe(() => base());
+        allRows.rows.filter(hasTag).forEach(p => map.set(p.id, p));
     }
 
     return [...map.values()].filter(p => p.visivel !== false);
