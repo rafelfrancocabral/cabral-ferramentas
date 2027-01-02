@@ -938,8 +938,12 @@ async function fetchAllTagRows(buildQuery) {
     return rows;
 }
 
+const _tagProductsCache = {};
+
 async function fetchTagProducts(tag) {
     const needle = `tag:${String(tag).toLowerCase()}`;
+    const cacheKey = needle;
+    if (_tagProductsCache[cacheKey]) return _tagProductsCache[cacheKey];
 
     function hasTag(p) {
         const kws = p.palavraschave || p.palavrasChave || [];
